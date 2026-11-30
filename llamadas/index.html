@@ -369,7 +369,7 @@ const COBRO_HECHO=new Set(['cobro_manual','actualizar_pago']);       // Carme hi
 if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 (function(){ const m=location.hash.match(/token=([^&]+)/); if(m){ localStorage.setItem('domma_analytics_token',decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname); } })();
 let token=localStorage.getItem('domma_analytics_token')||'';
-let LISTA=[], REGISTRO=[], GEST={byC:{},byCust:{}}, GALL=[], filtro='todas', fechaFil='', busca='', orden='antiguas';
+let LISTA=[], REGISTRO=[], GEST={byC:{},byCust:{}}, GALL=[], GHIST=[], filtro='todas', fechaFil='', busca='', orden='antiguas';
 // 🔔 Señales de baja que LUNA detectó y que NO han acabado en nada: ni agendaron cita con
 // Marta, ni pasaron por el formulario. Viven aparte de LISTA a propósito (ver `cargar`).
 let SENALES=[];
@@ -571,8 +571,7 @@ async function cargar(){
   if(bajas.error==='no_autorizado'){ logout(); return; }
 
   // Historial de gestiones (para contexto/notas + motivador)
-  GALL=[...(gest.gestiones||[]).filter(g=>g.tipo_caso!=='coach'),...(coa.gestiones||[])]; GEST={byC:{},byCust:{}};
-  GALL.forEach(g=>{ if(g.tipo_caso==='coach') return; const c=nid(g.contract_id), cu=String(g.customer_id||''); if(c){(GEST.byC[c]=GEST.byC[c]||[]).push(g);} if(cu){(GEST.byCust[cu]=GEST.byCust[cu]||[]).push(g);} });
+  GALL=[...(gest.gestiones||[]).filter(g=>g.tipo_caso!=='coach'),...(coa.gestiones||[])]; GHIST=[]; rebuildGEST();
 
   const sol=(bajas.solicitudes&&bajas.solicitudes.pendientes)||[];
   const der=bajas.derivadas||[];
@@ -666,6 +665,15 @@ async function cargar(){
     ...fa,
     ...resueltas,
   ];
+  // Histórico completo solo para los casos de la cola; GALL conserva su ventana reciente.
+  try {
+    const contract_ids=[...new Set(LISTA.map(c=>nid(c.contract_id)).filter(Boolean))];
+    const customer_ids=[...new Set(LISTA.map(c=>nid(c.customer_id)).filter(Boolean))];
+    if(contract_ids.length || customer_ids.length){
+      const r=await fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({contract_ids,customer_ids})});
+      if(r.ok){ const h=await r.json(); if(h.ok){ GHIST=h.gestiones||[]; rebuildGEST(); } }
+    }
+  } catch(_) {} // Si falla, sigue disponible el histórico reciente.
   // REGISTRO del formulario: TODAS las clientas que pasaron por el flujo de gestión/baja y ya NO
   // están en la cola activa (bajas directas, solicitudes ya tramitadas, derivadas, pausas). Es SOLO
   // para consulta: cuando una clienta llama o escribe por WhatsApp diciendo "ya envié el formulario
@@ -1508,6 +1516,7 @@ async function borrarGestion(gId,btn){
     if(sesionCaducada(r,d)){ avisarSesion(null, btn); return; }
     if(!d||!d.ok){ if(btn){ btn.textContent='⚠️ no se pudo'; setTimeout(()=>{btn.textContent=orig;btn.disabled=false;},2000); } return; }
     const idx=GALL.findIndex(x=>String(x.id)===String(gId)); if(idx>=0) GALL.splice(idx,1);
+    GHIST=GHIST.filter(g=>String(g.id)!==String(gId));
     rebuildGEST(); motivador(); render();
   }catch(e){ if(btn){ btn.textContent='⚠️ sin conexión'; setTimeout(()=>{btn.textContent=orig;btn.disabled=false;},2000); } }
 }
@@ -1526,8 +1535,15 @@ function avisarSesion(msg, btn){
   setTimeout(logout, 3500);
 }
 
-// Reconstruye los índices GEST a partir de GALL (más reciente primero). Tras registrar o editar.
-function rebuildGEST(){ GEST={byC:{},byCust:{}}; GALL.forEach(g=>{ if(g.tipo_caso==='coach') return; const c=nid(g.contract_id),cu=String(g.customer_id||''); if(c)(GEST.byC[c]=GEST.byC[c]||[]).push(g); if(cu)(GEST.byCust[cu]=GEST.byCust[cu]||[]).push(g); }); }
+// Reconstruye el historial por caso sin ampliar las vistas y métricas de GALL.
+function rebuildGEST(){
+  const porId=new Map();
+  GHIST.forEach(g=>porId.set(String(g.id),g));
+  GALL.forEach(g=>porId.set(String(g.id),g)); // La edición reciente prevalece.
+  const rows=[...porId.values()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')) || Number(b.id)-Number(a.id));
+  GEST={byC:{},byCust:{}};
+  rows.forEach(g=>{ if(g.tipo_caso==='coach') return; const c=nid(g.contract_id),cu=nid(g.customer_id); if(c)(GEST.byC[c]=GEST.byC[c]||[]).push(g); if(cu)(GEST.byCust[cu]=GEST.byCust[cu]||[]).push(g); });
+}
 // Validación: marca una gestión de «cobro hecho» como PAGADO (confirmado que el cobro se realizó).
 async function marcarPagado(i, gId, btn){
   const g=GALL.find(x=>String(x.id)===String(gId)); if(!g) return;

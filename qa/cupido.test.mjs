@@ -62,7 +62,7 @@ const PIEZAS = [
   extraer('function yo'), linea('function agActual'),
   extraer('function botonesAsignacion'), extraer('function filtrarPorDueno'),
   linea('let verDe ='),
-  extraer('function histDe'), extraer('function gestionadaHoy'),
+  extraer('function rebuildGEST'), extraer('function histDe'), extraer('function gestionadaHoy'),
   extraer('function casoCerrado'), extraer('function enEspera'),
   extraer('function yaRegistrada'), linea('const SALVA='), extraer('function yaSalvada'),
   extraer('function gestionadasCards'), extraer('function nivelIrse'), extraer('function compararSenales'), extraer('function prioridad'), extraer('function compraCerrada'), extraer('function fichaCompra'),
@@ -74,6 +74,7 @@ const PIEZAS = [
 const sandbox = { GEST: { byC: {}, byCust: {} }, GALL: [], FSEEN: {}, ASIG: {},
   token: 'x.' + Buffer.from(JSON.stringify({ nombre: 'Valentina', email: 'compras@wearedomma.com', role: 'retencion' })).toString('base64') + '.y' };
 const cargar = new Function('estado', `
+  let GHIST=[];
   let { GEST, GALL, FSEEN, ASIG, token } = estado;
   const atob = b => Buffer.from(b, 'base64').toString('utf8');
   const localStorage = { getItem: () => null, setItem() {} };   // arranque limpio
@@ -85,7 +86,8 @@ const cargar = new Function('estado', `
            verDePorDefecto: () => verDe,
            conVerDe(v){ verDe = v; },
            busca(q, caso){ busca = String(q||'').toLowerCase().trim(); return matchB(caso); },
-           set(e){ GEST = e.GEST || {byC:{},byCust:{}}; GALL = e.GALL || []; FSEEN = e.FSEEN || {}; ASIG = e.ASIG || {}; } };
+           rebuildGEST, historial: () => GEST, recientes: () => GALL,
+           set(e){ GHIST=e.GHIST || []; GEST = e.GEST || {byC:{},byCust:{}}; GALL = e.GALL || []; FSEEN = e.FSEEN || {}; ASIG = e.ASIG || {}; } };
 `);
 const API = cargar(sandbox);
 
@@ -759,5 +761,20 @@ if (PROD) {
   t('coach: historial por cita, sin mezclar retención', SRC.includes("g.coach_uid===caso.coach_uid") && SRC.includes("if(g0.es_test || g0.tipo_caso==='coach') continue"));
 }
 // ── Resultado ─────────────────────────────────────────────────────────
+bloque('Histórico completo fuera de la ventana reciente');
+const antigua={id:1,contract_id:'138698948987',customer_id:'77',tipo_caso:'baja',resultado:'retenida',created_at:'2026-09-14T10:00:00Z'};
+const recientes=Array.from({length:500},(_,i)=>({id:i+10,contract_id:'otro',created_at:'2026-11-24T10:00:00Z'}));
+API.set({GALL:recientes,GHIST:[antigua]}); API.rebuildGEST();
+t('retenida anterior a las 500 recientes oculta el caso',API.yaSalvada({tipo:'baja',contract_id:antigua.contract_id}));
+t('GHIST no amplía GALL',API.recientes()===recientes && API.recientes().length===500 && !API.recientes().includes(antigua));
+API.rebuildGEST();
+t('rebuildGEST conserva GHIST',API.historial().byC[antigua.contract_id][0]===antigua);
+const editada={...antigua,resultado:'no_contesta'};
+API.set({GALL:[editada],GHIST:[antigua]}); API.rebuildGEST();
+t('GALL prevalece sobre la versión antigua de GHIST',API.historial().byC[antigua.contract_id].length===1 && API.historial().byC[antigua.contract_id][0]===editada);
+API.set({GHIST:[antigua,{...antigua,id:2}]}); API.rebuildGEST();
+t('empate de fecha ordena por id descendente',API.historial().byC[antigua.contract_id][0].id===2);
+t('eliminar también retira el id de GHIST',extraer('async function borrarGestion').includes('GHIST=GHIST.filter(g=>String(g.id)!==String(gId))'));
+
 console.log(`\n${ok} OK · ${ko} KO${PROD ? '' : '   (añade --prod para el humo contra producción)'}`);
 process.exit(ko ? 1 : 0);
