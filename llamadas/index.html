@@ -322,6 +322,11 @@ const CATALOGO={
   // El resultado dice A LA VEZ que se habló con ella y cómo estaba (un clic, no dos): es lo
   // que luego permite medir cuántas no sabían que tenían una suscripción y cuántas se salvan.
   // 24/11/2026 · Cristina tras el feedback de Carme: seguimiento sin insistir si no interesa.
+  asesoria_resuelta:{l:'Resuelta',tone:'green',term:1},
+  asesoria_no_localizada:{l:'No localizada',tone:'amber'},
+  asesoria_seguimiento:{l:'Seguimiento',tone:'amber'},
+  asesoria_a_incidencias:{l:'Pasada a incidencias',tone:'amber',term:1},
+  asesoria_no_procede:{l:'No hacía falta / duplicada',tone:'gray',term:1},
   coach_realizada:{l:'Sesión COACH realizada',tone:'green',term:1},
   coach_no_localizada:{l:'No localizada para la sesión',tone:'amber'},
   coach_cancela:{l:'Cancela suscripción',tone:'red',term:1,cancela:1},
@@ -376,6 +381,8 @@ let SENALES=[];
 // 👋 Bienvenidas: altas que recibieron su primer pedido de suscripción hace 3-10 días.
 // Fuera de LISTA por lo mismo que las señales: es una llamada proactiva, no un caso pendiente.
 let BIENV=[];
+let ASES=[];
+let ASES_ERROR="";
 let COACH=[];
 let COACH_ERROR="";
 let COMPRA=[]; // 24/11/2026 · Cristina tras el feedback de Carme: compra suelta, lista compartida.
@@ -390,6 +397,7 @@ let verDe = localStorage.getItem('domma_verde') ?? '__mias__';
 // tienen su lista. En «Quieren irse», las médicas van primero y TODAS las alertas de LUNA
 // después: son llamadas que se rescatan. Calidad queda solo para fallos nuestros.
 const SECCIONES={
+  asesorias:{def:'asesorias', chips:[['asesorias','Solicitudes']]},
   coach:{def:'coach', chips:[['coach','Agenda']]},
   bienvenida:{def:'bienvenida', chips:[['bienvenida','Por llamar'],['bienv_hechas','Ya llamadas']]},
   fallo:{def:'fallo', chips:[['fallo','Por llamar'],['agendadas','📅 Agendadas para hoy'],['wacurso','⏳ WhatsApp en curso'],['porregistrar','✅ Por registrar'],['porvalidar','Pagos por validar'],['gestionadas','Contactadas'],['nolocal','No localizadas']]},
@@ -464,7 +472,7 @@ function botonesAsignacion(c,i){
   // (petición Cristina 23/09 — las derivadas también se las reparten entre ellas).
   // Sólo se excluyen las tarjetas de sólo consulta del registro del formulario y las
   // que no tienen contrato con el que identificar el caso.
-  if(c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || !nid(c.contract_id)) return '';   // bienvenidas: lista compartida, sin reparto
+  if(c.tipo==='asesoria' || c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || !nid(c.contract_id)) return '';   // bienvenidas: lista compartida, sin reparto
   const dueno=duenoDe(c);
   const opts=EQUIPO.filter(p=>p.nombre!==dueno).map(p=>`<option value="${esc(p.nombre)}">↪ Pasar a ${esc(p.nombre)}</option>`).join('');
   const coger=dueno?'':`<button class="b b-coger" onclick="asignar(${i},'${esc(agActual())}')" title="Este caso pasa a ser tuyo">🙋 Coger</button>`;
@@ -546,9 +554,9 @@ function marcaRescate(s){
 }
 async function cargar(){
   const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-  let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={};
+  let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={}, ase={};
   try{
-    const [rb,rf,rg,rt,rs,rw,rq,rc,rcoach]=await Promise.all([
+    const [rb,rf,rg,rt,rs,rw,rq,rc,rases,rcoach]=await Promise.all([
       fetch(API_BAJAS+'/api/dashboard',{method:'POST',headers:H,body:JSON.stringify({incluir_test:false})}).then(r=>r.json()),
       fetch(API_TODAY).then(r=>r.json()).catch(()=>({})),   // fallos ACTIVOS reales de Appstle (sin el bug de fechas de /failures-since)
       fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:H,body:JSON.stringify({limit:500})}).then(r=>r.json()),
@@ -561,9 +569,12 @@ async function cargar(){
       // 🔎 Calidad (19/11). Mismo `.catch`: sección nueva y secundaria, nunca tumba la estación.
       fetch(API_BAJAS+'/api/dashboard/calidad',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
       fetch(API_BAJAS+'/api/dashboard/compra-unica',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
+      fetch(API_BAJAS+'/api/dashboard/asesorias',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
       fetch(API_BAJAS+'/api/dashboard/coach',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
     ]);
-    bajas=rb||{}; hoyFallos=rf||{}; gest=rg||{}; toq=rt||{}; sen=rs||{}; bie=rw||{}; cal=rq||{}; com=rc||{}; coa=rcoach||{};
+    bajas=rb||{}; hoyFallos=rf||{}; gest=rg||{}; toq=rt||{}; sen=rs||{}; bie=rw||{}; cal=rq||{}; com=rc||{}; coa=rcoach||{}; ase=rases||{};
+    ASES_ERROR=!ase.ok?'No se pudieron cargar las asesorías.':ase.aviso==='luna_no_disponible'?'LUNA no está disponible.':'';
+    ASES=(ase.asesorias||[]).map(c=>({...c,tipo:'asesoria',asesoria_id:String(c.id),phone:c.telefono,fecha:diaCoach(c.created_at),why:c.motivo,nombre:c.nombre||c.email||c.telefono,customer_id:String(c.customer_id||'').replace(/[^0-9]/g,''),contract_id:String(c.contract_id||'').replace(/[^0-9]/g,'')}));
     COACH_ERROR=!coa.ok?"No se pudo cargar la agenda COACH.":coa.refresco?.ok===false?"No se pudo actualizar la agenda; se muestran las citas guardadas.":"";
     COACH=(coa.casos||[]).map(c=>({...c,tipo:"coach",coach_uid:c.uid,phone:c.telefono,fecha:diaCoach(c.inicio),why:horaCoach(c.inicio),contract_id:c.contract_id||""}));
     pintaFrescura('frescura', bajas._frescura);
@@ -571,7 +582,7 @@ async function cargar(){
   if(bajas.error==='no_autorizado'){ logout(); return; }
 
   // Historial de gestiones (para contexto/notas + motivador)
-  GALL=[...(gest.gestiones||[]).filter(g=>g.tipo_caso!=='coach'),...(coa.gestiones||[])]; GHIST=[]; rebuildGEST();
+  GALL=[...(gest.gestiones||[]).filter(g=>g.tipo_caso!=='coach'&&g.tipo_caso!=='asesoria'),...(coa.gestiones||[]),...(ase.gestiones||[])]; GHIST=[]; rebuildGEST();
 
   const sol=(bajas.solicitudes&&bajas.solicitudes.pendientes)||[];
   const der=bajas.derivadas||[];
@@ -834,12 +845,13 @@ async function enriquecerTelefonos(){
 }
 
 function histDe(caso){
+  if(caso.tipo==='asesoria') return GALL.filter(g=>g.tipo_caso==='asesoria'&&g.asesoria_id===caso.asesoria_id);
   if(caso.tipo==='coach') return GALL.filter(g=>g.tipo_caso==='coach'&&g.coach_uid===caso.coach_uid);
   const c=nid(caso.contract_id), cu=String(caso.customer_id||'');
   if(c||cu) return (c&&GEST.byC[c])||(cu&&GEST.byCust[cu])||[];
   // 27/11/2026 — Sin identificadores, recuperar llamadas por móvil conservando el orden DESC de GALL.
   const tel=String(caso.phone||'').replace(/\D/g,'').slice(-9);
-  return tel.length===9 ? GALL.filter(g=>g.tipo_caso!=='coach' && String(g.phone||'').replace(/\D/g,'').slice(-9)===tel) : [];
+  return tel.length===9 ? GALL.filter(g=>g.tipo_caso!=='coach' && g.tipo_caso!=='asesoria' && String(g.phone||'').replace(/\D/g,'').slice(-9)===tel) : [];
 }
 // Resultados que "cierran" el caso por hoy (derivado del catálogo). Los no terminales
 // (volver a llamar / no contesta, legacy) mantienen la clienta en la lista para reintentarla.
@@ -893,7 +905,7 @@ function yaSalvada(caso){
   const desde=String(caso.first_seen||caso.fecha||'').slice(0,10);
   // 27/11/2026 (Carme, María Isabel): en bajas/derivadas/alertas, una llamada de fallo de pago,
   // bienvenida, calidad, compra o COACH posterior no deshace la retención.
-  const OTRO=new Set(['fallo_pago','bienvenida','calidad','compra_unica','coach']);
+  const OTRO=new Set(['fallo_pago','bienvenida','calidad','compra_unica','coach','asesoria']);
   const h=histDe(caso).filter(g=>!g.es_test&&(!desde||String(g.created_at||'').slice(0,10)>=desde)&&(caso.tipo==='fallo'||!OTRO.has(g.tipo_caso)));
   return !!h.length && SALVA.has(h[0].resultado);   // GALL viene DESC → h[0] es la última
 }
@@ -962,7 +974,7 @@ function gestionadasCards(soloContacto){
   // arreglado) — sin esto saldría en «No localizadas» como si siguiera pendiente.
   const cierres={};
   for(const g of GALL){
-    if(g.tipo_caso==='coach' || g.es_test || !CIERRA.has(g.resultado)) continue;
+    if(g.tipo_caso==='asesoria' || g.tipo_caso==='coach' || g.es_test || !CIERRA.has(g.resultado)) continue;
     const k=nid(g.contract_id)||String(g.customer_id||'')||(g.email||'').toLowerCase();
     if(!k || cierres[k]) continue;   // GALL viene DESC → nos quedamos con el cierre más reciente
     // Si la clienta tiene un episodio de fallo ABIERTO, sólo manda el cierre que pertenece a
@@ -973,7 +985,7 @@ function gestionadasCards(soloContacto){
     cierres[k]=g;
   }
   for(const g0 of GALL){
-    if(g0.es_test || g0.tipo_caso==='coach') continue;
+    if(g0.es_test || g0.tipo_caso==='asesoria' || g0.tipo_caso==='coach') continue;
     const key=nid(g0.contract_id)||String(g0.customer_id||'')||(g0.email||'').toLowerCase();
     if(!key||seen.has(key)) continue; seen.add(key);
     const g=cierres[key]||g0;
@@ -1079,6 +1091,7 @@ function render(){
   const vivasFallo = vivas.filter(esFalloC);
   const agFallo = agendadas.filter(esFalloC), agOtros = agendadas.filter(c=>!esFalloC(c)&&!c.esBienvenida&&!c.esCompra);
   const nSec = {
+    asesorias: ASES.filter(asesoriaPendiente).length,
     coach: COACH.filter(coachPendiente).length,   // hoy + pasadas sin registrar desde el arranque; las futuras no cuentan
     bienvenida: bienv.length,
     compra: compras.length,
@@ -1089,18 +1102,18 @@ function render(){
   };
   // Si alguien está en «Bajas por cerrar» y se vacía, vuelve sola a su trabajo.
   if(seccion==='otros' && !nSec.otros && !busca){ seccion='fallo'; filtro='fallo'; return render(); }
-  const counts={coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
+  const counts={asesorias:nSec.asesorias,coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
   counts.agendadas = agS.length;
   const defs=SECCIONES[seccion].chips;   // (las de «otros» incluyen ['medicas','🩺 Médicas'], con su reloj de 72 h)
   // Pestañas grandes. «Bajas por cerrar» sólo existe mientras quede algún caso vivo.
-  const SEC_TXT={coach:['🗓️ Agenda COACH','Sesiones y registro'],bienvenida:['👋 Nuevas clientas','Llamada de bienvenida'], fallo:['💳 Fallos de pago','Rescatar el cobro'], compra:['🛒 Compra única','Pasar a suscripción'], otros:['📋 Bajas por cerrar','Bajas y calidad por fallo nuestro']};
-  document.getElementById('secciones').innerHTML=['bienvenida','fallo','compra','otros','coach']
+  const SEC_TXT={asesorias:['💬 Asesorías','Solicitudes de LUNA'],coach:['🗓️ Agenda COACH','Sesiones y registro'],bienvenida:['👋 Nuevas clientas','Llamada de bienvenida'], fallo:['💳 Fallos de pago','Rescatar el cobro'], compra:['🛒 Compra única','Pasar a suscripción'], otros:['📋 Bajas por cerrar','Bajas y calidad por fallo nuestro']};
+  document.getElementById('secciones').innerHTML=['bienvenida','fallo','compra','otros','asesorias','coach']
     .filter(k=>k!=='otros'||nSec.otros||seccion==='otros')
     .map(k=>`<button class="sec${k==='otros'?' menor':''}${seccion===k?' on':''}" onclick="setSeccion('${k}')"><span><span class="st">${SEC_TXT[k][0]}</span><span class="ss">${SEC_TXT[k][1]}</span></span><span class="sn">${nSec[k]}</span></button>`).join('');
   // Cifras clave de la pestaña (lo primero que se mira: cuánto queda y qué urge).
   const hoyG = GALL.filter(g=>!g.es_test && String(g.created_at||'').slice(0,10)===hoyISO());
   const eur = n=>n.toLocaleString('es-ES',{maximumFractionDigits:0})+' €';
-  const K = seccion==='coach' ? [['Citas pendientes',nSec.coach,'']] : seccion==='compra' ? [
+  const K = seccion==='asesorias' ? [['Por atender',nSec.asesorias,'']] : seccion==='coach' ? [['Citas pendientes',nSec.coach,'']] : seccion==='compra' ? [
       ['Por llamar', compras.length, ''],
       ['Habladas hoy', hoyG.filter(g=>g.tipo_caso==='compra_unica'&&g.contacto==='localizada').length, 'bien'],
     ] : seccion==='bienvenida' ? [
@@ -1122,7 +1135,7 @@ function render(){
     ];
   document.getElementById('kpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
   // El motivador (retenidas, ventas cruzadas…) es de retención: en bienvenidas no dice nada.
-  document.getElementById('moti').style.display = (seccion==='coach'||seccion==='bienvenida'||seccion==='compra') ? 'none' : '';
+  document.getElementById('moti').style.display = (seccion==='asesorias'||seccion==='coach'||seccion==='bienvenida'||seccion==='compra') ? 'none' : '';
   const enHist = seccion==='otros' && esHistorial(filtro);
   document.getElementById('filtros').innerHTML=defs.map(([k,l])=>{
       const on = filtro===k || (k==='gestionadas' && enHist);
@@ -1137,8 +1150,8 @@ function render(){
   // …y ahora es la de la PESTAÑA: si no, «quedan 40» encima de una lista de 8 no cuadra.
   const vivasSec = seccion==='fallo' ? vivasFallo : seccion==='otros' ? [...vivas.filter(c=>!esFalloC(c)), ...calid] : [];
   const porRegSec = seccion==='fallo' ? porRegistrar : [];
-  const pendientes = seccion==='coach' ? nSec.coach : seccion==='compra' ? compras.length : seccion==='bienvenida' ? bienv.length : vivasSec.length+agS.length+porRegSec.length;
-  const partes = seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
+  const pendientes = seccion==='asesorias' ? nSec.asesorias : seccion==='coach' ? nSec.coach : seccion==='compra' ? compras.length : seccion==='bienvenida' ? bienv.length : vivasSec.length+agS.length+porRegSec.length;
+  const partes = seccion==='asesorias' ? [`${nSec.asesorias} por atender`] : seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
     ? [`${bienv.filter(c=>!c.intentos).length} nuevas`, bienv.some(c=>c.intentos)?`${bienv.filter(c=>c.intentos).length} en 2ª llamada`:''].filter(Boolean)
     : [`${vivasSec.length} nuevas`, agS.length?`${agS.length} agendadas`:'',
        porRegSec.length?`${porRegSec.length} por registrar`:''].filter(Boolean);
@@ -1182,11 +1195,11 @@ function render(){
     // una clienta nueva salía solo su tarjeta vieja del historial (fallo de pago) y al registrar
     // ofrecía cerrar la suscripción en vez de la bienvenida. Ahora primero las tarjetas en curso y,
     // si la clienta tiene una, se esconde su historial (mismo customer_id, email o teléfono).
-    const vivasB=[...LISTA, ...BIENV.filter(c=>!bienvenidaCerrada(c)), ...CALID, ...COMPRA, ...COACH.filter(c=>!coachCerrada(c))];   // sin filtro de fecha: buscar mira todo
+    const vivasB=[...LISTA, ...BIENV.filter(c=>!bienvenidaCerrada(c)), ...CALID, ...COMPRA, ...COACH.filter(c=>!coachCerrada(c)), ...ASES.filter(asesoriaPendiente)];   // sin filtro de fecha: buscar mira todo
     const tel9=v=>String(v||'').replace(/\D/g,'').slice(-9);
     const quien=c=>[String(c.customer_id||''), (c.email||'').toLowerCase(), tel9(c.phone||c.telefono)].filter(Boolean);
     const conViva=new Set(vivasB.filter(matchB).flatMap(quien));
-    for(const c of [...vivasB, ...gestionadasCards(), ...REGISTRO]){ const k=c.coach_uid||nid(c.contract_id)||String(c.customer_id||'')||(c.email||'').toLowerCase(); if(!k||seen.has(k)) continue; seen.add(k);
+    for(const c of [...vivasB, ...gestionadasCards(), ...REGISTRO]){ const k=(c.asesoria_id?'asesoria:'+c.asesoria_id:'')||c.coach_uid||nid(c.contract_id)||String(c.customer_id||'')||(c.email||'').toLowerCase(); if(!k||seen.has(k)) continue; seen.add(k);
       if(c.gestionada && quien(c).some(x=>conViva.has(x))) continue;
       if(matchB(c)) VIS.push(c); }
   } else if(filtro==='wacurso'){ VIS=waCurso; }
@@ -1194,6 +1207,7 @@ function render(){
   else if(filtro==='medicas'){ VIS=medicas; }
   else if(filtro==='senal'){ VIS=senales; }
   else if(filtro==='calidad'){ VIS=calid; }
+  else if(filtro==='asesorias'){ VIS=ASES.filter(asesoriaPendiente); }
   else if(filtro==='coach'){ VIS=COACH; }
   else if(filtro==='compra'){ VIS=compras; }
   else if(filtro==='compra_hechas'){ VIS=compraHechas; }
@@ -1240,6 +1254,7 @@ function render(){
     : filtro==='irse' ? (VIS.length ? `${VIS.length} quieren irse y siguen activas${medicas.length?` — primero ${medicas.length} médica${medicas.length===1?'':'s'} (plazo de 72 h)`:''}` : 'nadie pendiente 👌')
     : filtro==='pausasfut' ? `${VIS.length} pausa${VIS.length===1?'':'s'} con fecha más adelante — salen en «Recontactos de hoy» el día que toquen`
     : filtro==='calidad' ? (VIS.length ? `${VIS.length} llamada${VIS.length===1?'':'s'} de calidad — bajas ya hechas: pregunta qué pasó${VIS.some(c=>c.por==='perfil')?` · ${VIS.filter(c=>c.por==='perfil').length} con ⭐ (podrían volver)`:''}` : 'ninguna llamada de calidad pendiente 👌')
+    : filtro==='asesorias' ? (nSec.asesorias ? `${nSec.asesorias} asesorías por atender` : 'ninguna asesoría por atender 👌')
     : filtro==='coach' ? (()=>{ const n=COACH.filter(coachPendiente).length; return n ? `${n} sesi${n===1?'ón':'ones'} COACH por registrar` : 'ninguna sesión COACH por registrar 👌'; })()
     : filtro==='bienv_hechas' ? `${VIS.length} bienvenida${VIS.length===1?'':'s'} ya llamada${VIS.length===1?'':'s'}`
     : filtro==='bienvenida' ? (VIS.length
@@ -1267,13 +1282,33 @@ function render(){
     : verDe==='__mias__' ? `Tu lista — ${agActual()}`
     : verDe==='__libre__' ? 'Casos sin dueño' : verDe ? `La lista de ${verDe}` : 'A quién llamar hoy (todo el equipo)';
   const vacio = busca?'Ninguna clienta coincide con «'+esc(busca)+'».':filtro==='gestionadas'?'Aún no hay clientas contactadas.':filtro==='nolocal'?'Ninguna sin localizar 👌':filtro==='cancelada'?'Ninguna baja registrada por el formulario todavía.':filtro==='porvalidar'?'Ningún cobro pendiente de validar 👌':filtro==='wacurso'?'Ninguna con la secuencia de WhatsApp en curso.':filtro==='agendadas'?'Ninguna llamada agendada para hoy 👌':filtro==='senal'?'Ninguna señal de baja sin atender 👌 LUNA avisa aquí de las que necesitan una llamada.':filtro==='irse'?'Nadie que quiera irse pendiente de llamar 👌':filtro==='pausasfut'?'Ninguna pausa con fecha futura.':filtro==='calidad'?'Ninguna llamada de calidad pendiente 👌 Aquí salen las bajas por un fallo nuestro y las que podrían volver (⭐).':filtro==='bienv_hechas'?'Todavía no se ha llamado a ninguna nueva clienta.':filtro==='bienvenida'?'Ninguna bienvenida pendiente 👌 Aquí salen las nuevas suscriptoras a los 3 días de recibir su pedido.':verDe==='__mias__'?'No tienes casos asignados. Mira «Sin dueño» en el desplegable de arriba y coge los que vayas a trabajar.':'Nada por llamar aquí. 👌';
+  if(seccion==='asesorias'&&!busca){ pintarAsesorias(); return; }
   if(seccion==='coach'&&!busca){ pintarCoach(); return; }
   document.getElementById('list').innerHTML = VIS.length ? VIS.map((c,i)=>tarjeta(c,i)).join('') : `<div class="empty">${vacio}</div>`;
 }
 
-function diaCoach(inicio){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(inicio)); }
+function diaCoach(inicio){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(/^\d{4}-\d{2}-\d{2} \d/.test(inicio)?inicio.replace(' ','T')+'Z':inicio)); }
 function horaCoach(inicio){ return new Date(inicio).toLocaleString('es-ES',{timeZone:'Europe/Madrid',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' · Madrid'; }
 // Arranque de la Agenda COACH en CUPIDO: las sesiones anteriores ya se hicieron sin registro y no son pendientes.
+const ASESORIA_DESDE='2026-11-30';
+function asesoriaUltima(c){ return histDe(c).filter(g=>!g.es_test).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0]; }
+function asesoriaCerrada(c){
+  const h=histDe(c).filter(g=>!g.es_test);
+  if(h.some(g=>['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede'].includes(g.resultado))) return true;
+  const g=asesoriaUltima(c); if(!g) return false;
+  if(g.resultado==='asesoria_no_localizada') return diaCoach(g.created_at)===hoyISO();
+  return g.resultado==='asesoria_seguimiento' && String(g.proxima_llamada||'').slice(0,10)>hoyISO();
+}
+function asesoriaPendiente(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && !asesoriaCerrada(c); }
+function pintarAsesorias(){
+  const orden=[...ASES].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  const pendientes=orden.filter(asesoriaPendiente);
+  const seguimiento=orden.filter(c=>diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && !histDe(c).some(g=>!g.es_test&&['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede'].includes(g.resultado)));
+  const anteriores=orden.filter(c=>diaCoach(c.created_at)<ASESORIA_DESDE&&!histDe(c).some(g=>!g.es_test));
+  VIS=[...pendientes,...seguimiento,...anteriores]; let i=0;
+  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
+  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+bloque('En seguimiento',seguimiento)+`<details><summary>Anteriores (llegaron por email) · ${anteriores.length}</summary>${bloque('Anteriores',anteriores)}</details>`;
+}
 const COACH_DESDE='2026-11-24';
 function coachPendiente(c){ const d=diaCoach(c.inicio); return d>=COACH_DESDE && d<=diaCoach(new Date().toISOString()) && !coachCerrada(c); }
 function coachCerrada(c){ return histDe(c).some(g=>!g.es_test&&['coach_realizada','coach_cancela','coach_reactiva','coach_seguimiento'].includes(g.resultado)); }
@@ -1302,8 +1337,8 @@ function filtrarPorDueno(lista){
 function pintarVerDe(){
   const sel=document.getElementById('verDeSel'); if(!sel) return;
   // 24/11/2026 · Cristina tras el feedback de Carme: compra única es de todas.
-  sel.style.display=(seccion==='coach'||seccion==='compra')?'none':'';
-  sel.previousElementSibling.style.display=(seccion==='coach'||seccion==='compra')?'none':'';
+  sel.style.display=(seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
+  sel.previousElementSibling.style.display=(seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
   const yo=agActual();
   const opts=[['__mias__',`Mías (${yo})`],['','Todas'],
               ...EQUIPO.filter(p=>p.nombre!==yo).map(p=>[p.nombre,p.nombre]),
@@ -1325,7 +1360,7 @@ function contactosDe(c){
 }
 function puntosContactos(c){
   if(c.registro) return '';   // solo consulta: el caso ya está cerrado, no aplica la pauta
-  if(c.tipo==='coach' || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || c.tipo==='compra' || c.esCompra) return ''; // la pauta de 4 llamadas es de retención; aquí son 2 intentos y fuera
+  if(c.tipo==='asesoria' || c.tipo==='coach' || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || c.tipo==='compra' || c.esCompra) return ''; // la pauta de 4 llamadas es de retención; aquí son 2 intentos y fuera
   const n=contactosDe(c), tope=n>=4;
   const dots=[0,1,2,3].map(k=>`<span class="dot${k<Math.min(n,4)?' on':''}"></span>`).join('');
   return `<span class="dots${tope?' max':''}" title="${n} llamada${n===1?'':'s'} registrada${n===1?'':'s'} con esta clienta${tope?' — pauta cumplida: decidir cierre':' — la pauta son 4'}">${dots}<b>${Math.min(n,4)} de 4</b></span>`;
@@ -1370,7 +1405,7 @@ function fichaCalidad(c){
 // Una etiqueta grande y de color en la esquina de la tarjeta, en las listas de bajas y calidad.
 // Mismo criterio que el orden de «Quieren irse» (`nivelIrse`) y que la ⭐ (`nivelRescate`).
 function prioridad(c){
-  if(c.tipo==='coach'||c.tipo==='compra'||c.esCompra||c.gestionada||c.registro||c.bienvenida||c.esBienvenida||c.tipo==='fallo') return '';
+  if(c.tipo==='asesoria' || c.tipo==='coach'||c.tipo==='compra'||c.esCompra||c.gestionada||c.registro||c.bienvenida||c.esBienvenida||c.tipo==='fallo') return '';
   const p=(cls,txt,tit)=>`<span class="chip prio ${cls}" title="${tit}">${txt}</span>`;
   if(c.medico) return p('red','🔴 Urgente · médica','Le prometimos llamarla en menos de 72 h y su plan sigue activo');
   if(c.tipo==='senal' && c.motivo==='no_puede_darse_de_baja') return p('red','🔴 Urgente · no puede darse de baja','Fallo nuestro: lleva días intentando irse');
@@ -1400,7 +1435,7 @@ function tarjeta(c,i){
     // 🔔 La atascada va en rojo: no es «riesgo de baja», es una mujer a la que no dejamos irse.
     : c.tipo==='senal'?`<span class="chip ${c.motivo==='no_puede_darse_de_baja'?'red':'amber'}">${c.sin_compra?'🌱 Potencial · sin compra':'🔔 Alerta de baja'}</span>`
     : c.tipo==='bienvenida'?'<span class="chip green">👋 Bienvenida</span>'
-    : c.tipo==='coach'?`<span class="chip ${c.estado_contrato==='cancelled'?'red':'green'}">${esc(c.estado_contrato==='active'?'activa':c.estado_contrato==='cancelled'?'cancelada':c.estado_contrato==='paused'?'pausada':'sin suscripción')}</span>`
+    : (c.tipo==='asesoria' || c.tipo==='coach')?`<span class="chip ${c.estado_contrato==='cancelled'?'red':'green'}">${esc(c.estado_contrato==='active'?'activa':c.estado_contrato==='cancelled'?'cancelada':c.estado_contrato==='paused'?'pausada':'sin suscripción')}</span>`
     : c.tipo==='compra'?'<span class="chip amber">🛒 Compra única</span>'
     : c.tipo==='calidad'?'<span class="chip amber">🔎 Calidad</span>'
     : c.tipo==='fallo'?'<span class="chip red">Fallo de pago</span>':c.tipo==='derivada'?'<span class="chip amber">Derivada</span>':'<span class="chip amber">Baja</span>';
@@ -1410,7 +1445,8 @@ function tarjeta(c,i){
   return `<div class="card" data-state="${(c.medico&&c.horas>=MEDICO_LIMITE_H)?'red':(c.medico&&c.horas>=MEDICO_AVISO_H)?'amber':(c.esCancelada||c.salida==='cancelada')?'red':(c.resuelto&&c.salida!=='pagada')?'amber':((c.registro&&(c.directa||c.estado==='pausa'))||c.resuelto||c.esPagado||(c.gestionada&&!c.noLoc&&!c.esCobroHecho))?'green':'amber'}" id="c${i}">
     <div class="stripe"></div>
     <div class="body">
-      <div class="ctop"><div><div class="cname">${nombre}</div>${avisoContrato(c)}<div class="cwhy">${esc(c.why)}${esc(relojMedico(c))}${(c.registro&&c.fecha)?` · <b class="antig">📅 ${fechaCorta(c.fecha)}</b>`:''}${(diasEspera(c)>0&&!c.gestionada&&!c.registro&&!c.bienvenida&&c.tipo!=='compra')?` · <b class="antig">⏳ ${diasEspera(c)} día${diasEspera(c)===1?'':'s'} esperando</b>`:''}${c.alerta?' · <b style="color:var(--red)">pasa de 72h</b>':''}</div></div><div class="ctr">${prioridad(c)}${puntosContactos(c)}${chip}</div></div>
+      <div class="ctop"><div><div class="cname">${nombre}</div>${avisoContrato(c)}<div class="cwhy">${esc(c.why)}${c.tipo==='asesoria'?` · recibida ${esc(c.fecha)}`:''}${esc(relojMedico(c))}${(c.registro&&c.fecha)?` · <b class="antig">📅 ${fechaCorta(c.fecha)}</b>`:''}${(diasEspera(c)>0&&!c.gestionada&&!c.registro&&!c.bienvenida&&c.tipo!=='compra')?` · <b class="antig">⏳ ${diasEspera(c)} día${diasEspera(c)===1?'':'s'} esperando</b>`:''}${c.alerta?' · <b style="color:var(--red)">pasa de 72h</b>':''}</div></div><div class="ctr">${prioridad(c)}${puntosContactos(c)}${chip}</div></div>
+      ${c.tipo==='asesoria'?`<div class="lectura">${c.nota_marta&&c.nota_marta!==c.motivo?esc(c.nota_marta):''}${c.urgencia?` <span class="chip amber">${esc(c.urgencia)}</span>`:''}</div>`:''}
       ${c.lectura?`<div class="lectura">💬 ${esc(c.lectura)}</div>`:''}
       ${c.bienvenida?fichaBienvenida(c):''}
       ${c.calidad?fichaCalidad(c):''}
@@ -1418,8 +1454,8 @@ function tarjeta(c,i){
       <div class="cmeta-row"><span class="cmeta">${meta}</span>${insigniaDueno(c)}${nHist?`<a class="histlink" href="#" data-n="${nHist}" onclick="toggleHist(${i},this);return false">Ver historial · ${nHist}</a>`:''}</div>
       <div class="hist" id="hist${i}" hidden>${histInner(c,i)}</div>
       <div class="actions">
-        ${tel?`<button class="b b-call" onclick="llamar('${esc(c.phone)}',this)">📞 Llamar</button>`:`<span class="b b-call dis" title="No tenemos su teléfono">📞 Llamar</span>`}
-        ${tel?`<a class="b b-wa" href="#" onclick="wati('${esc(c.phone)}');return false">💬 WhatsApp</a>`:`<span class="b b-wa dis" title="No tenemos su teléfono">💬 WhatsApp</span>`}
+        ${tel?`<button class="b b-call" onclick="llamar('${esc(tel)}',this)">📞 Llamar</button>`:`<span class="b b-call dis" title="No tenemos su teléfono">📞 Llamar</span>`}
+        ${tel?`<a class="b b-wa" href="#" onclick="wati('${esc(tel)}');return false">💬 WhatsApp</a>`:`<span class="b b-wa dis" title="No tenemos su teléfono">💬 WhatsApp</span>`}
         ${c.email?`<a class="b b-email" href="mailto:${esc(c.email)}">✉️ Email</a>`:`<span class="b b-email dis" title="No tenemos su email">✉️ Email</span>`}
         ${((c.bienvenida||c.calidad)&&nid(c.contract_id))?`<button class="b b-email" onclick="verSub('${esc(c.customer_id)}','${esc(c.contract_id)}')" title="Abre su suscripción en Appstle">🔎 Ver suscripción</button>`:''}
         ${(c.esCobroHecho&&c.gestId)?`<button class="b b-validar" onclick="marcarPagado(${i},'${esc(String(c.gestId))}',this)" title="Validar que el cobro se ha realizado">✓ Marcar pagado</button>`:''}
@@ -1445,6 +1481,7 @@ function reveal(i){
     <div class="dispo-q">¿Has podido hablar con ella?</div>
     <div class="seg"><button class="segb" onclick="paso2(${i},'localizada',this)">Sí, localizada</button><button class="segb" onclick="paso2(${i},'no_localizada',this)">No localizada</button></div>
     <div id="res${i}"></div>`;
+  if(VIS[i]?.tipo==='asesoria') paso2(i,'localizada',null);
   d.scrollIntoView({block:'nearest'});
 }
 function cerrar(i){ const d=document.getElementById('d'+i); if(d){ d.hidden=true; d.innerHTML=''; } renderDiferidoSiToca(); }
@@ -1460,7 +1497,9 @@ function paso2(i,contacto,btn,pre){
   // No localizada es IGUAL en todos los flujos: Intento 1/2 (negativo) + Pausa/Cancelación
   // siempre disponibles (los intentos solo se registran para el conteo, no gatean nada).
   let codigos;
-  if(caso.tipo==='coach'){
+  if(caso.tipo==='asesoria'){
+    codigos=['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_a_incidencias','asesoria_no_procede'];
+  } else if(caso.tipo==='coach'){
     codigos=['coach_realizada','coach_no_localizada','coach_cancela','coach_reactiva','coach_seguimiento'];
   } else if(caso.tipo==='compra'){
     codigos = contacto==='no_localizada' ? ['compra_unica_no_contesta']
@@ -1545,7 +1584,7 @@ function rebuildGEST(){
   GALL.forEach(g=>porId.set(String(g.id),g)); // La edición reciente prevalece.
   const rows=[...porId.values()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')) || Number(b.id)-Number(a.id));
   GEST={byC:{},byCust:{}};
-  rows.forEach(g=>{ if(g.tipo_caso==='coach') return; const c=nid(g.contract_id),cu=nid(g.customer_id); if(c)(GEST.byC[c]=GEST.byC[c]||[]).push(g); if(cu)(GEST.byCust[cu]=GEST.byCust[cu]||[]).push(g); });
+  rows.forEach(g=>{ if(g.tipo_caso==='coach'||g.tipo_caso==='asesoria') return; const c=nid(g.contract_id),cu=nid(g.customer_id); if(c)(GEST.byC[c]=GEST.byC[c]||[]).push(g); if(cu)(GEST.byCust[cu]=GEST.byCust[cu]||[]).push(g); });
 }
 // Validación: marca una gestión de «cobro hecho» como PAGADO (confirmado que el cobro se realizó).
 async function marcarPagado(i, gId, btn){
@@ -1614,7 +1653,7 @@ async function guardar(i){
       return;
     }
     // ── REGISTRAR una gestión nueva ──
-    const body={coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='coach'?'coach':caso.tipo==='fallo'?'fallo_pago':(caso.tipo==='bienvenida'?'bienvenida':(caso.tipo==='calidad'?'calidad':(caso.tipo==='compra'?'compra_unica':'baja'))), customer_id:destino.customer_id, contract_id:destino.contract_id, nombre:caso.nombre||'', email:caso.email||'', phone:caso.phone||'', contacto:caso.tipo==='coach'?(resultado==='coach_no_localizada'?'no_localizada':'localizada'):contacto, resultado, agente:agActual(), nota, proxima_llamada:prox, solo_registro:soloRegistro};
+    const body={asesoria_id:caso.asesoria_id,coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach':caso.tipo==='fallo'?'fallo_pago':(caso.tipo==='bienvenida'?'bienvenida':(caso.tipo==='calidad'?'calidad':(caso.tipo==='compra'?'compra_unica':'baja'))), customer_id:destino.customer_id, contract_id:destino.contract_id, nombre:caso.nombre||'', email:caso.email||'', phone:caso.phone||'', contacto:caso.tipo==='asesoria'?(resultado==='asesoria_no_localizada'?'no_localizada':'localizada'):caso.tipo==='coach'?(resultado==='coach_no_localizada'?'no_localizada':'localizada'):contacto, resultado, agente:agActual(), nota, proxima_llamada:prox, solo_registro:soloRegistro};
     const r=await fetch(API_BAJAS+'/api/dashboard/gestion',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>null);
     if(sesionCaducada(r,d)){ avisarSesion(msg, gb); return; }
@@ -1661,6 +1700,7 @@ function abrirEdit(i,gId){
     <div class="seg"><button class="segb${g.contacto!=='no_localizada'?' on':''}" onclick="paso2(${i},'localizada',this)">Sí, localizada</button><button class="segb${g.contacto==='no_localizada'?' on':''}" onclick="paso2(${i},'no_localizada',this)">No localizada</button></div>
     <div id="res${i}"></div>`;
   paso2(i, g.contacto==='no_localizada'?'no_localizada':'localizada', null, {resultado:g.resultado, nota:g.nota, prox:g.proxima_llamada});
+  if(VIS[i]?.tipo==='asesoria') paso2(i,'localizada',null);
   d.scrollIntoView({block:'nearest'});
 }
 

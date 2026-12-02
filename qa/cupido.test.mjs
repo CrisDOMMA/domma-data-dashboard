@@ -599,12 +599,12 @@ bloque('PESTAÑAS — nuevas clientas y fallos de pago; las bajas no se pierden'
   t('Carme entra a bienvenidas y el resto a fallos de pago',
     /me\.email==='ayuda@wearedomma\.com' \? 'bienvenida' : 'fallo'/.test(SRC));
   t('la barra del día es la de la pestaña, no la de toda la estación',
-    /const pendientes = seccion==='coach' \? nSec\.coach : seccion==='compra' \? compras\.length : seccion==='bienvenida' \? bienv\.length : vivasSec\.length\+agS\.length\+porRegSec\.length/.test(SRC));
+    /const pendientes = seccion==='asesorias' \? nSec\.asesorias : seccion==='coach' \? nSec\.coach : seccion==='compra' \? compras\.length : seccion==='bienvenida' \? bienv\.length : vivasSec\.length\+agS\.length\+porRegSec\.length/.test(SRC));
   t('el buscador sigue mirando TODO (no hereda la pestaña)',
-    /const vivasB=\[\.\.\.LISTA, \.\.\.BIENV\.filter\(c=>!bienvenidaCerrada\(c\)\), \.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\)\]/.test(SRC)
+    /const vivasB=\[\.\.\.LISTA, \.\.\.BIENV\.filter\(c=>!bienvenidaCerrada\(c\)\), \.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC)
     && /for\(const c of \[\.\.\.vivasB, \.\.\.gestionadasCards\(\), \.\.\.REGISTRO\]\)/.test(SRC));
   // 24/11/2026 · caso Olga: buscando a una clienta nueva salía solo su historial de fallo.
-  t('el buscador incluye bienvenidas y calidad', /\.\.\.BIENV\.filter/.test(SRC) && /\.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\)\]/.test(SRC));
+  t('el buscador incluye bienvenidas y calidad', /\.\.\.BIENV\.filter/.test(SRC) && /\.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC));
   t('si la clienta tiene tarjeta viva, su historial no sale en la búsqueda', /if\(c\.gestionada && quien\(c\)\.some\(x=>conViva\.has\(x\)\)\) continue;/.test(SRC));
 }
 
@@ -623,7 +623,7 @@ bloque('LUNA, CALIDAD Y COMPRA ÚNICA');
     && API.prioridad({tipo:'senal'}).includes('La clienta le dijo a LUNA que se quiere ir. Es la llamada que más se rescata'));
   t('LUNA: conserva el chip de no poder darse de baja', API.prioridad({tipo:'senal',motivo:'no_puede_darse_de_baja'}).includes('🔴 Urgente · no puede darse de baja'));
   t('calidad: chip y subtítulo dicen fallo nuestro', SRC.includes('🔎 Fallo nuestro (calidad)') && SRC.includes('Bajas y calidad por fallo nuestro'));
-  t('compra: sección entre fallos y bajas, con sus dos listas', SRC.includes("['bienvenida','fallo','compra','otros','coach']")
+  t('compra: sección entre fallos y bajas, con sus dos listas', SRC.includes("['bienvenida','fallo','compra','otros','asesorias','coach']")
     && SRC.includes("compra:{def:'compra', chips:[['compra','Por llamar'],['compra_hechas','Ya llamadas']]}")
     && SRC.includes("compra:['🛒 Compra única','Pasar a suscripción']"));
   const codes=['compra_unica_suscrita','compra_unica_interesada','compra_unica_no_quiere'];
@@ -757,8 +757,8 @@ if (PROD) {
   t('coach: pestaña y tres grupos con próximos plegados', SRC.includes("coach:{def:'coach'") && SRC.includes("bloque('Hoy'") && SRC.includes("bloque('Pendientes de registrar'") && SRC.includes('<details><summary>Próximos 7 días'));
   t('coach: hora explícita Madrid', SRC.includes("timeZone:'Europe/Madrid'") && SRC.includes('horaCoach(c.inicio)'));
   t('coach: cinco resultados y cancelación real', ['coach_realizada','coach_no_localizada','coach_cancela','coach_reactiva','coach_seguimiento'].every(k=>SRC.includes(k)) && /coach_cancela:\{[^}]*cancela:1/.test(SRC));
-  t('coach: registro envía UID y tipo propios', SRC.includes("coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='coach'?'coach'"));
-  t('coach: historial por cita, sin mezclar retención', SRC.includes("g.coach_uid===caso.coach_uid") && SRC.includes("if(g0.es_test || g0.tipo_caso==='coach') continue"));
+  t('coach: registro envía UID y tipo propios', SRC.includes("coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach'"));
+  t('coach: historial por cita, sin mezclar retención', SRC.includes("g.coach_uid===caso.coach_uid") && SRC.includes("if(g0.es_test || g0.tipo_caso==='asesoria' || g0.tipo_caso==='coach') continue"));
 }
 // ── Resultado ─────────────────────────────────────────────────────────
 bloque('Histórico completo fuera de la ventana reciente');
@@ -776,6 +776,34 @@ API.set({GHIST:[antigua,{...antigua,id:2}]}); API.rebuildGEST();
 t('empate de fecha ordena por id descendente',API.historial().byC[antigua.contract_id][0].id===2);
 t('el historial completo se pide también para alertas, bienvenidas, calidad y compra (caso Carme 02/12)',HTML.includes('const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...COMPRA];') && HTML.indexOf('const casos=[...LISTA, ...SENALES') > HTML.indexOf('COMPRA=((com&&com.casos)'));
 t('eliminar también retira el id de GHIST',extraer('async function borrarGestion').includes('GHIST=GHIST.filter(g=>String(g.id)!==String(gId))'));
+
+
+bloque('Asesorías de LUNA');
+{
+  let gs=[];
+  const a=new Function('histDe','hoyISO','diaCoach', "const ASESORIA_DESDE='2026-11-30';"+extraer('function asesoriaUltima')+extraer('function asesoriaCerrada')+extraer('function asesoriaPendiente')+';return {asesoriaPendiente,asesoriaCerrada};')(()=>gs,()=> '2026-12-02',v=>String(v).slice(0,10));
+  const c={created_at:'2026-11-30T10:00:00Z'};
+  t('asesoría: corte de arranque incluido',a.asesoriaPendiente(c)&&!a.asesoriaPendiente({created_at:'2026-11-29'}));
+  gs=[{resultado:'asesoria_no_localizada',created_at:'2026-12-02'}];
+  t('asesoría: no localizada oculta hoy',!a.asesoriaPendiente(c));
+  gs[0].created_at='2026-12-01';
+  t('asesoría: no localizada reaparece mañana',a.asesoriaPendiente(c));
+  gs=[{resultado:'asesoria_seguimiento',created_at:'2026-12-01',proxima_llamada:'2026-12-03'}];
+  t('asesoría: seguimiento espera la fecha',!a.asesoriaPendiente(c));
+  gs[0].proxima_llamada='2026-12-02';
+  t('asesoría: seguimiento reaparece en fecha',a.asesoriaPendiente(c));
+  for(const resultado of ['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede']){
+    gs=[{resultado,created_at:'2026-12-01'}]; t('asesoría terminal '+resultado,!a.asesoriaPendiente(c));
+  }
+  conGestiones([{tipo_caso:'asesoria',asesoria_id:'x',contract_id:'1',resultado:'asesoria_resuelta',created_at:d(0)}]);
+  t('asesorías fuera de gestionadasCards',API.gestionadasCards().length===0);
+  const renderCard=new Function('esc', `const histDe=()=>[],avisoContrato=()=>'',relojMedico=()=>'',diasEspera=()=>0,prioridad=()=>'',puntosContactos=()=>'',insigniaDueno=()=>'',histInner=()=>'',botonesAsignacion=()=>'',nid=v=>v; ${extraer('function tarjeta')}; return tarjeta;`)(v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+  const evil="<img src=x onerror='alert(1)'>";
+  const rendered=renderCard({tipo:'asesoria',nombre:evil,email:evil,phone:evil,why:evil,nota_marta:evil+'nota',motivo:evil,urgencia:evil,fecha:'2026-11-30'},0);
+  t('asesoría: tarjeta renderiza texto hostil sin HTML ejecutable',!rendered.includes('<img')&&rendered.includes('&lt;img')&&!rendered.includes("llamar('<"));
+  t('asesoría: campos LUNA escapados',SRC.includes('esc(c.nota_marta)')&&SRC.includes('esc(c.urgencia)')&&SRC.includes('esc(c.why)')&&SRC.includes('esc(c.email)')&&SRC.includes('esc(c.phone)'));
+  t('asesoría: fallo de carga aislado y anteriores plegadas',SRC.includes('ASES_ERROR')&&SRC.includes('<details><summary>Anteriores (llegaron por email)'));
+}
 
 console.log(`\n${ok} OK · ${ko} KO${PROD ? '' : '   (añade --prod para el humo contra producción)'}`);
 process.exit(ko ? 1 : 0);
