@@ -665,15 +665,6 @@ async function cargar(){
     ...fa,
     ...resueltas,
   ];
-  // Histórico completo solo para los casos de la cola; GALL conserva su ventana reciente.
-  try {
-    const contract_ids=[...new Set(LISTA.map(c=>nid(c.contract_id)).filter(Boolean))];
-    const customer_ids=[...new Set(LISTA.map(c=>nid(c.customer_id)).filter(Boolean))];
-    if(contract_ids.length || customer_ids.length){
-      const r=await fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({contract_ids,customer_ids})});
-      if(r.ok){ const h=await r.json(); if(h.ok){ GHIST=h.gestiones||[]; rebuildGEST(); } }
-    }
-  } catch(_) {} // Si falla, sigue disponible el histórico reciente.
   // REGISTRO del formulario: TODAS las clientas que pasaron por el flujo de gestión/baja y ya NO
   // están en la cola activa (bajas directas, solicitudes ya tramitadas, derivadas, pausas). Es SOLO
   // para consulta: cuando una clienta llama o escribe por WhatsApp diciendo "ya envié el formulario
@@ -781,6 +772,18 @@ async function cargar(){
       productos:c.productos||[], importe:c.importe, n_pedidos:c.n_pedidos, primera_compra:c.primera_compra,
       intentos:c.intentos||0, why:'Compra sin suscripción · '+(c.pedido||'Pedido') }));
   }
+  // Histórico completo para TODOS los casos que se pintan (cola, alertas de LUNA, bienvenidas,
+  // calidad, compra única); GALL conserva su ventana reciente. 02/12/2026 · caso Carme: una
+  // alerta retenida el 23/11 volvía porque las alertas no pedían su historial.
+  try {
+    const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...COMPRA];
+    const contract_ids=[...new Set(casos.map(c=>nid(c.contract_id)).filter(Boolean))];
+    const customer_ids=[...new Set(casos.map(c=>nid(c.customer_id)).filter(Boolean))];
+    if(contract_ids.length || customer_ids.length){
+      const r=await fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({contract_ids,customer_ids})});
+      if(r.ok){ const h=await r.json(); if(h.ok){ GHIST=h.gestiones||[]; rebuildGEST(); } }
+    }
+  } catch(_) {} // Si falla, sigue disponible el histórico reciente.
   motivador();
   render();
   enriquecerTelefonos();   // en segundo plano: rellena el móvil que falta (Appstle no lo trae) desde Shopify
