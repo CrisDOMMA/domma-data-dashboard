@@ -1311,7 +1311,8 @@ function pintarAsesorias(){
 }
 const COACH_DESDE='2026-11-24';
 function coachPendiente(c){ const d=diaCoach(c.inicio); return d>=COACH_DESDE && d<=diaCoach(new Date().toISOString()) && !coachCerrada(c); }
-function coachCerrada(c){ return histDe(c).some(g=>!g.es_test&&['coach_realizada','coach_cancela','coach_reactiva','coach_seguimiento'].includes(g.resultado)); }
+// 02/12/2026 · Carme: «no localizada para la sesión» también CIERRA la cita (la hora ya pasó; si se reagenda, llega como cita nueva).
+function coachCerrada(c){ return histDe(c).some(g=>!g.es_test&&['coach_realizada','coach_no_localizada','coach_cancela','coach_reactiva','coach_seguimiento'].includes(g.resultado)); }
 function pintarCoach(){
   const hoy=diaCoach(new Date().toISOString());
   const citas=[...COACH].sort((a,b)=>a.inicio.localeCompare(b.inicio));

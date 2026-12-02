@@ -775,6 +775,7 @@ t('GALL prevalece sobre la versión antigua de GHIST',API.historial().byC[antigu
 API.set({GHIST:[antigua,{...antigua,id:2}]}); API.rebuildGEST();
 t('empate de fecha ordena por id descendente',API.historial().byC[antigua.contract_id][0].id===2);
 t('el historial completo se pide también para alertas, bienvenidas, calidad y compra (caso Carme 02/12)',HTML.includes('const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...COMPRA];') && HTML.indexOf('const casos=[...LISTA, ...SENALES') > HTML.indexOf('COMPRA=((com&&com.casos)'));
+t('coach: «no localizada» cierra la cita (caso Carme 02/12)',/function coachCerrada\(c\)\{[^\n]*'coach_no_localizada'/.test(HTML));
 t('eliminar también retira el id de GHIST',extraer('async function borrarGestion').includes('GHIST=GHIST.filter(g=>String(g.id)!==String(gId))'));
 
 
