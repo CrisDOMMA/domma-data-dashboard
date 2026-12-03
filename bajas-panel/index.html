@@ -19,7 +19,7 @@ a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}
     </select>
   </div>
 
-  <p class="bj-lead" id="bj-resumen">Appstle marca <b data-draw="num" data-k="total" data-source="bajas" data-field="n">—</b> contratos cancelados. De ellos, <b data-draw="num" data-k="reales" data-source="bajas" data-field="n">—</b> son bajas reales: el <b data-draw="pct" data-b="resumen" data-k="tasa" data-source="bajas" data-field="pct">—</b> de las suscripciones activas a día 1.</p>
+  <p class="bj-lead" id="bj-resumen">Appstle marca <b data-draw="num" data-k="total" data-source="bajas" data-field="n">—</b> contratos cancelados. De ellos, <b data-draw="num" data-k="reales" data-source="bajas" data-field="n">—</b> son bajas reales: el <b data-draw="pct" data-b="resumen" data-k="tasa" data-source="bajas" data-field="pct">—</b> de las suscripciones vivas a día 1 (activas o en pausa).</p>
 
   <div class="bj-tiles" id="bj-cifras">
     <div class="bj-tile"><div class="bj-big" data-draw="num" data-k="reales" data-source="bajas" data-field="n">—</div><div class="bj-cap">Bajas reales del mes</div></div>
@@ -30,7 +30,7 @@ a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}
 
   <section class="bj-sec" id="bj-cuenta">
     <h2 class="bj-h2">1 · Cuáles cuentan de verdad</h2>
-    <p class="bj-sub">No todo contrato cancelado es una clienta que se va. Un cambio de plan cancela el contrato viejo y abre otro.</p>
+    <p class="bj-sub">No todo contrato cancelado es una clienta que se va. Baja real: la clienta se queda sin ninguna suscripción.</p>
     <div class="bj-bars" data-draw="barras" data-b="cuenta" data-c="1" data-source="bajas"></div>
   </section>
 
@@ -48,7 +48,7 @@ a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}
 
   <section class="bj-sec" id="bj-producto">
     <h2 class="bj-h2">4 · Qué producto pierde más (tasa)</h2>
-    <p class="bj-sub">De cada 100 suscripciones activas a día 1, cuántas se dieron de baja en el mes. La barra es el porcentaje.</p>
+    <p class="bj-sub">De cada 100 suscripciones vivas a día 1, cuántas se dieron de baja en el mes. La barra es el porcentaje.</p>
     <div class="bj-bars" data-draw="barras" data-b="producto" data-c="3" data-modo="tasa" data-source="bajas"></div>
   </section>
 
@@ -60,15 +60,18 @@ a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}
 
   <section class="bj-sec" id="bj-evolucion">
     <h2 class="bj-h2">6 · Evolución de las bajas reales</h2>
-    <p class="bj-sub">Bajas reales de cada mes y su porcentaje sobre las activas a día 1. No cambia con el selector.</p>
+    <p class="bj-sub">Bajas reales de cada mes y su porcentaje sobre las vivas a día 1. No cambia con el selector.</p>
     <div class="bj-bars" data-draw="barras" data-b="evol" data-c="0" data-modo="tasa" data-fijo="1" data-source="bajas"></div>
   </section>
 
   <details class="bj-notes" id="bj-notas">
     <summary>Cómo se cuenta cada cosa</summary>
     <ul>
-      <li>Baja real: contrato cancelado que no es cambio de plan ni contrato técnico.</li>
-      <li>Cambio de plan: la clienta tiene otro contrato vivo 7 días después de la cancelación.</li>
+      <li>Baja real: contrato cancelado y la clienta se queda sin ninguna suscripción.</li>
+      <li>Vivas a día 1: contratos activos o en pausa ese día. Appstle enseña solo las activas, por eso su cifra es más baja.</li>
+      <li>Cambio de plan: abre un contrato nuevo en los 7 días de antes o después de cancelar.</li>
+      <li>Cancela una, mantiene otra: tenía dos suscripciones y sigue con la otra.</li>
+      <li>Reactivada: canceló y hoy vuelve a estar activa en Appstle. Si vuelve más tarde, la cifra de ese mes baja.</li>
       <li>Técnicas: contratos «Autorización pago Domma». No son suscripciones de producto.</li>
       <li>Impago: el equipo o el sistema registró la cancelación dentro de un caso de fallo de pago.</li>
       <li>Lo pide la clienta: hay una baja suya en la web o una gestión de baja del equipo en esos días.</li>
