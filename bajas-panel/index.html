@@ -1,72 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>DOMMA · Bajas</title><style>
-:root{--navy:#1C296A;--bg:#F8F7F5;--card:#fff;--text:#141a34;--muted:#555c73;--border:#e5e1d9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
-.bj{max-width:1000px;margin:auto;padding:24px 20px 70px}.bj-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-h1{font-size:26px;margin:0;color:var(--navy)}select{font:inherit;padding:12px;border:1px solid var(--muted);border-radius:8px;max-width:100%;background:white;color:var(--text)}
-a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}.bj-lead{font-size:21px;max-width:65ch;margin:0 0 24px}.bj-lead b{font-size:26px;color:var(--navy)}
-.bj-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}.bj-tile,.bj-sec{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;min-width:0}.bj-big{font-size:38px;line-height:1.2;font-weight:650;color:var(--navy);font-variant-numeric:tabular-nums}.bj-cap{margin-top:8px;color:var(--muted)}
-.bj-sec{margin:0 0 20px}.bj-h2{font-size:20px;margin:0 0 8px}.bj-sub{color:var(--muted);max-width:68ch;margin:0 0 22px}.bj-bars{display:grid;gap:18px}.bj-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bj-lab{overflow-wrap:anywhere}.bj-val{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}.bj-val small{display:block;color:var(--muted);font-size:14px;font-weight:400}.bj-track{grid-column:1/-1;background:#efedf5;border-radius:4px;overflow:hidden;height:18px}.bj-bar{height:100%;border-radius:4px}.bj-notes{color:var(--muted);margin:24px 0}.bj-notes li{margin:12px 0}summary{cursor:pointer;font-weight:650;color:var(--navy);padding:10px 0}.bj-err{background:#fbe9e7;color:#842a24;padding:20px;border-radius:12px}[hidden]{display:none!important}
-@media(max-width:700px){.bj-tiles{grid-template-columns:repeat(2,1fr)}.bj{padding:18px 14px 50px}.bj-sec,.bj-tile{padding:16px}.bj-big{font-size:32px}.bj-lead{font-size:18px}.bj-h2{font-size:19px}}
-@media(max-width:380px){.bj-row{grid-template-columns:1fr}.bj-val{text-align:left}.bj-val small{display:inline;margin-left:8px}.bj-track{grid-column:1}}
-</style></head><body><main class="bj" lang="es">
-<a class="embed-hide" href="/">← Data Hub</a>
-<div id="status" role="status">Cargando datos…</div>
-<div id="panel" hidden>
-  <div class="bj-top">
-    <h1 class="bj-h1" id="bj-titulo">Bajas de suscripción</h1>
-    <select class="dash-select" id="bj-mes" aria-label="Mes">
-    </select>
-  </div>
-
-  <p class="bj-lead" id="bj-resumen">Appstle marca <b data-draw="num" data-k="total" data-source="bajas" data-field="n">—</b> contratos cancelados. De ellos, <b data-draw="num" data-k="reales" data-source="bajas" data-field="n">—</b> son bajas reales: el <b data-draw="pct" data-b="resumen" data-k="tasa" data-source="bajas" data-field="pct">—</b> de las suscripciones vivas a día 1 (activas o en pausa).</p>
-
-  <div class="bj-tiles" id="bj-cifras">
-    <div class="bj-tile"><div class="bj-big" data-draw="num" data-k="reales" data-source="bajas" data-field="n">—</div><div class="bj-cap">Bajas reales del mes</div></div>
-    <div class="bj-tile"><div class="bj-big" data-draw="pct" data-b="grupo" data-k="Lo pide la clienta" data-source="bajas" data-field="pct">—</div><div class="bj-cap">Las pide la clienta</div></div>
-    <div class="bj-tile"><div class="bj-big" data-draw="pct" data-b="grupo" data-k="Impago" data-source="bajas" data-field="pct">—</div><div class="bj-cap">Son por impago</div></div>
-    <div class="bj-tile"><div class="bj-big" data-draw="num" data-k="altas" data-source="bajas" data-field="n">—</div><div class="bj-cap">Altas del mismo mes</div></div>
-  </div>
-
-  <section class="bj-sec" id="bj-cuenta">
-    <h2 class="bj-h2">1 · Cuáles cuentan de verdad</h2>
-    <p class="bj-sub">No todo contrato cancelado es una clienta que se va. Baja real: la clienta se queda sin ninguna suscripción.</p>
-    <div class="bj-bars" data-draw="barras" data-b="cuenta" data-c="1" data-source="bajas"></div>
-  </section>
-
-  <section class="bj-sec" id="bj-origen">
-    <h2 class="bj-h2">2 · Quién origina la baja</h2>
-    <p class="bj-sub">Sobre las bajas reales. Impago: el cobro falló y nadie lo resolvió.</p>
-    <div class="bj-bars" data-draw="barras" data-b="origen" data-c="0" data-source="bajas"></div>
-  </section>
-
-  <section class="bj-sec" id="bj-motivo">
-    <h2 class="bj-h2">3 · Por qué se va</h2>
-    <p class="bj-sub">El motivo que marca la clienta al pedir la baja. Solo bajas pedidas por ella.</p>
-    <div class="bj-bars" data-draw="barras" data-b="motivo" data-c="2" data-source="bajas"></div>
-  </section>
-
-  <section class="bj-sec" id="bj-producto">
-    <h2 class="bj-h2">4 · Qué producto pierde más (tasa)</h2>
-    <p class="bj-sub">De cada 100 suscripciones vivas a día 1, cuántas se dieron de baja en el mes. La barra es el porcentaje.</p>
-    <div class="bj-bars" data-draw="barras" data-b="producto" data-c="3" data-modo="tasa" data-source="bajas"></div>
-  </section>
-
-  <section class="bj-sec" id="bj-antiguedad">
-    <h2 class="bj-h2">5 · Cuánto llevaba suscrita</h2>
-    <p class="bj-sub">Tiempo entre el alta del contrato y la baja.</p>
-    <div class="bj-bars" data-draw="barras" data-b="antiguedad" data-c="4" data-source="bajas"></div>
-  </section>
-
-  <section class="bj-sec" id="bj-evolucion">
-    <h2 class="bj-h2">6 · Evolución de las bajas reales</h2>
-    <p class="bj-sub">Bajas reales de cada mes y su porcentaje sobre las vivas a día 1. No cambia con el selector.</p>
-    <div class="bj-bars" data-draw="barras" data-b="evol" data-c="0" data-modo="tasa" data-fijo="1" data-source="bajas"></div>
-  </section>
-
-  <details class="bj-notes" id="bj-notas">
-    <summary>Cómo se cuenta cada cosa</summary>
-    <ul>
+:root{--navy:#1C296A;--bg:#F8F7F5;--coral:#EB504E;--salmon:#FF9D76;--peach:#F7E6D4;--track:#D1D3DE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.bj{max-width:880px;margin:auto;padding:40px 24px 48px}a{color:inherit}h1,h2,h3,p{margin:0 0 16px}h1{font-size:40px;line-height:1.15;font-weight:400}h2{font-size:30px;line-height:1.25;font-weight:400}h3{font-size:21px;font-weight:400;margin-top:28px}.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}.top{margin:40px 0 56px}select{font:inherit;color:inherit;background:white;border:1px solid var(--navy);border-radius:10px;padding:12px;max-width:100%;margin-top:12px}:focus-visible{outline:3px solid var(--navy);outline-offset:4px}.lead{font-size:21px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0}.card{background:#FFFFFF;border-radius:18px;padding:28px;min-width:0}.big{font-size:48px;line-height:1.2;font-weight:400;font-variant-numeric:tabular-nums}.delta{font-size:14px;margin-top:8px}.explain{background:var(--peach);border-radius:18px;padding:24px;margin-top:24px}.explain p:last-child{margin-bottom:0}.section{margin-top:64px}.section-head{display:flex;gap:24px;align-items:flex-start;margin-bottom:24px}.number{font-size:64px;line-height:1;font-weight:300;color:var(--coral)}.section-head h2{margin-bottom:0}.sub{margin-bottom:24px}.bars{display:grid;gap:24px}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}.label{overflow-wrap:anywhere}.value{text-align:right;font-size:21px;font-variant-numeric:tabular-nums}.value small{display:block;font-size:14px}.track{grid-column:1/-1;background:var(--track);height:16px;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--coral);border-radius:20px}.rank{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--coral);color:white;margin-right:10px;font-size:24px}.legend{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:24px}.swatch{display:inline-block;width:20px;height:10px;margin-right:8px;background:var(--navy)}.swatch.coral{background:var(--coral)}.flow-month{margin-bottom:8px}.flow-month h4{font-size:17px;font-weight:400;margin:0 0 12px}.flow-month .row{margin-bottom:12px}details{margin-top:56px}summary{cursor:pointer;padding:12px 0}li{margin:14px 0}footer{border-top:1px solid var(--navy);margin-top:56px;padding-top:20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}.brand{letter-spacing:.08em}.error{background:var(--peach);padding:24px;border-radius:18px}[hidden]{display:none!important}@media(max-width:540px){.bj{padding:24px 16px 40px}.card{padding:20px}.big{font-size:38px}.section-head{gap:16px}.number{font-size:54px}h2{font-size:27px}.lead{font-size:19px}.value{font-size:19px}}@media(max-width:360px){.tiles{grid-template-columns:1fr}.row{grid-template-columns:1fr}.value{text-align:left}.track{grid-column:1}}
+</style></head><body><main class="bj"><a class="embed-hide" href="/">← Data Hub</a><div id="status" role="status">Cargando datos…</div><div id="panel" hidden>
+<header class="top"><p class="eyebrow">Bajas de suscripción</p><h1>Bajas de suscripción</h1><label for="bj-mes" class="eyebrow">Mes que quieres ver</label><br><select id="bj-mes" aria-label="Mes"></select></header>
+<section aria-labelledby="summary-title"><p class="eyebrow">El resumen</p><h2 id="summary-title">El mes, en cuatro cifras</h2><p class="lead" id="lead"></p><div class="tiles" id="tiles"></div></section>
+<aside class="explain"><p class="eyebrow">Qué está pasando</p><div id="happening"></div></aside>
+<section class="section"><div class="section-head"><span class="number" aria-hidden="true">01</span><div><p class="eyebrow">Pregunta 1 de 6</p><h2>¿Cuántas son bajas de verdad?</h2></div></div><p class="sub">No todo contrato cancelado es una clienta que se va.</p><div class="card bars" data-block="cuenta" data-rate="0"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="cuenta"></p></aside></section><section class="section"><div class="section-head"><span class="number" aria-hidden="true">02</span><div><p class="eyebrow">Pregunta 2 de 6</p><h2>¿Quién origina la baja?</h2></div></div><p class="sub">Sobre las bajas reales. Impago: el cobro falló y nadie lo resolvió.</p><div class="card bars" data-block="origen" data-rate="0"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="origen"></p></aside></section><section class="section"><div class="section-head"><span class="number" aria-hidden="true">03</span><div><p class="eyebrow">Pregunta 3 de 6</p><h2>¿Por qué se van?</h2></div></div><p class="sub">El motivo que marca la clienta. Solo bajas pedidas por ella.</p><div class="card bars" data-block="motivo" data-rate="0"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="motivo"></p></aside></section><section class="section"><div class="section-head"><span class="number" aria-hidden="true">04</span><div><p class="eyebrow">Pregunta 4 de 6</p><h2>¿Cuándo se van?</h2></div></div><p class="sub">Antigüedad del contrato al darse de baja.</p><div class="card bars" data-block="antiguedad" data-rate="0"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="antiguedad"></p></aside><p class="sub">De cada 100 altas, cuántas se van en sus primeros 35 días. Por mes de alta; no cambia con el selector. Solo cohortes con la ventana de observación completa.</p><div class="card bars" data-block="temprana" data-rate="1"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="temprana"></p></aside></section><section class="section"><div class="section-head"><span class="number" aria-hidden="true">05</span><div><p class="eyebrow">Pregunta 5 de 6</p><h2>¿Qué producto y qué plan pierden más?</h2></div></div><p class="sub">Producto: bajas por cada 100 contratos vivos a día 1. Solo bases de 50 o más.</p><div class="card bars" data-block="producto" data-rate="1"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="producto"></p></aside><p class="sub">Plan: bajas por cada 100 contratos vivos a día 1. Solo bases de 50 o más.</p><div class="card bars" data-block="plan" data-rate="1"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="plan"></p></aside></section><section class="section"><div class="section-head"><span class="number" aria-hidden="true">06</span><div><p class="eyebrow">Pregunta 6 de 6</p><h2>¿Captamos más de lo que perdemos?</h2></div></div><p class="sub">Altas contra bajas reales mes a mes. No cambia con el selector.</p><div class="legend"><span><i class="swatch"></i>Altas</span><span><i class="swatch coral"></i>Bajas reales</span></div><div class="card bars" data-block="flujo" data-rate="0"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="flujo"></p></aside><p class="sub">Evolución de la tasa sobre las vivas a día 1. No cambia con el selector.</p><div class="card bars" data-block="evol" data-rate="1"></div><aside class="explain"><p class="eyebrow">Qué significa</p><p data-explain="evol"></p></aside></section><details><summary>Cómo se cuenta cada cosa</summary><ul>
       <li>Baja real: contrato cancelado y la clienta se queda sin ninguna suscripción.</li>
       <li>Vivas a día 1: contratos activos o en pausa ese día. Appstle enseña solo las activas, por eso su cifra es más baja.</li>
       <li>Cambio de plan: abre un contrato nuevo en los 7 días de antes o después de cancelar.</li>
@@ -77,10 +17,7 @@ a{color:var(--navy)}:focus-visible{outline:3px solid #4a63d0;outline-offset:3px}
       <li>Lo pide la clienta: hay una baja suya en la web o una gestión de baja del equipo en esos días.</li>
       <li>Sin registro: Appstle la da por cancelada y no hay rastro de quién ni por qué.</li>
       <li>Antes de agosto de 2026 no hay registro de quién pide la baja ni del motivo. De febrero a julio solo hay cifras, producto y antigüedad.</li>
-    </ul>
-  </details>
-<p class="bj-notes">Datos actualizados el <time id="updated">—</time>.</p>
-</div></main><script>
+    <li>Temprana: bajas reales hasta el día 35 cumplido desde el alta, sobre todas las altas no técnicas de ese mes. Solo meses con 35 días de observación para toda la cohorte.</li><li>Plan: frecuencia del contrato. Bajas reales de contratos vivos a día 1 sobre los vivos de ese grupo ese día. Solo bases de al menos 50.</li><li>Neto: altas menos bajas reales. Vivas al cierre: contratos vivos a día 1 del mes siguiente; no se calcula para el mes en curso.</li></ul></details><footer><span class="brand">DOMMA · DATA HUB · BAJAS</span><span>Datos actualizados el <time id="updated">—</time></span></footer></div></main><script>
 'use strict';
 const API='https://domma-analytics-api.cristina-ed1.workers.dev';
 if(new URLSearchParams(location.search).get('embed')==='1')document.querySelectorAll('.embed-hide').forEach(e=>e.hidden=true);
@@ -90,37 +27,57 @@ try{
   if(match){localStorage.setItem('domma_analytics_token',decodeURIComponent(match[1]));history.replaceState(null,'',location.pathname+location.search);}
   token=localStorage.getItem('domma_analytics_token')||'';
 }catch(e){}
+
 const fmt=n=>n==null?'—':Number(n).toLocaleString('es-ES');
 const pct=n=>n==null?'—':fmt(n)+'%';
-const colors=['#4a63d0','#927000','#7a59b0','#16745a','#ae4938'];
+const signed=n=>n==null?'—':(n>=0?'+':'−')+fmt(Math.abs(n));
 let D=null;
 const selector=document.getElementById('bj-mes');
-function rows(b,fixed=false){return D.rows.filter(r=>r.mes===(fixed?'todos':selector.value)&&r.bloque===b).sort((a,b)=>a.orden-b.orden);}
+const fixed=new Set(['temprana','flujo','evol','neto']);
+function rows(b,month=selector.value){return D.rows.filter(r=>r.mes===(fixed.has(b)?'todos':month)&&r.bloque===b).sort((a,b)=>a.orden-b.orden);}
+function summary(month){return Object.fromEntries(rows('resumen',month).map(r=>[r.clave,r.clave==='tasa'?r.pct:r.n]));}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function monthSuffix(period){const m=D.meses.find(m=>m.mes===period);return m?.parcial?' · en curso, hasta el día '+Number(m.hasta?.slice(8,10)):'';}
+function barRow(r,max,rate,color,rank){
+ const row=node('div','row'),label=node('div','label');
+ if(rank)label.append(node('span','rank',rank));label.append(document.createTextNode(r.clave));
+ const value=node('div','value',rate?pct(r.pct):fmt(r.n));
+ value.append(node('small','',rate?fmt(r.n)+' de '+fmt(r.base):(r.pct==null?'':pct(r.pct))));
+ const track=node('div','track');track.setAttribute('aria-hidden','true');const bar=node('div','bar');
+ bar.style.width=Math.max(0,Math.min(100,(rate?(r.pct||0):r.n)/max*100))+'%';if(color)bar.style.background=color;
+ track.append(bar);row.append(label,value,track);return row;
+}
 function render(){
-  document.querySelectorAll('[data-draw="num"],[data-draw="pct"]').forEach(el=>{
-    const r=rows(el.dataset.b||'resumen').find(r=>r.clave===el.dataset.k);
-    el.textContent=el.dataset.draw==='pct'?pct(r?.pct):fmt(r?.n);
-  });
-  document.querySelectorAll('[data-draw="barras"]').forEach(el=>{
-    const rs=rows(el.dataset.b,el.dataset.fijo==='1');el.replaceChildren();
-    if(!rs.length){el.textContent=(selector.value<'2026-08'&&(el.dataset.b==='origen'||el.dataset.b==='motivo'))?'Antes de agosto de 2026 no se guardaba quién pedía la baja ni por qué.':'Sin datos este mes.';return;}
-    const rate=el.dataset.modo==='tasa';
-    const max=Math.max(1,...rs.map(r=>rate?(r.pct||0):r.n));
-    for(const r of rs){
-      const row=document.createElement('div');row.className='bj-row';
-      const label=document.createElement('div');label.className='bj-lab';label.textContent=r.clave;
-      if(el.dataset.b==='evol'){
-        const month=D.meses[rs.indexOf(r)];
-        if(month?.parcial)label.textContent+=' · en curso, hasta el día '+Number(month.hasta.slice(8,10));
-      }
-      const value=document.createElement('div');value.className='bj-val';
-      value.textContent=rate?pct(r.pct):fmt(r.n);
-      const sub=document.createElement('small');sub.textContent=rate?fmt(r.n)+' de '+fmt(r.base):(r.pct==null?'':pct(r.pct));value.append(sub);
-      const track=document.createElement('div');track.className='bj-track';track.setAttribute('aria-hidden','true');
-      const bar=document.createElement('div');bar.className='bj-bar';bar.style.width=Math.max(0,Math.min(100,(rate?(r.pct||0):r.n)/max*100))+'%';bar.style.background=colors[Number(el.dataset.c)%colors.length];
-      track.append(bar);row.append(label,value,track);el.append(row);
-    }
-  });
+ const m=selector.value,s=summary(m),index=D.meses.findIndex(x=>x.mes===m),prev=D.meses[index-1],p=prev?summary(prev.mes):{};
+ document.getElementById('lead').textContent=`Appstle marca ${fmt(s.total)} contratos cancelados. De ellos, ${fmt(s.reales)} son bajas reales: el ${pct(s.tasa)} de las suscripciones vivas a día 1 (activas o en pausa).`;
+ const tiles=document.getElementById('tiles');tiles.replaceChildren();
+ const net=s.altas==null||s.reales==null?null:s.altas-s.reales,prevNet=p.altas==null||p.reales==null?null:p.altas-p.reales;
+ for(const [label,v,before,rate,sign] of [['Bajas reales',s.reales,p.reales,false,false],['Tasa',s.tasa,p.tasa,true,false],['Altas del mes',s.altas,p.altas,false,false],['Neto: altas − bajas',net,prevNet,false,true]]){
+  const card=node('div','card');card.append(node('div','big',rate?pct(v):sign?signed(v):fmt(v)),node('div','',label));
+  const difference=v==null||before==null?null:Math.round((v-before)*10)/10;
+  card.append(node('div','delta',difference==null?'Sin comparación anterior':signed(difference)+(rate?' puntos':'')+' que en '+prev.label.split(' ')[0].toLowerCase()+(D.meses[index].parcial?' · mes en curso':'')));tiles.append(card);
+ }
+ const happening=document.getElementById('happening');happening.replaceChildren();
+ for(const [b,prefix] of [['origen','El origen con más bajas es'],['motivo','El motivo más frecuente es']]){
+  const top=rows(b).sort((a,b)=>b.n-a.n)[0];if(top&&top.n>0)happening.append(node('p','',`${prefix} «${top.clave}»: ${pct(top.pct)}${b==='motivo'?' de las bajas pedidas por la clienta':' de las bajas reales'}.`));
+ }
+ if(s.vivas_fin!=null&&s.activas!=null){const diff=s.vivas_fin-s.activas;happening.append(node('p','',diff===0?'El mes cierra con tantas suscripciones vivas como al empezar.':`El mes cierra con ${fmt(Math.abs(diff))} suscripciones vivas ${diff>0?'más':'menos'} que al empezar.`));}
+ if(!happening.childNodes.length)happening.append(node('p','','No hay datos de origen, motivo ni cierre disponibles para este mes.'));
+ document.querySelectorAll('[data-block]').forEach(el=>{
+  const b=el.dataset.block,rate=el.dataset.rate==='1';let rs=rows(b);if(b==='motivo')rs.sort((a,b)=>b.n-a.n);
+  el.replaceChildren();const explain=document.querySelector('[data-explain="'+b+'"]');
+  if(!rs.length){const message=m<'2026-08'&&['origen','motivo'].includes(b)?'Antes de agosto de 2026 no se guardaba quién pedía la baja ni por qué.':'Sin datos';el.textContent=message;explain.textContent=message;return;}
+  const max=Math.max(1,...rs.map(r=>rate?(r.pct||0):r.n));
+  if(b==='flujo'){
+   const periods=[...new Set(rs.map(r=>r.periodo))].sort();
+   for(const period of periods){const group=node('div','flow-month');group.append(node('h4','',rs.find(r=>r.periodo===period).etiqueta+monthSuffix(period)));for(const r of rs.filter(r=>r.periodo===period))group.append(barRow(r,max,false,r.clave==='Altas'?'#1C296A':'#EB504E'));el.append(group);}
+   const top=[...rs].sort((a,b)=>b.n-a.n)[0];explain.textContent=`La cifra más alta es ${top.clave.toLowerCase()} en ${top.etiqueta}: ${fmt(top.n)} contratos.`;
+  }else{
+   rs.forEach((r,i)=>{const copy={...r};if(b==='evol'){const month=D.meses.find(x=>x.label.slice(0,3)+' '+x.mes.slice(0,4)===r.clave);if(month)copy.clave+=monthSuffix(month.mes);}el.append(barRow(copy,max,rate,null,b==='motivo'?i+1:null));});
+   const top=[...rs].sort((a,b)=>(rate?(b.pct||0)-(a.pct||0):b.n-a.n))[0];
+   explain.textContent=rate?`La tasa más alta es ${top.clave}: ${pct(top.pct)} (${fmt(top.n)} de ${fmt(top.base)}).`:`El grupo más numeroso es «${top.clave}»: ${fmt(top.n)}${top.pct==null?'':' ('+pct(top.pct)+')'}.`;
+  }
+ });
 }
 function error(message){
   const status=document.getElementById('status');status.className='bj-err';status.setAttribute('role','alert');
