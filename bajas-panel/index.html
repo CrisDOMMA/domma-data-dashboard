@@ -11,7 +11,8 @@
 .rank{width:22px;height:22px;font-size:13px;margin-right:6px}
 .flow-month{margin-bottom:4px}.flow-month h4{font-size:14px;margin:6px 0 4px}.flow-month .row{margin-bottom:2px}
 .explain+.sub,.explain+h3{margin-top:20px}details{margin-top:32px}li{margin:6px 0}footer{margin-top:32px}
-@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;grid-row:2}.value{grid-column:2;text-align:right}}
+.top{position:relative;padding-right:290px}.top label,.top br{display:none}.top select{position:absolute;right:0;top:0;margin:0;max-width:270px}
+@media(max-width:600px){.top{padding-right:0}.top select{position:static;margin-top:8px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;grid-row:2}.value{grid-column:2;text-align:right}}
 </style></head><body><main class="bj"><a class="embed-hide" href="/">← Data Hub</a><div id="status" role="status">Cargando datos…</div><div id="panel" hidden>
 <header class="top"><p class="eyebrow">Bajas de suscripción</p><h1>Bajas de suscripción</h1><label for="bj-mes" class="eyebrow">Mes que quieres ver</label><br><select id="bj-mes" aria-label="Mes"></select></header>
 <section aria-labelledby="summary-title"><p class="eyebrow">El resumen</p><h2 id="summary-title">El mes, en cuatro cifras</h2><p class="lead" id="lead"></p><div class="tiles" id="tiles"></div></section>
