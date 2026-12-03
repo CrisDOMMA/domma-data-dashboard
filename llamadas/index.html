@@ -397,6 +397,7 @@ let verDe = localStorage.getItem('domma_verde') ?? '__mias__';
 // tienen su lista. En «Quieren irse», las médicas van primero y TODAS las alertas de LUNA
 // después: son llamadas que se rescatan. Calidad queda solo para fallos nuestros.
 const SECCIONES={
+  incidencias:{def:'incidencias', chips:[['incidencias','Solicitudes']]},
   asesorias:{def:'asesorias', chips:[['asesorias','Solicitudes']]},
   coach:{def:'coach', chips:[['coach','Agenda']]},
   bienvenida:{def:'bienvenida', chips:[['bienvenida','Por llamar'],['bienv_hechas','Ya llamadas']]},
@@ -1091,6 +1092,7 @@ function render(){
   const vivasFallo = vivas.filter(esFalloC);
   const agFallo = agendadas.filter(esFalloC), agOtros = agendadas.filter(c=>!esFalloC(c)&&!c.esBienvenida&&!c.esCompra);
   const nSec = {
+    incidencias: ASES.filter(incidenciaPendiente).length,
     asesorias: ASES.filter(asesoriaCarmePendiente).length,
     coach: COACH.filter(coachPendiente).length,   // hoy + pasadas sin registrar desde el arranque; las futuras no cuentan
     bienvenida: bienv.length,
@@ -1102,18 +1104,18 @@ function render(){
   };
   // Si alguien está en «Bajas por cerrar» y se vacía, vuelve sola a su trabajo.
   if(seccion==='otros' && !nSec.otros && !busca){ seccion='fallo'; filtro='fallo'; return render(); }
-  const counts={asesorias:nSec.asesorias,coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
+  const counts={incidencias:nSec.incidencias,asesorias:nSec.asesorias,coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
   counts.agendadas = agS.length;
   const defs=SECCIONES[seccion].chips;   // (las de «otros» incluyen ['medicas','🩺 Médicas'], con su reloj de 72 h)
   // Pestañas grandes. «Bajas por cerrar» sólo existe mientras quede algún caso vivo.
-  const SEC_TXT={asesorias:['💬 Asesorías','Solicitudes de LUNA'],coach:['🗓️ Agenda COACH','Sesiones y registro'],bienvenida:['👋 Nuevas clientas','Llamada de bienvenida'], fallo:['💳 Fallos de pago','Rescatar el cobro'], compra:['🛒 Compra única','Pasar a suscripción'], otros:['📋 Bajas por cerrar','Bajas y calidad por fallo nuestro']};
-  document.getElementById('secciones').innerHTML=['bienvenida','fallo','compra','otros','asesorias','coach']
+  const SEC_TXT={incidencias:['📦 Incidencias','Pedidos · Valentina y Martina'],asesorias:['💬 Asesorías','Solicitudes de LUNA'],coach:['🗓️ Agenda COACH','Sesiones y registro'],bienvenida:['👋 Nuevas clientas','Llamada de bienvenida'], fallo:['💳 Fallos de pago','Rescatar el cobro'], compra:['🛒 Compra única','Pasar a suscripción'], otros:['📋 Bajas por cerrar','Bajas y calidad por fallo nuestro']};
+  document.getElementById('secciones').innerHTML=['bienvenida','fallo','compra','otros','asesorias','incidencias','coach']
     .filter(k=>k!=='otros'||nSec.otros||seccion==='otros')
     .map(k=>`<button class="sec${k==='otros'?' menor':''}${seccion===k?' on':''}" onclick="setSeccion('${k}')"><span><span class="st">${SEC_TXT[k][0]}</span><span class="ss">${SEC_TXT[k][1]}</span></span><span class="sn">${nSec[k]}</span></button>`).join('');
   // Cifras clave de la pestaña (lo primero que se mira: cuánto queda y qué urge).
   const hoyG = GALL.filter(g=>!g.es_test && String(g.created_at||'').slice(0,10)===hoyISO());
   const eur = n=>n.toLocaleString('es-ES',{maximumFractionDigits:0})+' €';
-  const K = seccion==='asesorias' ? [['Por atender',nSec.asesorias,'']] : seccion==='coach' ? [['Citas pendientes',nSec.coach,'']] : seccion==='compra' ? [
+  const K = seccion==='incidencias' ? [['Por atender',nSec.incidencias,'']] : seccion==='asesorias' ? [['Por atender',nSec.asesorias,'']] : seccion==='coach' ? [['Citas pendientes',nSec.coach,'']] : seccion==='compra' ? [
       ['Por llamar', compras.length, ''],
       ['Habladas hoy', hoyG.filter(g=>g.tipo_caso==='compra_unica'&&g.contacto==='localizada').length, 'bien'],
     ] : seccion==='bienvenida' ? [
@@ -1135,7 +1137,7 @@ function render(){
     ];
   document.getElementById('kpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
   // El motivador (retenidas, ventas cruzadas…) es de retención: en bienvenidas no dice nada.
-  document.getElementById('moti').style.display = (seccion==='asesorias'||seccion==='coach'||seccion==='bienvenida'||seccion==='compra') ? 'none' : '';
+  document.getElementById('moti').style.display = (seccion==='incidencias'||seccion==='asesorias'||seccion==='coach'||seccion==='bienvenida'||seccion==='compra') ? 'none' : '';
   const enHist = seccion==='otros' && esHistorial(filtro);
   document.getElementById('filtros').innerHTML=defs.map(([k,l])=>{
       const on = filtro===k || (k==='gestionadas' && enHist);
@@ -1150,8 +1152,8 @@ function render(){
   // …y ahora es la de la PESTAÑA: si no, «quedan 40» encima de una lista de 8 no cuadra.
   const vivasSec = seccion==='fallo' ? vivasFallo : seccion==='otros' ? [...vivas.filter(c=>!esFalloC(c)), ...calid] : [];
   const porRegSec = seccion==='fallo' ? porRegistrar : [];
-  const pendientes = seccion==='asesorias' ? nSec.asesorias : seccion==='coach' ? nSec.coach : seccion==='compra' ? compras.length : seccion==='bienvenida' ? bienv.length : vivasSec.length+agS.length+porRegSec.length;
-  const partes = seccion==='asesorias' ? [`${nSec.asesorias} por atender`, `${ASES.filter(c=>asesoriaPendiente(c)&&c.incidencia===true).length} incidencias`] : seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
+  const pendientes = seccion==='incidencias' ? nSec.incidencias : seccion==='asesorias' ? nSec.asesorias : seccion==='coach' ? nSec.coach : seccion==='compra' ? compras.length : seccion==='bienvenida' ? bienv.length : vivasSec.length+agS.length+porRegSec.length;
+  const partes = seccion==='incidencias' ? [`${nSec.incidencias} por atender`] : seccion==='asesorias' ? [`${nSec.asesorias} por atender`] : seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
     ? [`${bienv.filter(c=>!c.intentos).length} nuevas`, bienv.some(c=>c.intentos)?`${bienv.filter(c=>c.intentos).length} en 2ª llamada`:''].filter(Boolean)
     : [`${vivasSec.length} nuevas`, agS.length?`${agS.length} agendadas`:'',
        porRegSec.length?`${porRegSec.length} por registrar`:''].filter(Boolean);
@@ -1207,7 +1209,8 @@ function render(){
   else if(filtro==='medicas'){ VIS=medicas; }
   else if(filtro==='senal'){ VIS=senales; }
   else if(filtro==='calidad'){ VIS=calid; }
-  else if(filtro==='asesorias'){ VIS=ASES.filter(asesoriaPendiente); }
+  else if(filtro==='asesorias'){ VIS=ASES.filter(asesoriaCarmePendiente); }
+  else if(filtro==='incidencias'){ VIS=ASES.filter(incidenciaPendiente); }
   else if(filtro==='coach'){ VIS=COACH; }
   else if(filtro==='compra'){ VIS=compras; }
   else if(filtro==='compra_hechas'){ VIS=compraHechas; }
@@ -1254,6 +1257,7 @@ function render(){
     : filtro==='irse' ? (VIS.length ? `${VIS.length} quieren irse y siguen activas${medicas.length?` — primero ${medicas.length} médica${medicas.length===1?'':'s'} (plazo de 72 h)`:''}` : 'nadie pendiente 👌')
     : filtro==='pausasfut' ? `${VIS.length} pausa${VIS.length===1?'':'s'} con fecha más adelante — salen en «Recontactos de hoy» el día que toquen`
     : filtro==='calidad' ? (VIS.length ? `${VIS.length} llamada${VIS.length===1?'':'s'} de calidad — bajas ya hechas: pregunta qué pasó${VIS.some(c=>c.por==='perfil')?` · ${VIS.filter(c=>c.por==='perfil').length} con ⭐ (podrían volver)`:''}` : 'ninguna llamada de calidad pendiente 👌')
+    : filtro==='incidencias' ? `${nSec.incidencias} incidencias por atender`
     : filtro==='asesorias' ? (nSec.asesorias ? `${nSec.asesorias} asesorías por atender` : 'ninguna asesoría por atender 👌')
     : filtro==='coach' ? (()=>{ const n=COACH.filter(coachPendiente).length; return n ? `${n} sesi${n===1?'ón':'ones'} COACH por registrar` : 'ninguna sesión COACH por registrar 👌'; })()
     : filtro==='bienv_hechas' ? `${VIS.length} bienvenida${VIS.length===1?'':'s'} ya llamada${VIS.length===1?'':'s'}`
@@ -1282,6 +1286,7 @@ function render(){
     : verDe==='__mias__' ? `Tu lista — ${agActual()}`
     : verDe==='__libre__' ? 'Casos sin dueño' : verDe ? `La lista de ${verDe}` : 'A quién llamar hoy (todo el equipo)';
   const vacio = busca?'Ninguna clienta coincide con «'+esc(busca)+'».':filtro==='gestionadas'?'Aún no hay clientas contactadas.':filtro==='nolocal'?'Ninguna sin localizar 👌':filtro==='cancelada'?'Ninguna baja registrada por el formulario todavía.':filtro==='porvalidar'?'Ningún cobro pendiente de validar 👌':filtro==='wacurso'?'Ninguna con la secuencia de WhatsApp en curso.':filtro==='agendadas'?'Ninguna llamada agendada para hoy 👌':filtro==='senal'?'Ninguna señal de baja sin atender 👌 LUNA avisa aquí de las que necesitan una llamada.':filtro==='irse'?'Nadie que quiera irse pendiente de llamar 👌':filtro==='pausasfut'?'Ninguna pausa con fecha futura.':filtro==='calidad'?'Ninguna llamada de calidad pendiente 👌 Aquí salen las bajas por un fallo nuestro y las que podrían volver (⭐).':filtro==='bienv_hechas'?'Todavía no se ha llamado a ninguna nueva clienta.':filtro==='bienvenida'?'Ninguna bienvenida pendiente 👌 Aquí salen las nuevas suscriptoras a los 3 días de recibir su pedido.':verDe==='__mias__'?'No tienes casos asignados. Mira «Sin dueño» en el desplegable de arriba y coge los que vayas a trabajar.':'Nada por llamar aquí. 👌';
+  if(seccion==='incidencias'&&!busca){ pintarIncidencias(); return; }
   if(seccion==='asesorias'&&!busca){ pintarAsesorias(); return; }
   if(seccion==='coach'&&!busca){ pintarCoach(); return; }
   document.getElementById('list').innerHTML = VIS.length ? VIS.map((c,i)=>tarjeta(c,i)).join('') : `<div class="empty">${vacio}</div>`;
@@ -1293,23 +1298,36 @@ function horaCoach(inicio){ return new Date(inicio).toLocaleString('es-ES',{time
 const ASESORIA_DESDE='2026-11-30';
 function asesoriaUltima(c){ return histDe(c).filter(g=>!g.es_test).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0]; }
 function asesoriaCerrada(c){
-  const h=histDe(c).filter(g=>!g.es_test);
-  if(h.some(g=>['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede'].includes(g.resultado))) return true;
+  const terminal=asesoriaTerminal(c);
+  if(terminal && terminal.resultado!=='asesoria_a_incidencias') return true;
   const g=asesoriaUltima(c); if(!g) return false;
   if(g.resultado==='asesoria_no_localizada') return diaCoach(g.created_at)===hoyISO();
   return g.resultado==='asesoria_seguimiento' && String(g.proxima_llamada||'').slice(0,10)>hoyISO();
 }
 function asesoriaPendiente(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && !asesoriaCerrada(c); }
-function asesoriaCarmePendiente(c){ return asesoriaPendiente(c) && c.incidencia!==true; }
+function asesoriaTerminal(c){ return histDe(c).filter(g=>!g.es_test&&['asesoria_resuelta','asesoria_no_procede','asesoria_a_incidencias'].includes(g.resultado)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0]; }
+function esIncidenciaCaso(c){ return c.incidencia===true || histDe(c).some(g=>!g.es_test&&g.resultado==='asesoria_a_incidencias'); }
+function incidenciaPendiente(c){ return esIncidenciaCaso(c) && asesoriaPendiente(c); }
+function asesoriaCarmePendiente(c){ return asesoriaPendiente(c) && !esIncidenciaCaso(c); }
+function asesoriaEnSeguimiento(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && (!asesoriaTerminal(c)||asesoriaTerminal(c).resultado==='asesoria_a_incidencias'); }
+function pintarIncidencias(){
+  const orden=ASES.filter(esIncidenciaCaso).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  const pendientes=orden.filter(incidenciaPendiente), seguimiento=orden.filter(asesoriaEnSeguimiento);
+  VIS=[...pendientes,...seguimiento]; let i=0;
+  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>{
+    const paso=histDe(c).filter(g=>!g.es_test&&g.resultado==='asesoria_a_incidencias').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0];
+    return tarjeta({...c,why:'Incidencia de pedido · '+c.motivo+(paso?' · la pasó '+paso.agente+' el '+fechaCorta(diaCoach(paso.created_at))+(paso.nota?' · '+paso.nota:''):'')+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++);
+  }).join('')||'<div class="empty">Sin incidencias</div>');
+  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+bloque('En seguimiento',seguimiento);
+}
 function pintarAsesorias(){
-  const orden=[...ASES].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  const orden=ASES.filter(c=>!esIncidenciaCaso(c)).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
   const pendientes=orden.filter(asesoriaCarmePendiente);
-  const incidencias=orden.filter(c=>asesoriaPendiente(c)&&c.incidencia===true);
-  const seguimiento=orden.filter(c=>diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && !histDe(c).some(g=>!g.es_test&&['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede'].includes(g.resultado)));
+  const seguimiento=orden.filter(asesoriaEnSeguimiento);
   const anteriores=orden.filter(c=>diaCoach(c.created_at)<ASESORIA_DESDE&&!histDe(c).some(g=>!g.es_test));
-  VIS=[...pendientes,...incidencias,...seguimiento,...anteriores]; let i=0;
-  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:(c.incidencia===true?'Incidencia de pedido · ':'')+c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
-  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+(incidencias.length?bloque('📦 Incidencias · Valentina',incidencias):'')+bloque('En seguimiento',seguimiento)+`<details><summary>Anteriores (llegaron por email) · ${anteriores.length}</summary>${bloque('Anteriores',anteriores)}</details>`;
+  VIS=[...pendientes,...seguimiento,...anteriores]; let i=0;
+  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
+  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+bloque('En seguimiento',seguimiento)+`<details><summary>Anteriores (llegaron por email) · ${anteriores.length}</summary>${bloque('Anteriores',anteriores)}</details>`;
 }
 const COACH_DESDE='2026-11-24';
 function coachPendiente(c){ const d=diaCoach(c.inicio); return d>=COACH_DESDE && d<=diaCoach(new Date().toISOString()) && !coachCerrada(c); }
@@ -1340,8 +1358,8 @@ function filtrarPorDueno(lista){
 function pintarVerDe(){
   const sel=document.getElementById('verDeSel'); if(!sel) return;
   // 24/11/2026 · Cristina tras el feedback de Carme: compra única es de todas.
-  sel.style.display=(seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
-  sel.previousElementSibling.style.display=(seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
+  sel.style.display=(seccion==='incidencias'||seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
+  sel.previousElementSibling.style.display=(seccion==='incidencias'||seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
   const yo=agActual();
   const opts=[['__mias__',`Mías (${yo})`],['','Todas'],
               ...EQUIPO.filter(p=>p.nombre!==yo).map(p=>[p.nombre,p.nombre]),
@@ -1501,7 +1519,7 @@ function paso2(i,contacto,btn,pre){
   // siempre disponibles (los intentos solo se registran para el conteo, no gatean nada).
   let codigos;
   if(caso.tipo==='asesoria'){
-    codigos=['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_a_incidencias','asesoria_no_procede'];
+    codigos=seccion==='incidencias' ? ['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_no_procede'] : ['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_a_incidencias','asesoria_no_procede'];
   } else if(caso.tipo==='coach'){
     codigos=['coach_realizada','coach_no_localizada','coach_cancela','coach_reactiva','coach_seguimiento'];
   } else if(caso.tipo==='compra'){

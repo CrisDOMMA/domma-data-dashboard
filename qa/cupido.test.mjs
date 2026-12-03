@@ -599,7 +599,7 @@ bloque('PESTAÑAS — nuevas clientas y fallos de pago; las bajas no se pierden'
   t('Carme entra a bienvenidas y el resto a fallos de pago',
     /me\.email==='ayuda@wearedomma\.com' \? 'bienvenida' : 'fallo'/.test(SRC));
   t('la barra del día es la de la pestaña, no la de toda la estación',
-    /const pendientes = seccion==='asesorias' \? nSec\.asesorias : seccion==='coach' \? nSec\.coach : seccion==='compra' \? compras\.length : seccion==='bienvenida' \? bienv\.length : vivasSec\.length\+agS\.length\+porRegSec\.length/.test(SRC));
+    /const pendientes = seccion==='incidencias' \? nSec\.incidencias : seccion==='asesorias' \? nSec\.asesorias : seccion==='coach' \? nSec\.coach : seccion==='compra' \? compras\.length : seccion==='bienvenida' \? bienv\.length : vivasSec\.length\+agS\.length\+porRegSec\.length/.test(SRC));
   t('el buscador sigue mirando TODO (no hereda la pestaña)',
     /const vivasB=\[\.\.\.LISTA, \.\.\.BIENV\.filter\(c=>!bienvenidaCerrada\(c\)\), \.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC)
     && /for\(const c of \[\.\.\.vivasB, \.\.\.gestionadasCards\(\), \.\.\.REGISTRO\]\)/.test(SRC));
@@ -623,7 +623,7 @@ bloque('LUNA, CALIDAD Y COMPRA ÚNICA');
     && API.prioridad({tipo:'senal'}).includes('La clienta le dijo a LUNA que se quiere ir. Es la llamada que más se rescata'));
   t('LUNA: conserva el chip de no poder darse de baja', API.prioridad({tipo:'senal',motivo:'no_puede_darse_de_baja'}).includes('🔴 Urgente · no puede darse de baja'));
   t('calidad: chip y subtítulo dicen fallo nuestro', SRC.includes('🔎 Fallo nuestro (calidad)') && SRC.includes('Bajas y calidad por fallo nuestro'));
-  t('compra: sección entre fallos y bajas, con sus dos listas', SRC.includes("['bienvenida','fallo','compra','otros','asesorias','coach']")
+  t('compra: sección entre fallos y bajas, con sus dos listas', SRC.includes("['bienvenida','fallo','compra','otros','asesorias','incidencias','coach']")
     && SRC.includes("compra:{def:'compra', chips:[['compra','Por llamar'],['compra_hechas','Ya llamadas']]}")
     && SRC.includes("compra:['🛒 Compra única','Pasar a suscripción']"));
   const codes=['compra_unica_suscrita','compra_unica_interesada','compra_unica_no_quiere'];
@@ -782,18 +782,23 @@ t('eliminar también retira el id de GHIST',extraer('async function borrarGestio
 bloque('Asesorías de LUNA');
 {
   let gs=[];
-  const a=new Function('histDe','hoyISO','diaCoach', "const ASESORIA_DESDE='2026-11-30';"+extraer('function asesoriaUltima')+extraer('function asesoriaCerrada')+extraer('function asesoriaPendiente')+';return {asesoriaPendiente,asesoriaCerrada};')(()=>gs,()=> '2026-12-02',v=>String(v).slice(0,10));
-  const carme=new Function('asesoriaPendiente',extraer('function asesoriaCarmePendiente')+';return asesoriaCarmePendiente;')(a.asesoriaPendiente);
+  const helpers=['asesoriaUltima','asesoriaTerminal','asesoriaCerrada','asesoriaPendiente','esIncidenciaCaso','incidenciaPendiente','asesoriaCarmePendiente','asesoriaEnSeguimiento'].map(n=>extraer('function '+n)).join('\n');
+  const a=new Function('histDe','hoyISO','diaCoach', "const ASESORIA_DESDE='2026-11-30';"+helpers+';return {asesoriaPendiente,asesoriaCerrada,incidenciaPendiente,asesoriaCarmePendiente,asesoriaEnSeguimiento};')(()=>gs,()=> '2026-12-02',v=>String(v).slice(0,10));
+  const carme=a.asesoriaCarmePendiente;
   t('asesoría: Carme excluye incidencias y admite worker antiguo',carme({created_at:'2026-11-30'})&&carme({created_at:'2026-11-30',incidencia:false})&&!carme({created_at:'2026-11-30',incidencia:true}));
-  const pintar=new Function('ASES','document',`let VIS=[]; const ASES_ERROR='',esc=v=>v,histDe=()=>[],diaCoach=v=>String(v).slice(0,10),asesoriaUltima=()=>null,asesoriaCerrada=()=>false,ASESORIA_DESDE='2026-11-30',tarjeta=(c,i)=>'<card data-i="'+i+'">'+c.why+'</card>'; const asesoriaPendiente=c=>diaCoach(c.created_at)>=ASESORIA_DESDE; ${extraer('function asesoriaCarmePendiente')} ${extraer('function pintarAsesorias')}; pintarAsesorias();return VIS;`);
+  const pintar=new Function('ASES','document',`let VIS=[]; const ASES_ERROR='',esc=v=>v,histDe=()=>[],hoyISO=()=>'2026-12-02',diaCoach=v=>String(v).slice(0,10),ASESORIA_DESDE='2026-11-30',tarjeta=(c,i)=>'<card data-i="'+i+'">'+c.why+'</card>'; ${helpers} ${extraer('function pintarAsesorias')}; pintarAsesorias();return VIS;`);
   const el={innerHTML:''},doc={getElementById:()=>el};
   const casos=[{created_at:'2026-12-01',motivo:'Carme'},{created_at:'2026-12-02',motivo:'Entrega',incidencia:true}];
   const vis=pintar(casos,doc);
-  t('asesoría: bloque Valentina y tarjetas con índices coherentes',el.innerHTML.includes('Por atender · 1')&&el.innerHTML.includes('📦 Incidencias · Valentina · 1')&&el.innerHTML.includes('Incidencia de pedido · Entrega')&&vis[1]===casos[1]&&el.innerHTML.includes('data-i="1"'));
+  t('asesoría: sin bloque Incidencias ni tarjetas de Valentina',el.innerHTML.includes('Por atender · 1')&&!el.innerHTML.includes('Incidencias · Valentina')&&vis.length===1&&vis[0]===casos[0]);
   pintar([casos[0]],doc);
   t('asesoría: sin campo conserva Por atender y oculta bloque vacío',el.innerHTML.includes('Por atender · 1')&&!el.innerHTML.includes('Valentina'));
-  t('asesoría: KPI Carme y partes con incidencias',SRC.includes('asesorias: ASES.filter(asesoriaCarmePendiente).length')&&SRC.includes('incidencias`]'));
-  t('asesoría: búsqueda y filtro incluyen pendientes de Valentina',SRC.includes('...ASES.filter(asesoriaPendiente)')&&SRC.includes("VIS=ASES.filter(asesoriaPendiente)"));
+  t('incidencias: sección propia tras Asesorías',SRC.includes("'otros','asesorias','incidencias','coach'")&&SRC.includes("incidencias:['📦 Incidencias','Pedidos · Valentina y Martina']"));
+  const contar=new Function('ASES','asesoriaCarmePendiente','incidenciaPendiente','const nSec={'+SRC.match(/asesorias: ASES.filter\(asesoriaCarmePendiente\).length/)[0]+','+SRC.match(/incidencias: ASES.filter\(incidenciaPendiente\).length/)[0]+'};return nSec;');
+  const n=contar([casos[1]],carme,a.incidenciaPendiente);
+  t('incidencias: marca worker cuenta solo en nSec.incidencias',n.asesorias===0&&n.incidencias===1);
+  t('asesoría: partes sin incidencias y filtro solo Carme',SRC.includes("seccion==='asesorias' ? [`${nSec.asesorias} por atender`]")&&SRC.includes('VIS=ASES.filter(asesoriaCarmePendiente)'));
+  t('incidencias: buscador conserva todas las pendientes',SRC.includes('...ASES.filter(asesoriaPendiente)'));
   const c={created_at:'2026-11-30T10:00:00Z'};
   t('asesoría: corte de arranque incluido',a.asesoriaPendiente(c)&&!a.asesoriaPendiente({created_at:'2026-11-29'}));
   gs=[{resultado:'asesoria_no_localizada',created_at:'2026-12-02'}];
@@ -804,15 +809,36 @@ bloque('Asesorías de LUNA');
   t('asesoría: seguimiento espera la fecha',!a.asesoriaPendiente(c));
   gs[0].proxima_llamada='2026-12-02';
   t('asesoría: seguimiento reaparece en fecha',a.asesoriaPendiente(c));
-  for(const resultado of ['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede']){
+  for(const resultado of ['asesoria_resuelta','asesoria_no_procede']){
     gs=[{resultado,created_at:'2026-12-01'}]; t('asesoría terminal '+resultado,!a.asesoriaPendiente(c));
   }
+  gs=[{id:1,resultado:'asesoria_a_incidencias',created_at:'2026-12-01'}];
+  t('incidencias: derivada pendiente y fuera de Asesorías',a.incidenciaPendiente(c)&&!carme(c));
+  gs.push({id:2,resultado:'asesoria_resuelta',created_at:'2026-12-02'});
+  t('incidencias: resolución posterior cierra',!a.incidenciaPendiente(c));
+  gs.push({id:3,resultado:'asesoria_a_incidencias',created_at:'2026-12-02'});
+  t('incidencias: empate por id permite nueva derivación posterior',a.incidenciaPendiente(c));
+  gs.push({id:4,resultado:'asesoria_no_procede',created_at:'2026-12-02',es_test:true});
+  t('incidencias: gestión de prueba no cierra',a.incidenciaPendiente(c));
+  gs.push({id:5,resultado:'asesoria_seguimiento',created_at:'2026-12-02',proxima_llamada:'2026-12-03'});
+  t('incidencias: seguimiento futuro se separa de pendientes',!a.incidenciaPendiente(c)&&a.asesoriaEnSeguimiento(c));
+  gs.push({id:6,resultado:'asesoria_no_localizada',created_at:'2026-12-02'});
+  t('incidencias: no localizada hoy se oculta',!a.incidenciaPendiente(c)&&!a.asesoriaEnSeguimiento(c));
+  gs=[{resultado:'asesoria_a_incidencias',created_at:'2026-12-01',es_test:true}];
+  t('incidencias: derivación de prueba no cambia la cola',!a.incidenciaPendiente(c)&&carme(c));
   conGestiones([{tipo_caso:'asesoria',asesoria_id:'x',contract_id:'1',resultado:'asesoria_resuelta',created_at:d(0)}]);
   t('asesorías fuera de gestionadasCards',API.gestionadasCards().length===0);
   const renderCard=new Function('esc', `const histDe=()=>[],avisoContrato=()=>'',relojMedico=()=>'',diasEspera=()=>0,prioridad=()=>'',puntosContactos=()=>'',insigniaDueno=()=>'',histInner=()=>'',botonesAsignacion=()=>'',nid=v=>v; ${extraer('function tarjeta')}; return tarjeta;`)(v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
   const evil="<img src=x onerror='alert(1)'>";
   const rendered=renderCard({tipo:'asesoria',nombre:evil,email:evil,phone:evil,why:evil,nota_marta:evil+'nota',motivo:evil,urgencia:evil,fecha:'2026-11-30'},0);
   t('asesoría: tarjeta renderiza texto hostil sin HTML ejecutable',!rendered.includes('<img')&&rendered.includes('&lt;img')&&!rendered.includes("llamar('<"));
+  const pintarInc=new Function('ASES','document','histDe','tarjeta',`let VIS=[]; const ASES_ERROR='',esc=v=>v,hoyISO=()=>'2026-12-02',diaCoach=v=>String(v).slice(0,10),fechaCorta=v=>v,ASESORIA_DESDE='2026-11-30'; ${helpers} ${extraer('function pintarIncidencias')}; pintarIncidencias(); return VIS;`);
+  const derivada={...c,tipo:'asesoria',motivo:'Entrega',nombre:'Clienta'},enSeguimiento={...derivada,incidencia:true};
+  const historial=caso=>caso===enSeguimiento ? [{resultado:'asesoria_seguimiento',created_at:'2026-12-02',proxima_llamada:'2026-12-03'}] : [{resultado:'asesoria_a_incidencias',created_at:'2026-12-01',agente:'Carme',nota:evil}];
+  const vi=pintarInc([derivada,enSeguimiento],doc,historial,(caso,i)=>'<div data-i="'+i+'">'+renderCard(caso,i)+'</div>');
+  t('incidencias: pinta pendientes y seguimiento con índices coherentes',vi[0]===derivada&&vi[1]===enSeguimiento&&el.innerHTML.includes('Por atender · 1')&&el.innerHTML.includes('En seguimiento · 1')&&el.innerHTML.includes('data-i="1"'));
+  t('incidencias: tarjeta muestra origen y nota escapada',el.innerHTML.includes('Incidencia de pedido · Entrega · la pasó Carme el 2026-12-01')&&el.innerHTML.includes('&lt;img')&&!el.innerHTML.includes('<img'));
+  t('incidencias: cuatro resultados sin volver a derivar',extraer('function paso2').includes("codigos=seccion==='incidencias' ? ['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_no_procede'] : ['asesoria_resuelta','asesoria_no_localizada','asesoria_seguimiento','asesoria_a_incidencias','asesoria_no_procede']"));
   t('asesoría: campos LUNA escapados',SRC.includes('esc(c.nota_marta)')&&SRC.includes('esc(c.urgencia)')&&SRC.includes('esc(c.why)')&&SRC.includes('esc(c.email)')&&SRC.includes('esc(c.phone)'));
   t('asesoría: fallo de carga aislado y anteriores plegadas',SRC.includes('ASES_ERROR')&&SRC.includes('<details><summary>Anteriores (llegaron por email)'));
 }
