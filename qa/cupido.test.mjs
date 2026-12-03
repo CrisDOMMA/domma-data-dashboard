@@ -783,6 +783,17 @@ bloque('Asesorías de LUNA');
 {
   let gs=[];
   const a=new Function('histDe','hoyISO','diaCoach', "const ASESORIA_DESDE='2026-11-30';"+extraer('function asesoriaUltima')+extraer('function asesoriaCerrada')+extraer('function asesoriaPendiente')+';return {asesoriaPendiente,asesoriaCerrada};')(()=>gs,()=> '2026-12-02',v=>String(v).slice(0,10));
+  const carme=new Function('asesoriaPendiente',extraer('function asesoriaCarmePendiente')+';return asesoriaCarmePendiente;')(a.asesoriaPendiente);
+  t('asesoría: Carme excluye incidencias y admite worker antiguo',carme({created_at:'2026-11-30'})&&carme({created_at:'2026-11-30',incidencia:false})&&!carme({created_at:'2026-11-30',incidencia:true}));
+  const pintar=new Function('ASES','document',`let VIS=[]; const ASES_ERROR='',esc=v=>v,histDe=()=>[],diaCoach=v=>String(v).slice(0,10),asesoriaUltima=()=>null,asesoriaCerrada=()=>false,ASESORIA_DESDE='2026-11-30',tarjeta=(c,i)=>'<card data-i="'+i+'">'+c.why+'</card>'; const asesoriaPendiente=c=>diaCoach(c.created_at)>=ASESORIA_DESDE; ${extraer('function asesoriaCarmePendiente')} ${extraer('function pintarAsesorias')}; pintarAsesorias();return VIS;`);
+  const el={innerHTML:''},doc={getElementById:()=>el};
+  const casos=[{created_at:'2026-12-01',motivo:'Carme'},{created_at:'2026-12-02',motivo:'Entrega',incidencia:true}];
+  const vis=pintar(casos,doc);
+  t('asesoría: bloque Valentina y tarjetas con índices coherentes',el.innerHTML.includes('Por atender · 1')&&el.innerHTML.includes('📦 Incidencias · Valentina · 1')&&el.innerHTML.includes('Incidencia de pedido · Entrega')&&vis[1]===casos[1]&&el.innerHTML.includes('data-i="1"'));
+  pintar([casos[0]],doc);
+  t('asesoría: sin campo conserva Por atender y oculta bloque vacío',el.innerHTML.includes('Por atender · 1')&&!el.innerHTML.includes('Valentina'));
+  t('asesoría: KPI Carme y partes con incidencias',SRC.includes('asesorias: ASES.filter(asesoriaCarmePendiente).length')&&SRC.includes('incidencias`]'));
+  t('asesoría: búsqueda y filtro incluyen pendientes de Valentina',SRC.includes('...ASES.filter(asesoriaPendiente)')&&SRC.includes("VIS=ASES.filter(asesoriaPendiente)"));
   const c={created_at:'2026-11-30T10:00:00Z'};
   t('asesoría: corte de arranque incluido',a.asesoriaPendiente(c)&&!a.asesoriaPendiente({created_at:'2026-11-29'}));
   gs=[{resultado:'asesoria_no_localizada',created_at:'2026-12-02'}];

@@ -1091,7 +1091,7 @@ function render(){
   const vivasFallo = vivas.filter(esFalloC);
   const agFallo = agendadas.filter(esFalloC), agOtros = agendadas.filter(c=>!esFalloC(c)&&!c.esBienvenida&&!c.esCompra);
   const nSec = {
-    asesorias: ASES.filter(asesoriaPendiente).length,
+    asesorias: ASES.filter(asesoriaCarmePendiente).length,
     coach: COACH.filter(coachPendiente).length,   // hoy + pasadas sin registrar desde el arranque; las futuras no cuentan
     bienvenida: bienv.length,
     compra: compras.length,
@@ -1151,7 +1151,7 @@ function render(){
   const vivasSec = seccion==='fallo' ? vivasFallo : seccion==='otros' ? [...vivas.filter(c=>!esFalloC(c)), ...calid] : [];
   const porRegSec = seccion==='fallo' ? porRegistrar : [];
   const pendientes = seccion==='asesorias' ? nSec.asesorias : seccion==='coach' ? nSec.coach : seccion==='compra' ? compras.length : seccion==='bienvenida' ? bienv.length : vivasSec.length+agS.length+porRegSec.length;
-  const partes = seccion==='asesorias' ? [`${nSec.asesorias} por atender`] : seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
+  const partes = seccion==='asesorias' ? [`${nSec.asesorias} por atender`, `${ASES.filter(c=>asesoriaPendiente(c)&&c.incidencia===true).length} incidencias`] : seccion==='coach' ? [`${nSec.coach} citas pendientes`] : seccion==='compra' ? [`${compras.length} por llamar`] : seccion==='bienvenida'
     ? [`${bienv.filter(c=>!c.intentos).length} nuevas`, bienv.some(c=>c.intentos)?`${bienv.filter(c=>c.intentos).length} en 2ª llamada`:''].filter(Boolean)
     : [`${vivasSec.length} nuevas`, agS.length?`${agS.length} agendadas`:'',
        porRegSec.length?`${porRegSec.length} por registrar`:''].filter(Boolean);
@@ -1300,14 +1300,16 @@ function asesoriaCerrada(c){
   return g.resultado==='asesoria_seguimiento' && String(g.proxima_llamada||'').slice(0,10)>hoyISO();
 }
 function asesoriaPendiente(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && !asesoriaCerrada(c); }
+function asesoriaCarmePendiente(c){ return asesoriaPendiente(c) && c.incidencia!==true; }
 function pintarAsesorias(){
   const orden=[...ASES].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  const pendientes=orden.filter(asesoriaPendiente);
+  const pendientes=orden.filter(asesoriaCarmePendiente);
+  const incidencias=orden.filter(c=>asesoriaPendiente(c)&&c.incidencia===true);
   const seguimiento=orden.filter(c=>diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && !histDe(c).some(g=>!g.es_test&&['asesoria_resuelta','asesoria_a_incidencias','asesoria_no_procede'].includes(g.resultado)));
   const anteriores=orden.filter(c=>diaCoach(c.created_at)<ASESORIA_DESDE&&!histDe(c).some(g=>!g.es_test));
-  VIS=[...pendientes,...seguimiento,...anteriores]; let i=0;
-  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
-  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+bloque('En seguimiento',seguimiento)+`<details><summary>Anteriores (llegaron por email) · ${anteriores.length}</summary>${bloque('Anteriores',anteriores)}</details>`;
+  VIS=[...pendientes,...incidencias,...seguimiento,...anteriores]; let i=0;
+  const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:(c.incidencia===true?'Incidencia de pedido · ':'')+c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
+  document.getElementById('list').innerHTML=(ASES_ERROR?`<div class="empty">${esc(ASES_ERROR)}</div>`:'')+bloque('Por atender',pendientes)+(incidencias.length?bloque('📦 Incidencias · Valentina',incidencias):'')+bloque('En seguimiento',seguimiento)+`<details><summary>Anteriores (llegaron por email) · ${anteriores.length}</summary>${bloque('Anteriores',anteriores)}</details>`;
 }
 const COACH_DESDE='2026-11-24';
 function coachPendiente(c){ const d=diaCoach(c.inicio); return d>=COACH_DESDE && d<=diaCoach(new Date().toISOString()) && !coachCerrada(c); }
