@@ -454,7 +454,8 @@ function agActual(){ return yo().nombre; }
 
 // ── Asignación ────────────────────────────────────────────────────────────────
 // Los fallos entran SIN dueño; cada una coge los suyos y «pasa a Carme» lo que no retiene.
-const asigDe   = c => ASIG[nid(c.contract_id)]||null;
+// 04/12/2026 (Valentina): asesorías e incidencias tienen reparto propio.
+const asigDe   = c => ASIG[c.tipo==='asesoria'?'ases:'+c.asesoria_id:nid(c.contract_id)]||null;
 const duenoDe  = c => (asigDe(c)||{}).agente||'';
 const esMio    = c => duenoDe(c)===agActual();
 const sinDueno = c => !duenoDe(c);
@@ -466,14 +467,14 @@ function insigniaDueno(c){
   const t=a.asignado_por&&a.asignado_por!==d?` · se lo pasó ${a.asignado_por}`:'';
   return `<span class="owner${d===agActual()?' yo':''}" title="Asignado a ${esc(d)}${esc(t)}">👤 ${esc(d)}</span>`;
 }
-// Botones de asignación. Sólo en fallos de pago (es lo que reparte el equipo) y nunca en las
+// Botones de asignación para los casos que se reparten, nunca en las
 // tarjetas de sólo consulta del registro del formulario.
 function botonesAsignacion(c,i){
   // Vale para TODO lo que se trabaja: fallos, solicitudes de baja y derivadas a Carme
   // (petición Cristina 23/09 — las derivadas también se las reparten entre ellas).
   // Sólo se excluyen las tarjetas de sólo consulta del registro del formulario y las
-  // que no tienen contrato con el que identificar el caso.
-  if(c.tipo==='asesoria' || c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || !nid(c.contract_id)) return '';   // bienvenidas: lista compartida, sin reparto
+  // que no tienen contrato ni identificador de asesoría con el que identificar el caso.
+  if(c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || !(c.tipo==='asesoria'?c.asesoria_id:nid(c.contract_id))) return '';   // bienvenidas: lista compartida, sin reparto
   const dueno=duenoDe(c);
   const opts=EQUIPO.filter(p=>p.nombre!==dueno).map(p=>`<option value="${esc(p.nombre)}">↪ Pasar a ${esc(p.nombre)}</option>`).join('');
   const coger=dueno?'':`<button class="b b-coger" onclick="asignar(${i},'${esc(agActual())}')" title="Este caso pasa a ser tuyo">🙋 Coger</button>`;
@@ -482,16 +483,16 @@ function botonesAsignacion(c,i){
 }
 function asignarSel(i, sel){ const v=sel.value; sel.selectedIndex=0; if(v) asignar(i, v==='__libre__'?'':v); }
 async function asignar(i, agente){
-  const c=VIS[i]; if(!c||!c.contract_id) return;
+  const c=VIS[i]; if(!c||!(c.tipo==='asesoria'?c.asesoria_id:c.contract_id)) return;
   const p=EQUIPO.find(p=>p.nombre===agente);
   try{
     const r=await fetch(API_BAJAS+'/api/dashboard/asignar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-      body:JSON.stringify({contract_id:c.contract_id, agente:agente||'', agente_email:p?p.email:'',
+      body:JSON.stringify({contract_id:c.contract_id, ...(c.tipo==='asesoria'?{asesoria_id:c.asesoria_id}:{}), agente:agente||'', agente_email:p?p.email:'',
         tipo_caso:c.tipo==='fallo'?'fallo_pago':(c.tipo||'baja')})});   // fallo_pago | baja | derivada
     if(r.status===401){ avisarSesionCaducada(); return; }
     const d=await r.json().catch(()=>({}));
     if(!d.ok){ alert('No se pudo asignar. Inténtalo otra vez.'); return; }
-    const k=nid(c.contract_id);
+    const k=c.tipo==='asesoria'?'ases:'+c.asesoria_id:nid(c.contract_id);
     if(agente) ASIG[k]={agente, agente_email:p?p.email:'', asignado_por:agActual(), asignado_at:new Date().toISOString()};
     else delete ASIG[k];
     render();
@@ -1092,8 +1093,8 @@ function render(){
   const vivasFallo = vivas.filter(esFalloC);
   const agFallo = agendadas.filter(esFalloC), agOtros = agendadas.filter(c=>!esFalloC(c)&&!c.esBienvenida&&!c.esCompra);
   const nSec = {
-    incidencias: ASES.filter(incidenciaPendiente).length,
-    asesorias: ASES.filter(asesoriaCarmePendiente).length,
+    incidencias: filtrarPorDueno(ASES.filter(incidenciaPendiente), 'incidencias').length,
+    asesorias: filtrarPorDueno(ASES.filter(asesoriaCarmePendiente), 'asesorias').length,
     coach: COACH.filter(coachPendiente).length,   // hoy + pasadas sin registrar desde el arranque; las futuras no cuentan
     bienvenida: bienv.length,
     compra: compras.length,
@@ -1312,7 +1313,7 @@ function asesoriaCarmePendiente(c){ return asesoriaPendiente(c) && !esIncidencia
 function asesoriaEnSeguimiento(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && (!asesoriaTerminal(c)||asesoriaTerminal(c).resultado==='asesoria_a_incidencias'); }
 function pintarIncidencias(){
   const orden=ASES.filter(esIncidenciaCaso).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  const pendientes=orden.filter(incidenciaPendiente), seguimiento=orden.filter(asesoriaEnSeguimiento);
+  const pendientes=filtrarPorDueno(orden.filter(incidenciaPendiente)), seguimiento=filtrarPorDueno(orden.filter(asesoriaEnSeguimiento));
   VIS=[...pendientes,...seguimiento]; let i=0;
   const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>{
     const paso=histDe(c).filter(g=>!g.es_test&&g.resultado==='asesoria_a_incidencias').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0];
@@ -1322,8 +1323,8 @@ function pintarIncidencias(){
 }
 function pintarAsesorias(){
   const orden=ASES.filter(c=>!esIncidenciaCaso(c)).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  const pendientes=orden.filter(asesoriaCarmePendiente);
-  const seguimiento=orden.filter(asesoriaEnSeguimiento);
+  const pendientes=filtrarPorDueno(orden.filter(asesoriaCarmePendiente));
+  const seguimiento=filtrarPorDueno(orden.filter(asesoriaEnSeguimiento));
   const anteriores=orden.filter(c=>diaCoach(c.created_at)<ASESORIA_DESDE&&!histDe(c).some(g=>!g.es_test));
   VIS=[...pendientes,...seguimiento,...anteriores]; let i=0;
   const bloque=(titulo,lista)=>`<h3>${titulo} · ${lista.length}</h3>`+(lista.map(c=>tarjeta({...c,why:c.motivo+(asesoriaUltima(c)?.proxima_llamada?' · Seguimiento: '+asesoriaUltima(c).proxima_llamada:'')},i++)).join('')||'<div class="empty">Sin asesorías</div>');
@@ -1349,8 +1350,9 @@ function diasEspera(c){ if(c.dias!=null) return c.dias; const f=(c.fecha||'').sl
 function setFiltro(k){ filtro=k; render(); }
 function setVerDe(v){ verDe=v||''; localStorage.setItem('domma_verde', verDe); render(); }
 // Aplica «la lista de: …» sobre lo que sea que se esté mirando.
-function filtrarPorDueno(lista){
-  if(verDe==='__mias__')  return lista.filter(esMio);
+// 04/12/2026 (Valentina): Mi lista incluye los casos aún sin repartir en estas dos secciones.
+function filtrarPorDueno(lista, sec=seccion){
+  if(verDe==='__mias__')  return lista.filter(c=>esMio(c)||(['asesorias','incidencias'].includes(sec)&&sinDueno(c)));
   if(verDe==='__libre__') return lista.filter(sinDueno);
   if(verDe)               return lista.filter(c=>duenoDe(c)===verDe);
   return lista;
@@ -1358,8 +1360,8 @@ function filtrarPorDueno(lista){
 function pintarVerDe(){
   const sel=document.getElementById('verDeSel'); if(!sel) return;
   // 24/11/2026 · Cristina tras el feedback de Carme: compra única es de todas.
-  sel.style.display=(seccion==='incidencias'||seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
-  sel.previousElementSibling.style.display=(seccion==='incidencias'||seccion==='asesorias'||seccion==='coach'||seccion==='compra')?'none':'';
+  sel.style.display=(seccion==='coach'||seccion==='compra')?'none':'';
+  sel.previousElementSibling.style.display=(seccion==='coach'||seccion==='compra')?'none':'';
   const yo=agActual();
   const opts=[['__mias__',`Mías (${yo})`],['','Todas'],
               ...EQUIPO.filter(p=>p.nombre!==yo).map(p=>[p.nombre,p.nombre]),
