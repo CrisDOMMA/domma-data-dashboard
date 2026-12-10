@@ -370,6 +370,9 @@ const CIERRA=new Set(Object.keys(CATALOGO).filter(k=>CATALOGO[k].cierra));      
 const ESPERA=new Set(Object.keys(CATALOGO).filter(k=>CATALOGO[k].espera));             // esperan la validación de Cristina
 const COBROS=new Set(['pagado','cobro_manual','actualizar_pago']);   // recuperaciones (para el motivador)
 const COBRO_HECHO=new Set(['cobro_manual','actualizar_pago']);       // Carme hizo el cobro → PENDIENTE de validar
+// 10/12/2026 (Carme, caso María Emilia): `actualizar_pago` NO es un cobro hecho. Es «la clienta
+// tiene que cambiar el método de pago». Sigue en espera y el cron lo revisa a los 5 días, pero la
+// tarjeta ya no dice «Cobro hecho · validar» (chip propio, ver esEsperaPago).
 
 if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 (function(){ const m=location.hash.match(/token=([^&]+)/); if(m){ localStorage.setItem('domma_analytics_token',decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname); } })();
@@ -1003,7 +1006,7 @@ function gestionadasCards(soloContacto){
     const prox=g.proxima_llamada?(String(g.proxima_llamada).slice(0,10)<hoyISO()
       ? ` · ⚠️ venció el ${fechaCorta(g.proxima_llamada)}`
       : ` · 📅 próx. ${fechaCorta(g.proxima_llamada)}`):'';
-    out.push({tipo:t, gestionada:true, noLoc, esPagado:g.resultado==='pagado', esCobroHecho:COBRO_HECHO.has(g.resultado), esPausa:g.resultado==='pausa', esSegunda:g.resultado==='segunda_llamada', esCancelada:CANCELAR.has(g.resultado), esBienvenida:g.tipo_caso==='bienvenida', esCalidad:g.tipo_caso==='calidad', esCompra:g.tipo_caso==='compra_unica', prox:g.proxima_llamada||'', gestId:g.id, nombre:g.nombre, email:g.email, phone:g.phone,
+    out.push({tipo:t, gestionada:true, noLoc, esPagado:g.resultado==='pagado', esCobroHecho:COBRO_HECHO.has(g.resultado), esEsperaPago:g.resultado==='actualizar_pago', esPausa:g.resultado==='pausa', esSegunda:g.resultado==='segunda_llamada', esCancelada:CANCELAR.has(g.resultado), esBienvenida:g.tipo_caso==='bienvenida', esCalidad:g.tipo_caso==='calidad', esCompra:g.tipo_caso==='compra_unica', prox:g.proxima_llamada||'', gestId:g.id, nombre:g.nombre, email:g.email, phone:g.phone,
       customer_id:g.customer_id, contract_id:g.contract_id, estado_contrato:g.estado_contrato, contrato_activo:g.contrato_activo, fecha:(g.created_at||'').slice(0,10),
       why:`${noLoc?'No localizada':'Localizada'}${res?' · '+res:''}${g.agente?' · '+g.agente:''} · ${fechaCorta(g.created_at)}${prox}`});
   }
@@ -1453,7 +1456,7 @@ function tarjeta(c,i){
                  :c.salida==='pagada'?'<span class="chip green">Ha pagado</span>'
                  :c.salida==='sin_pago'?'<span class="chip amber">Sin cobro confirmado</span>'
                  :'<span class="chip amber">Comprobando…</span>')
-    : c.gestionada?(c.esPagado?'<span class="chip green">Pagado ✓</span>':c.esCobroHecho?'<span class="chip amber">Cobro hecho · validar</span>':c.esPausa?'<span class="chip green">Retenida · pausa</span>':c.esSegunda?'<span class="chip amber">2ª llamada</span>':c.esCancelada?'<span class="chip red">Cancelada</span>':c.noLoc?'<span class="chip amber">No localizada</span>':'<span class="chip green">Contactada</span>')
+    : c.gestionada?(c.esPagado?'<span class="chip green">Pagado ✓</span>':c.esEsperaPago?'<span class="chip amber" title="No está cobrado. A los 5 días CUPIDO mira Appstle: si no hay cobro, vuelve a «Por llamar».">Esperando nuevo método de pago · se revisa a los 5 días</span>':c.esCobroHecho?'<span class="chip amber">Cobro hecho · validar</span>':c.esPausa?'<span class="chip green">Retenida · pausa</span>':c.esSegunda?'<span class="chip amber">2ª llamada</span>':c.esCancelada?'<span class="chip red">Cancelada</span>':c.noLoc?'<span class="chip amber">No localizada</span>':'<span class="chip green">Contactada</span>')
     : c.waCurso?'<span class="chip amber">⏳ WhatsApp en curso</span>'
     // 🔔 La atascada va en rojo: no es «riesgo de baja», es una mujer a la que no dejamos irse.
     : c.tipo==='senal'?`<span class="chip ${c.motivo==='no_puede_darse_de_baja'?'red':'amber'}">${c.sin_compra?'🌱 Potencial · sin compra':'🔔 Alerta de baja'}</span>`

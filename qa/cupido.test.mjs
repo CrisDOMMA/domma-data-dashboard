@@ -221,6 +221,13 @@ t('en un episodio NUEVO la tarjeta no puede decir «Pagado»',
 conGestiones([{ resultado: 'cobro_manual', created_at: d(2) + ' 10:00', email: 'a@t.com' }]);
 t('un cobro sin validar sigue contando en «Pagos por validar»',
   API.gestionadasCards()[0].esCobroHecho);
+conGestiones([{ resultado: 'actualizar_pago', created_at: d(2) + ' 10:00', email: 'a@t.com' }]);
+t('«Actualizar el pago» sigue en espera pero NO se pinta como cobro hecho  [caso María Emilia 10/12]',
+  API.gestionadasCards()[0].esCobroHecho && API.gestionadasCards()[0].esEsperaPago);
+t('un «Cobro hecho» de verdad no lleva la marca de espera de pago',
+  (conGestiones([{ resultado: 'cobro_manual', created_at: d(2) + ' 10:00', email: 'a@t.com' }]), !API.gestionadasCards()[0].esEsperaPago));
+t('la tarjeta de espera de pago dice «Esperando nuevo método de pago» antes que «Cobro hecho»',
+  /c\.esEsperaPago\?'<span[^>]*>Esperando nuevo método de pago[^<]*<\/span>':c\.esCobroHecho\?/.test(SRC));
 conGestiones([{ tipo_caso: 'bienvenida', resultado: 'bienvenida_no_contesta', contacto: 'no_localizada', created_at: d(1) + ' 10:00', email: 'a@t.com' }]);
 t('una bienvenida ya llamada sigue siendo bienvenida al re-registrar  [bug Carme 18/11]',
   API.gestionadasCards()[0].tipo === 'bienvenida' && API.gestionadasCards()[0].esBienvenida);
