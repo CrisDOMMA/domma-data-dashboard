@@ -557,7 +557,33 @@ function marcaRescate(s){
   if(Number(s.n_productos)>=2) p.push(s.n_productos+' productos');
   return ' · ⭐ más fácil de rescatar ('+p.join(', ')+')';
 }
-async function cargar(){
+// Sin temporizador: sólo se reintenta al regresar, incluso si antes había trabajo abierto.
+let cargando=false, ultimaCargaTerminada=0;
+function trabajoEnCurso(){
+  if(document.querySelector('.dispo:not([hidden]), dialog[open], [role="dialog"]:not([hidden])')) return true;
+  const foco=document.activeElement;
+  if(foco && (foco.matches('input, textarea, select') || foco.isContentEditable)) return true;
+  // Buscador y fecha son filtros persistentes, no borradores. El login tampoco es una gestión.
+  return [...document.querySelectorAll('#app textarea, #app input:not([type="date"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"])')]
+    .some(el=>el.id!=='buscador' && el.value.trim());
+}
+function refrescarAlVolver(){
+  if(document.visibilityState!=='visible' || !token || !ultimaCargaTerminada || cargando || Date.now()-ultimaCargaTerminada<60000 || trabajoEnCurso()) return;
+  return cargar(true);
+}
+document.addEventListener('visibilitychange', refrescarAlVolver);
+window.addEventListener('focus', refrescarAlVolver);
+async function cargar(automatico=false){
+  if(cargando) return;
+  cargando=true;
+  // 401 del propio CUPIDO = sesión caducada, aunque el endpoint tenga catch propio.
+  // Los servicios ajenos (fallos de Appstle, toques de LUNA) NO cierran la sesión.
+  const fetch=async (...args)=>{
+    const r=await window.fetch(...args);
+    if(r.status===401 && String(args[0]).startsWith(API_BAJAS)){ logout(); throw new Error('no_autorizado'); }
+    return r;
+  };
+  try{
   const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
   let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={}, ase={};
   try{
@@ -583,7 +609,7 @@ async function cargar(){
     COACH_ERROR=!coa.ok?"No se pudo cargar la agenda COACH.":coa.refresco?.ok===false?"No se pudo actualizar la agenda; se muestran las citas guardadas.":"";
     COACH=(coa.casos||[]).map(c=>({...c,tipo:"coach",coach_uid:c.uid,phone:c.telefono,fecha:diaCoach(c.inicio),why:horaCoach(c.inicio),contract_id:c.contract_id||""}));
     pintaFrescura('frescura', bajas._frescura);
-  }catch(e){ document.getElementById('list').innerHTML='<div class="empty">No se pudo cargar. Recarga la página.</div>'; return; }
+  }catch(e){ if(!automatico) document.getElementById('list').innerHTML='<div class="empty">No se pudo cargar. Recarga la página.</div>'; return; }
   if(bajas.error==='no_autorizado'){ logout(); return; }
 
   // Historial de gestiones (para contexto/notas + motivador)
@@ -657,7 +683,7 @@ async function cargar(){
     const llMap={}; (wr.worklist||[]).forEach(row=>{ if(row.luna_llamada) llMap[nid(row.contract_id)]=row.luna_llamada; });
     [...fa, ...resueltas].forEach(f=>{ const ll=llMap[nid(f.contract_id)]; if(!ll) return;
       f.pideLlamada=true; f.why=(f.why||'Fallo de pago')+` · 📞 pidió llamada por WhatsApp (${String(ll.fecha||'').slice(0,10)}): «${ll.motivo||'sin motivo'}»`; });
-  }catch(e){}
+  }catch(e){ if(automatico) throw e; }
 
   // GATE por toques reales de WhatsApp: Carme llama cuando la secuencia ya hizo su trabajo →
   // (≥2 toques) O (sin teléfono, WhatsApp no llega) O (≥5 días desde el PRIMER fallo). Pero las
@@ -800,9 +826,16 @@ async function cargar(){
       if(r.ok){ const h=await r.json(); if(h.ok){ GHIST=h.gestiones||[]; rebuildGEST(); } }
     }
   } catch(_) {} // Si falla, sigue disponible el histórico reciente.
+  // Puede haber empezado a escribir mientras llegaban las respuestas.
+  if(automatico && trabajoEnCurso()) return;
+  const scrollX=window.scrollX, scrollY=window.scrollY;
   motivador();
   render();
+  if(automatico) window.scrollTo(scrollX, scrollY);
   enriquecerTelefonos();   // en segundo plano: rellena el móvil que falta (Appstle no lo trae) desde Shopify
+  }catch(e){
+    if(!automatico) document.getElementById('list').innerHTML='<div class="empty">No se pudo cargar. Recarga la página.</div>';
+  }finally{ cargando=false; ultimaCargaTerminada=Date.now(); }
 }
 // Los tres motivos que llegan a la estación. El resto los filtra el backend.
 // `no_puede_darse_de_baja` va primero en todas partes: es un fallo NUESTRO y la tiene esperando.

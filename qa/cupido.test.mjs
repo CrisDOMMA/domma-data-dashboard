@@ -879,5 +879,56 @@ bloque('Asesorías de LUNA');
   t('asesoría: fallo de carga aislado y anteriores plegadas',SRC.includes('ASES_ERROR')&&SRC.includes('<details><summary>Anteriores (llegaron por email)'));
 }
 
+bloque('REFRESCO AL VOLVER — sin perder trabajo');
+{
+  let ahora=100000, abierto=false, campos=[], foco=null, peticiones=0, salir=0;
+  const list={innerHTML:'lista visible'};
+  const doc={visibilityState:'visible', get activeElement(){return foco;},
+    querySelector:()=>abierto?{}:null, querySelectorAll:()=>campos,
+    getElementById:()=>list};
+  const win={fetch:()=>{peticiones++; return new Promise(()=>{});}};
+  const montar=new Function('document','window','Date','logout', `
+    let cargando=false, ultimaCargaTerminada=1, token='sesion';
+    const API_BAJAS='', API_TODAY='', API_TOQUES='', METRICS_TOKEN='';
+    ${extraer('function trabajoEnCurso')}
+    ${extraer('function refrescarAlVolver')}
+    ${extraer('async function cargar(')}
+    return {cargar, volver:refrescarAlVolver, ocupado:trabajoEnCurso,
+      ultima(v){ultimaCargaTerminada=v;}, estado(){return {cargando,ultimaCargaTerminada};}};
+  `);
+  const a=montar(doc,win,{now:()=>ahora},()=>{salir++;});
+  t('refresco: listeners de visibilitychange y focus reales',
+    SRC.includes("document.addEventListener('visibilitychange', refrescarAlVolver)")&&SRC.includes("window.addEventListener('focus', refrescarAlVolver)"));
+  a.ultima(40001); a.volver();
+  t('refresco: no carga antes de 60 segundos',peticiones===0);
+  a.ultima(40000); abierto=true; a.volver();
+  t('refresco: formulario Registrar/Editar abierto aplaza',peticiones===0&&extraer('function reveal').includes('d.hidden=false')&&extraer('function abrirEdit').includes('d.hidden=false'));
+  abierto=false; campos=[{id:'nota0',value:'nota sin guardar'}]; a.volver();
+  t('refresco: texto sin guardar aplaza sin foco',peticiones===0);
+  campos=[]; foco={matches:()=>true}; a.volver();
+  t('refresco: campo editable enfocado aplaza',peticiones===0);
+  foco=null; doc.visibilityState='hidden'; a.volver();
+  t('refresco: focus con pestaña oculta no carga',peticiones===0);
+  doc.visibilityState='visible';
+  a.volver();
+  t('refresco: al cumplir exactamente 60 segundos inicia cargar',peticiones===10&&a.estado().cargando);
+  await a.cargar(); a.volver();
+  t('refresco: nunca dos cargas simultáneas',peticiones===10);
+  // Rechazo real de red en el Promise.all de la función extraída.
+  win.fetch=()=>Promise.reject(new Error('sin red'));
+  // La carga anterior mantiene sus diez respuestas pendientes.
+  // Otro sandbox permite probar el fallo completo sin alterar la guarda anterior.
+  const b=montar(doc,win,{now:()=>ahora},()=>{salir++;});
+  await b.cargar(true);
+  t('refresco: fallo de red conserva #list',list.innerHTML==='lista visible');
+  t('refresco: fallo libera guarda y fecha la carga terminada',!b.estado().cargando&&b.estado().ultimaCargaTerminada===ahora);
+  win.fetch=async()=>({status:401});
+  await b.cargar(true);
+  t('refresco: 401 mantiene logout y conserva lista',salir>0&&list.innerHTML==='lista visible');
+  win.fetch=()=>Promise.reject(new Error('sin red'));
+  await b.cargar();
+  t('refresco: carga manual mantiene aviso de error',list.innerHTML.includes('No se pudo cargar. Recarga la página.'));
+}
+
 console.log(`\n${ok} OK · ${ko} KO${PROD ? '' : '   (añade --prod para el humo contra producción)'}`);
 process.exit(ko ? 1 : 0);
