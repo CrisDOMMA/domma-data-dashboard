@@ -1343,7 +1343,15 @@ function asesoriaCerrada(c){
 }
 function asesoriaPendiente(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && !asesoriaCerrada(c); }
 function asesoriaTerminal(c){ return histDe(c).filter(g=>!g.es_test&&['asesoria_resuelta','asesoria_no_procede','asesoria_a_incidencias'].includes(g.resultado)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||Number(b.id)-Number(a.id))[0]; }
-function esIncidenciaCaso(c){ return c.incidencia===true || histDe(c).some(g=>!g.es_test&&g.resultado==='asesoria_a_incidencias'); }
+// 10/12/2026 (Valentina): la tarjeta va a la sección de quien la lleva. Asignada a Carme → Asesorías;
+// a Valentina o Martina → Incidencias. Sin dueña (u otra persona) → donde la puso LUNA o «Pasada a
+// incidencias». Si «Pasada a incidencias» es POSTERIOR a la asignación, manda la derivación.
+function esIncidenciaCaso(c){
+  const deriv=histDe(c).filter(g=>!g.es_test&&g.resultado==='asesoria_a_incidencias').map(g=>String(g.created_at||'').replace(' ','T').slice(0,19)).sort().pop()||'';
+  const a=asigDe(c), sec=a&&({Carme:'asesorias',Valentina:'incidencias',Martina:'incidencias'})[a.agente];
+  if(sec && !(deriv && deriv>String(a.asignado_at||'').slice(0,19))) return sec==='incidencias';
+  return c.incidencia===true || !!deriv;
+}
 function incidenciaPendiente(c){ return esIncidenciaCaso(c) && asesoriaPendiente(c); }
 function asesoriaCarmePendiente(c){ return asesoriaPendiente(c) && !esIncidenciaCaso(c); }
 function asesoriaEnSeguimiento(c){ return diaCoach(c.created_at)>=ASESORIA_DESDE && asesoriaCerrada(c) && asesoriaUltima(c)?.resultado==='asesoria_seguimiento' && (!asesoriaTerminal(c)||asesoriaTerminal(c).resultado==='asesoria_a_incidencias'); }
@@ -1386,9 +1394,10 @@ function diasEspera(c){ if(c.dias!=null) return c.dias; const f=(c.fecha||'').sl
 function setFiltro(k){ filtro=k; render(); }
 function setVerDe(v){ verDe=v||''; localStorage.setItem('domma_verde', verDe); render(); }
 // Aplica «la lista de: …» sobre lo que sea que se esté mirando.
-// 04/12/2026 (Valentina): Mi lista incluye los casos aún sin repartir en estas dos secciones.
+// 10/12/2026 (Valentina): «Mías» = solo las tuyas en todas las secciones (se quita lo del 04/12 de
+// sumar las sin dueña en Asesorías e Incidencias). Las libres se ven con «Sin dueño».
 function filtrarPorDueno(lista, sec=seccion){
-  if(verDe==='__mias__')  return lista.filter(c=>esMio(c)||(['asesorias','incidencias'].includes(sec)&&sinDueno(c)));
+  if(verDe==='__mias__')  return lista.filter(esMio);
   if(verDe==='__libre__') return lista.filter(sinDueno);
   if(verDe)               return lista.filter(c=>duenoDe(c)===verDe);
   return lista;
