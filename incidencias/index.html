@@ -222,6 +222,7 @@
       </div>
       <div class="field" style="flex:1"><label>Buscar</label><input id="buscar" placeholder="Clienta, pedido, razón…" oninput="pintarLista()"></div>
       <div class="field"><label>Pruebas</label><label style="display:flex;gap:6px;align-items:center;font-size:13px;padding-top:6px"><input type="checkbox" id="fPruebas" onchange="load()"> Ver pruebas del equipo</label></div>
+      <button class="btn ghost" onclick="descargarCSV()" title="Descarga las incidencias que ves ahora en la lista (con el filtro y la búsqueda)">⬇ Descargar CSV</button>
     </div>
     <div class="aviso-reloj" id="relojAviso" style="display:none"></div>
     <div class="tablewrap">
@@ -514,7 +515,9 @@ function pintarLista(){
   const filtro=document.getElementById('fEstado').value;
   const q=(document.getElementById('buscar').value||'').toLowerCase();
   let rows=todas();
-  if(filtro==='vivas') rows=rows.filter(r=>VIVAS.has(r.estado));
+  // 15/12/2026 (Valentina): «Vivas» de la lista ya no enseña «Revisión facturación» (tiene su propia opción).
+  // Solo cambia este filtro: los KPIs y el reloj la siguen contando como viva (dinero pendiente).
+  if(filtro==='vivas') rows=rows.filter(r=>VIVAS.has(r.estado)&&r.estado!=='revision_facturacion');
   else if(filtro) rows=rows.filter(r=>r.estado===filtro);
   if(q) rows=rows.filter(r=>[r.cliente_nombre,r.cliente_email,r.pedido_id,r.razon,r.observaciones,r.productos].join(' ').toLowerCase().includes(q));
   // primero las que esperan respuesta, la que vence antes arriba; el resto, como venían (fecha desc)
@@ -544,7 +547,40 @@ function pintarLista(){
       <td>${esc(L_ACCION[r.accion_resolucion]||'—')}</td>
       <td>${r.coste_eur?eur(r.coste_eur):'—'}</td></tr>`;
   }).join('');
+  LISTA_VISTA=rows;
   document.getElementById('listaFoot').textContent=`${rows.length} incidencias · clic en una fila para editar/cerrar`;
+}
+
+// ── CSV (15/12/2026, Valentina: revisar facturas de Amphora) ──
+// Baja lo que se ve en la lista (filtro + búsqueda). «;» y BOM para que Excel en español lo abra bien.
+let LISTA_VISTA = [];
+function csvCelda(v){
+  let t = v==null ? '' : String(v);
+  if(/^[=+\-@]/.test(t) && !/^-?\d+([.,]\d+)?$/.test(t)) t = "'"+t;   // que Excel no lo lea como fórmula
+  return /[";\n\r]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t;
+}
+function filasCSV(rows){
+  const cab=['Fecha incidencia','Fecha pedido','Pedido','Pedido duplicado/reenvío','Clienta','Email','Ámbito','Tipo','Transportista',
+    'Causa','Estado','Días','Gestiona','Acción','Coste €','CP','Zona','Productos','Razón','Observaciones','Fecha resolución'];
+  const lin=rows.map(r=>[
+    r.fecha_incidencia||r.fecha_registro||'', r.fecha_pedido||'', r.pedido_id||'', r.pedido_duplicado_id||'',
+    r.cliente_nombre||'', r.cliente_email||'', L_AMBITO[r.ambito]||r.ambito||'', L_TIPO[r.tipo]||r.tipo||'',
+    r.ambito==='transporte'?(r.transportista||'desconocido').toUpperCase():'', r.causa_responsable||'',
+    L_ESTADO[r.estado]||r.estado||'', r.dias!=null?r.dias:'', r.gestionado_por||'', L_ACCION[r.accion_resolucion]||'',
+    r.coste_eur!=null&&r.coste_eur!==''?String(r.coste_eur).replace('.',','):'', r.cp||'', r.zona||'',
+    r.productos||'', r.razon||'', r.observaciones||'', r.fecha_resolucion||''
+  ].map(csvCelda).join(';'));
+  return [cab.map(csvCelda).join(';')].concat(lin).join('\r\n');
+}
+function descargarCSV(){
+  if(!LISTA_VISTA.length){ alert('No hay incidencias en la lista para descargar.'); return; }
+  const blob=new Blob(['\ufeff'+filasCSV(LISTA_VISTA)],{type:'text/csv;charset=utf-8'});
+  const sel=document.getElementById('fEstado'), est=sel.value?sel.options[sel.selectedIndex].text.split(' ')[0].toLowerCase():'todas';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`incidencias_${est}_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 const todas=()=>ROWS.concat(GESTION, PRUEBAS);
