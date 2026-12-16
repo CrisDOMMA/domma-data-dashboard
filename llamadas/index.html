@@ -240,11 +240,12 @@
     <div class="fil" id="filtros"></div>
     <div class="filrow">
       <label class="datelbl">👤 La lista de:</label>
-      <button class="chipf" type="button" onclick="encuestaUI()">Encuesta para un email</button><select class="chipf" id="verDeSel" onchange="setVerDe(this.value)" title="Ver el trabajo de una persona concreta"></select>
+      <select class="chipf" id="verDeSel" onchange="setVerDe(this.value)" title="Ver el trabajo de una persona concreta"></select>
       <button class="chipf" id="ordenBtn" onclick="toggleOrden()" title="Prioriza a las clientas que llevan más tiempo esperando">↑ Más antiguas primero</button>
       <label class="datelbl">📅 Ver un día:</label>
       <input type="date" id="dateFil" onchange="setFecha(this.value)">
       <button class="chipf" id="dateClear" style="display:none" onclick="setFecha('')">✕ todos</button>
+      <button class="chipf" type="button" onclick="encuestaUI()" title="Crea el mensaje con el enlace para pegarlo en un email">Encuesta para un email</button>
     </div>
   </div>
   <div id="list"><div class="empty">Cargando…</div></div>
@@ -252,7 +253,18 @@
   <div class="foot">Panel interno DOMMA · no compartir enlaces (datos de clientas)</div>
 </div>
 
-<section id="encuestaPanel" hidden style="padding:20px" aria-label="Copiar encuesta"></section>
+<style>
+  #encuestaPanel{border:none;border-radius:20px;padding:24px;width:min(520px,92vw);background:var(--card);color:inherit;box-shadow:0 20px 60px rgba(16,22,55,.25);font-size:14px}
+  #encuestaPanel::backdrop{background:rgba(16,22,55,.35)}
+  #encuestaPanel h2{font-size:18px;font-weight:500;margin:0 0 16px}
+  #encuestaPanel label{display:block;margin-bottom:12px}
+  #encuestaPanel select,#encuestaPanel textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit}
+  #encuestaPanel textarea{min-height:120px;margin-bottom:12px}
+  #encuestaPanel .b{padding:10px 18px;font-size:14px}
+  #encuestaPanel [type=submit]{background:var(--indigo);color:var(--card)}
+  #encuestaPanel [hidden]{display:none}
+</style>
+<dialog id="encuestaPanel" aria-label="Copiar encuesta"></dialog>
 <script>
 const API_ATC='https://domma-atc.cristina-ed1.workers.dev';
 const MENSAJE_ENCUESTA='Hola, soy {firma}, de DOMMA. {gracias}. ¿Te he ayudado? Contéstame del 1 al 5 aquí, es un clic: {enlace}';
@@ -460,8 +472,7 @@ function encuestaUI(i=null){
   const c=i===null?null:VIS[i], box=document.getElementById('encuestaPanel');
   const identidad=(yo().nombre+' '+yo().email).toLowerCase();
   const persona=['carme','martina','valentina'].find(p=>new RegExp('(^|[^a-z])'+p+'([^a-z]|$)').test(identidad));
-  box.hidden=false;
-  box.innerHTML=`<form id="encuestaForm"><label>Persona <select name="persona" required>${persona?`<option value="${persona}">${persona}</option>`:'<option value="">Elige quién responde</option><option>carme</option><option>martina</option><option>valentina</option>'}</select></label> <label>Canal <select name="canal" required>${c?'<option value="">Elige el canal</option><option value="whatsapp">WhatsApp</option>':''}<option value="email">Email</option></select></label> <button class="b" type="submit">Crear y copiar</button> <button class="b" type="button" onclick="document.getElementById('encuestaPanel').hidden=true">Cerrar</button><p role="status" id="encuestaEstado"></p><textarea id="encuestaTexto" aria-label="Mensaje para copiar" readonly hidden style="width:100%;min-height:120px"></textarea></form>`;
+  box.innerHTML=`<form id="encuestaForm"><h2>Copiar encuesta</h2><label>Persona <select name="persona" required>${persona?`<option value="${persona}">${persona}</option>`:'<option value="">Elige quién responde</option><option>carme</option><option>martina</option><option>valentina</option>'}</select></label> <label>Canal <select name="canal" required>${c?'<option value="">Elige el canal</option><option value="whatsapp">WhatsApp</option>':''}<option value="email">Email</option></select></label> <p role="status" id="encuestaEstado"></p><textarea id="encuestaTexto" aria-label="Mensaje para copiar" readonly hidden></textarea><button class="b" type="submit">Crear y copiar</button> <button class="b" type="button" onclick="document.getElementById('encuestaPanel').close()">Cerrar</button></form>`;
   document.getElementById('encuestaForm').onsubmit=async e=>{
     e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),estado=document.getElementById('encuestaEstado');button.disabled=true;
     try{
@@ -471,12 +482,12 @@ function encuestaUI(i=null){
       if(!r.ok)throw Error(r.status===401?'Tu sesión ha caducado o no tienes permiso.':'No se pudo crear el enlace.');
       const d=await r.json(),firma=({carme:'Marta',martina:'Martina',valentina:'Valentina'})[persona];
       const texto=MENSAJE_ENCUESTA.replace('{firma}',firma).replace('{gracias}',canal==='email'?'Gracias por escribirnos':'Gracias por hablar conmigo').replace('{enlace}',d.url);
-      const area=document.getElementById('encuestaTexto');area.value=texto;area.hidden=false;
+      const area=document.getElementById('encuestaTexto');area.value=texto;area.hidden=false;estado.textContent='Copia el texto y pégalo en la conversación.';
       try{await navigator.clipboard.writeText(texto);estado.textContent='Copiado. Pégalo en la conversación.';}catch{estado.textContent='Copia el texto y pégalo en la conversación.';area.focus();area.select();}
       button.hidden=true;
     }catch(error){estado.textContent=error.message;}finally{button.disabled=false;}
   };
-  box.scrollIntoView({block:'nearest'});box.querySelector('select').focus();
+  if(!box.open) box.showModal();
 }
 function agActual(){ return yo().nombre; }
 
