@@ -30,3 +30,15 @@ Commit `57ff628`. Solo front, el worker no cambia.
 - Con datos reales y sesión de Cristina, solo lectura: «Vivas» 10 filas y 0 en revisión facturación;
   «Revisión facturación» 36; el CSV sale con cabecera + 10 filas.
 - Prueba en Node del CSV: comillas, `;`, saltos de línea, coste con coma y fórmulas neutralizadas.
+
+## 16/12/2026 — Respuesta de Valentina (mismo hilo, 16/12 10:31)
+
+Valentina confirma que el CSV y el filtro funcionan. Pide dos retoques. Solo front.
+
+### 1. Fuera la casilla «Ver pruebas del equipo»
+- Era temporal. Las incidencias de prueba (`es_test=1`) ya no se pueden ver en el listado.
+- El código que carga `PRUEBAS` sigue, pero no se activa nunca (lee `#fPruebas` con `?.`, que ya no existe).
+
+### 2. CTT en el desplegable de transportista (modal de alta/edición)
+- Nueva opción `ctt`, al lado de GLS y CEX. Se guarda como `ctt`, igual que las fichas que ya había con «Otro… ctt».
+- `std` incluye `ctt`: al abrir una ficha con `ctt`, sale seleccionado CTT y no «Otro…».

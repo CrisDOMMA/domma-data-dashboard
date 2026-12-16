@@ -221,7 +221,7 @@
         </select>
       </div>
       <div class="field" style="flex:1"><label>Buscar</label><input id="buscar" placeholder="Clienta, pedido, razón…" oninput="pintarLista()"></div>
-      <div class="field"><label>Pruebas</label><label style="display:flex;gap:6px;align-items:center;font-size:13px;padding-top:6px"><input type="checkbox" id="fPruebas" onchange="load()"> Ver pruebas del equipo</label></div>
+      <!-- 16/12/2026 (Valentina): fuera la casilla «Ver pruebas del equipo». Las pruebas (es_test) ya no se ven nunca en el listado. -->
       <button class="btn ghost" onclick="descargarCSV()" title="Descarga las incidencias que ves ahora en la lista (con el filtro y la búsqueda)">⬇ Descargar CSV</button>
     </div>
     <div class="aviso-reloj" id="relojAviso" style="display:none"></div>
@@ -257,7 +257,7 @@
       <div class="field"><label>Transportista</label>
         <select id="m_transportista" onchange="document.getElementById('m_trans_otro').style.display=this.value==='otro'?'':'none'">
           <option value="desconocido">Desconocido</option><option value="gls">GLS</option>
-          <option value="cex">CEX (Correos Express)</option><option value="otro">Otro…</option>
+          <option value="cex">CEX (Correos Express)</option><option value="ctt">CTT</option><option value="otro">Otro…</option>
         </select>
         <input id="m_trans_otro" placeholder="¿cuál?" style="display:none;margin-top:6px">
       </div>
@@ -648,7 +648,7 @@ function abrirModal(id){
   if(!r&&!document.getElementById('m_gestionado_por').value)
     document.getElementById('m_gestionado_por').value=localStorage.getItem('domma_inc_gestora')||'';
   const t=r?(r.transportista||'desconocido'):'desconocido';
-  const std=['gls','cex','desconocido'];
+  const std=['gls','cex','ctt','desconocido'];  // ctt: 16/12/2026 (Valentina)
   document.getElementById('m_transportista').value=std.includes(t)?t:'otro';
   document.getElementById('m_trans_otro').style.display=std.includes(t)?'none':'';
   document.getElementById('m_trans_otro').value=std.includes(t)?'':t;
