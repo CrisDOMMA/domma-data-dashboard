@@ -240,7 +240,7 @@
     <div class="fil" id="filtros"></div>
     <div class="filrow">
       <label class="datelbl">👤 La lista de:</label>
-      <select class="chipf" id="verDeSel" onchange="setVerDe(this.value)" title="Ver el trabajo de una persona concreta"></select>
+      <button class="chipf" type="button" onclick="encuestaUI()">Encuesta para un email</button><select class="chipf" id="verDeSel" onchange="setVerDe(this.value)" title="Ver el trabajo de una persona concreta"></select>
       <button class="chipf" id="ordenBtn" onclick="toggleOrden()" title="Prioriza a las clientas que llevan más tiempo esperando">↑ Más antiguas primero</button>
       <label class="datelbl">📅 Ver un día:</label>
       <input type="date" id="dateFil" onchange="setFecha(this.value)">
@@ -252,7 +252,10 @@
   <div class="foot">Panel interno DOMMA · no compartir enlaces (datos de clientas)</div>
 </div>
 
+<section id="encuestaPanel" hidden style="padding:20px" aria-label="Copiar encuesta"></section>
 <script>
+const API_ATC='https://domma-atc.cristina-ed1.workers.dev';
+const MENSAJE_ENCUESTA='Hola, soy {firma}, de DOMMA. {gracias}. ¿Te he ayudado? Contéstame del 1 al 5 aquí, es un clic: {enlace}';
 const API_BAJAS='https://domma-bajas.cristina-ed1.workers.dev';
 const API_TODAY='https://gestorsubs-domma.cristina-ed1.workers.dev/today';  // fallos activos reales (cifra fiable = /metrics)
 const API_TOQUES='https://luna-agent.cristina-ed1.workers.dev/api/metrics/fallo-pago-toques';  // toques WhatsApp por teléfono (D1 LUNA)
@@ -452,6 +455,28 @@ function yo(){
   try{ const p=JSON.parse(atob(token.split('.')[1]));
        return {nombre:p.nombre||p.email||'?', email:(p.email||'').toLowerCase(), role:p.role||''}; }
   catch(_){ return {nombre:'?', email:'', role:''}; }
+}
+function encuestaUI(i=null){
+  const c=i===null?null:VIS[i], box=document.getElementById('encuestaPanel');
+  const identidad=(yo().nombre+' '+yo().email).toLowerCase();
+  const persona=['carme','martina','valentina'].find(p=>new RegExp('(^|[^a-z])'+p+'([^a-z]|$)').test(identidad));
+  box.hidden=false;
+  box.innerHTML=`<form id="encuestaForm"><label>Persona <select name="persona" required>${persona?`<option value="${persona}">${persona}</option>`:'<option value="">Elige quién responde</option><option>carme</option><option>martina</option><option>valentina</option>'}</select></label> <label>Canal <select name="canal" required>${c?'<option value="">Elige el canal</option><option value="whatsapp">WhatsApp</option>':''}<option value="email">Email</option></select></label> <button class="b" type="submit">Crear y copiar</button> <button class="b" type="button" onclick="document.getElementById('encuestaPanel').hidden=true">Cerrar</button><p role="status" id="encuestaEstado"></p><textarea id="encuestaTexto" aria-label="Mensaje para copiar" readonly hidden style="width:100%;min-height:120px"></textarea></form>`;
+  document.getElementById('encuestaForm').onsubmit=async e=>{
+    e.preventDefault();const f=e.currentTarget,button=f.querySelector('[type=submit]'),estado=document.getElementById('encuestaEstado');button.disabled=true;
+    try{
+      const persona=f.elements.persona.value,canal=f.elements.canal.value;
+      const ref=c?(c.asesoria_id?'ases:'+c.asesoria_id:c.coach_uid?'coach:'+c.coach_uid:nid(c.contract_id)?'contrato:'+nid(c.contract_id):nid(c.customer_id)?'clienta:'+nid(c.customer_id):null):null;
+      const r=await fetch(API_ATC+'/api/atc/encuesta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({persona,canal,caso_ref:ref})});
+      if(!r.ok)throw Error(r.status===401?'Tu sesión ha caducado o no tienes permiso.':'No se pudo crear el enlace.');
+      const d=await r.json(),firma=({carme:'Marta',martina:'Martina',valentina:'Valentina'})[persona];
+      const texto=MENSAJE_ENCUESTA.replace('{firma}',firma).replace('{gracias}',canal==='email'?'Gracias por escribirnos':'Gracias por hablar conmigo').replace('{enlace}',d.url);
+      const area=document.getElementById('encuestaTexto');area.value=texto;area.hidden=false;
+      try{await navigator.clipboard.writeText(texto);estado.textContent='Copiado. Pégalo en la conversación.';}catch{estado.textContent='Copia el texto y pégalo en la conversación.';area.focus();area.select();}
+      button.hidden=true;
+    }catch(error){estado.textContent=error.message;}finally{button.disabled=false;}
+  };
+  box.scrollIntoView({block:'nearest'});box.querySelector('select').focus();
 }
 function agActual(){ return yo().nombre; }
 
@@ -1527,6 +1552,7 @@ function tarjeta(c,i){
         ${c.email?`<a class="b b-email" href="mailto:${esc(c.email)}">✉️ Email</a>`:`<span class="b b-email dis" title="No tenemos su email">✉️ Email</span>`}
         ${((c.bienvenida||c.calidad)&&nid(c.contract_id))?`<button class="b b-email" onclick="verSub('${esc(c.customer_id)}','${esc(c.contract_id)}')" title="Abre su suscripción en Appstle">🔎 Ver suscripción</button>`:''}
         ${(c.esCobroHecho&&c.gestId)?`<button class="b b-validar" onclick="marcarPagado(${i},'${esc(String(c.gestId))}',this)" title="Validar que el cobro se ha realizado">✓ Marcar pagado</button>`:''}
+        ${histDe(c).some(g=>g.contacto==='localizada')?`<button class="b b-email" onclick="encuestaUI(${i})">Copiar encuesta</button>`:''}
         ${botonesAsignacion(c,i)}
         ${ultGestId?`<button class="b b-undo" onclick="borrarGestion('${esc(String(ultGestId))}',this)" title="Deshacer la última gestión de esta clienta: vuelve a quedar como antes. No afecta a su suscripción.">🗑 Deshacer</button>`:''}
         ${(c.registro && !nid(c.contract_id))?'':`<button class="b b-manage" onclick="reveal(${i})">Registrar</button>`}
