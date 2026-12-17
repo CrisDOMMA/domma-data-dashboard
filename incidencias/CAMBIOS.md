@@ -3,6 +3,13 @@
 Panel: https://data.wearedomma.com/incidencias/ · front `incidencias/index.html` · API worker `domma-incidencias` (otro repo).
 Se publica solo al hacer push a `main` (GitHub Actions → Pages). Tarda ~30-60 s.
 
+## 17-dic-2026 — KPIs de transporte
+
+- Nueva fila Transporte: entrega en ≤2 días, incidencias con transportista apuntado y facturación con más de 30 días.
+- Entregas calculadas con fulfillments de Shopify, excluyendo salidas de las últimas 48 horas; barras por transportista con al menos 20 envíos y aviso de datos parciales.
+- Facturación consulta todo el histórico sin pruebas, independiente del periodo, y muestra antigüedad e importe pendiente registrado.
+- Worker: endpoint autenticado de entregas y caché mensual en la tabla existente, con respaldo antiguo si Shopify falla.
+
 ## 15/12/2026 — Petición de Valentina (email «STATUS VALENTINA», 14/12)
 
 Commit `57ff628`. Solo front, el worker no cambia.
