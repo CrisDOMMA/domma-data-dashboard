@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz publi · DOMMA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F8F7F5;--ink:#101637;--blue:#1C296A;--muted:#555c71;--line:#e4e5eb;--soft:#eef0f8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',sans-serif}main{max-width:1120px;padding:28px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:26px;font-weight:500}h2{font-size:22px;font-weight:500;margin-bottom:8px}h3{font-size:17px;font-weight:500}p+p{margin-top:8px}button,input,select{font:inherit}button,select{background:white;color:var(--ink);border:1px solid #9da2b3;border-radius:24px;padding:9px 16px;min-height:44px}button,summary,select,label{cursor:pointer}button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}:focus-visible{outline:3px solid var(--blue);outline-offset:4px}a{color:var(--blue);text-underline-offset:3px}header,.toolbar,.pills,.section-head,.between{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}.toolbar{margin-bottom:14px;justify-content:space-between}.pills{gap:6px}.switch{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.switch input{width:20px;height:20px;accent-color:var(--blue)}.meta,.muted{color:var(--muted);font-size:14px}.notice{background:#fff0dc;border:1px solid #e3c18c;border-radius:12px;padding:10px 14px;margin-bottom:12px}.card{background:white;border-radius:20px;padding:24px;margin-top:18px;min-width:0}.story{font-size:clamp(23px,3vw,34px);line-height:1.3;max-width:760px;margin:6px 0 22px}.eyebrow{font-size:14px;color:var(--muted)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.kpi span{display:block;color:var(--muted);font-size:14px}.kpi strong{display:block;font-size:clamp(24px,3vw,34px);font-weight:500;overflow-wrap:anywhere}.small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.metric-card p{overflow-wrap:anywhere}.metric-card h3{margin-bottom:9px;overflow-wrap:anywhere}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}.metric-grid span{font-size:14px;color:var(--muted);display:block}.metric-grid strong{font-size:18px;font-weight:500}.tag{display:inline-block;background:var(--soft);border-radius:20px;padding:3px 10px;font-size:14px;line-height:1.5}.low{background:#f5eddf;color:#654914}.section-head{justify-content:space-between;margin-bottom:14px}.section-head h2{margin-bottom:0}.funnel{list-style:none;padding:0;margin:20px 0 0}.funnel li{padding:9px 0;border-top:1px solid var(--line)}.between{justify-content:space-between;align-items:baseline;gap:6px}.between>span:first-child{min-width:0;overflow-wrap:anywhere}.bar{height:9px;background:var(--soft);border-radius:12px;margin:8px 0 4px;overflow:hidden}.bar>span{display:block;height:100%;background:var(--blue);border-radius:12px}.escape{border-left:3px solid #a34a24;padding-left:12px!important}.escape-note{color:#87371f;font-size:14px}.flow-meta{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}.empty{padding:34px 0;max-width:580px;font-size:20px}.error{border-left:4px solid #a34a24}.section-note{font-size:14px;color:var(--muted);margin:8px 0 14px}details{border-top:1px solid var(--line);margin-top:12px}summary{padding:14px 0;min-height:48px}details[open] summary{margin-bottom:4px}.answer-row{padding:8px 0}.answer-row+.answer-row{border-top:1px solid var(--line)}.aux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.aux div{padding:12px;border:1px solid var(--line);border-radius:12px}.aux strong{display:block;font-size:22px;font-weight:500}.aux span{font-size:14px;color:var(--muted)}.day{padding:12px 0;border-top:1px solid var(--line)}.day-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.day-values span{font-size:14px;color:var(--muted)}.day-values strong{display:block;font-weight:500;font-size:18px;color:var(--ink)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:16px 0 4px}.legend span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--blue)}.legend span:nth-child(2)::before{background:#027775}.legend span:nth-child(3)::before{background:#a34a24}.chart{width:100%;display:block;height:210px}.chart line{stroke:var(--line)}.chart polyline{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.more{margin-top:14px}footer{margin:22px 0;font-size:14px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:650px){main{padding:18px 14px}.card{padding:20px 16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.small-grid{grid-template-columns:1fr}.toolbar{align-items:flex-start}.aux{grid-template-columns:1fr}.aux div{display:flex;justify-content:space-between;align-items:center;gap:12px}.aux strong{order:1}.story{margin-bottom:20px}.section-head{align-items:flex-start}select{max-width:100%}.chart{height:180px}.flow-meta{gap:4px}.pills button{padding:8px 13px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Quiz publi</h1><p id="activation" class="meta"></p></header>
+<div class="toolbar"><div class="pills" role="group" aria-label="Periodo"><button type="button" data-days="7" aria-pressed="false">7 días</button><button type="button" data-days="30" aria-pressed="true">30 días</button><button type="button" data-days="all" aria-pressed="false">Todo</button></div><label class="switch"><input id="tests" type="checkbox" role="switch">Ver pruebas</label></div>
+<p id="demo-label" class="notice" hidden>Datos de ejemplo</p>
+<p id="test-label" class="notice" hidden>Estás viendo pruebas</p>
+<p id="status" class="meta" role="status" aria-live="polite">Cargando datos…</p>
+<div id="app" aria-busy="true"></div>
+<footer id="last"></footer>
+</main>
+<script>
+'use strict';
+const API='https://domma-quiz-publi.cristina-ed1.workers.dev';
+const demo=location.hostname==='localhost'&&new URLSearchParams(location.search).get('demo')==='1';
+(function(){const m=location.hash.match(/token=([^&]+)/);if(m){try{localStorage.setItem('domma_analytics_token',decodeURIComponent(m[1]));}catch{}history.replaceState(null,'',location.pathname+location.search);}})();
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+const fmt=v=>num(v).toLocaleString('es-ES',{maximumFractionDigits:0});
+const money=v=>num(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const pct=(n,d)=>num(d)>=30?Math.round(num(n)/num(d)*100)+' %':'Pocos datos';
+const low=n=>num(n)<30?'<span class="tag low">Pocos datos</span>':'';
+const dateFmt=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short'});
+const dateLong=d=>dateFmt.format(new Date(d+'T12:00:00Z'));
+const dayMadrid=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const labels={peso:'Peso',energia:'Energía',descanso:'Descanso',calores:'Calores',intimidad:'Vida íntima',animo:'Ánimo',sin_respuesta:'Sin respuesta',movil:'Móvil',escritorio:'Escritorio',tablet:'Tablet',tri:'Trimestral',sub:'Mensual',once:'Compra única',lt40:'Menos de 40','40_44':'40–44','45_49':'45–49','50_54':'50–54','55_59':'55–59', '60_mas':'60 o más',natural:'Natural',expertas:'Avalado por expertas',facil:'Fácil de tomar',pronto:'Resultados pronto',precio:'Precio',alimentacion:'Alimentación',ejercicio:'Ejercicio',profesional:'Profesional',suplementos:'Suplementos',nada:'Nada todavía',si_ahora:'Sí, ahora',si_antes:'Sí, antes',nunca:'Nunca',medico:'Médico',farmacia:'Farmacia',amiga:'Amiga o familiar',internet:'Internet',redes:'Redes sociales',tienda:'Supermercado o herbolario',rapido:'Sin resultados rápidos',constancia:'Falta de constancia',caro:'Precio alto',formato:'Sabor o formato',sin_motivo:'Sin motivo concreto',cual:'No sabe cuál elegir',desconfianza:'Desconfianza',combinar:'No sabe combinarlos',caros:'Precio alto',nunca_planteado:'No se lo había planteado',hoy:'Hoy',semana:'Esta semana',adelante:'Más adelante',true:'Quiere llamada',false:'No quiere llamada'};
+const label=v=>Object.hasOwn(labels,v)?labels[v]:String(v??'Sin dato');
+let days='30',D=null,seq=0,controller=null,adMode='utm_content',adLimit=8;
+function invented(){
+  const stageLabels=['Portada','Empieza','Nombre','Edad','Objetivo','Qué importa','Qué ha probado','Suplementos','Detalle de suplementos','Cuándo empieza','Llamada','Email','Completa','Ve el plan','Pulsa comprar','Compra'];
+  const counts=days==='7'?[140,110,106,100,95,90,88,84,82,80,78,75,68,60,14,6]:days==='all'?[1200,960,930,900,860,830,800,760,720,690,650,620,600,540,95,48]:[420,335,320,310,300,290,280,265,250,240,230,220,210,190,40,17];
+  const n=counts[0],complete=counts[12],buyers=counts[15],click=counts[14];
+  const make=(key,count,ratio)=>({objetivo:key,sesiones:count,completan:Math.round(count*.5),pulsan_comprar:Math.round(count*.1),compran:Math.round(count*ratio),ventas:Math.round(count*ratio)*89});
+  const objectives=[make('peso',Math.round(n*.38),.05),make('energia',Math.round(n*.25),.04),make('descanso',Math.round(n*.22),.04),make('calores',Math.round(n*.12),.03),make('animo',n-Math.round(n*.38)-Math.round(n*.25)-Math.round(n*.22)-Math.round(n*.12),.02)];
+  // Reparto coherente con los totales de esta muestra inventada.
+  for(const [field,total]of Object.entries({completan:complete,pulsan_comprar:click,compran:buyers}))objectives[0][field]+=total-objectives.reduce((sum,r)=>sum+r[field],0);
+  for(const r of objectives)r.ventas=r.compran*89;
+  const now=new Date(),len=days==='7'?7:30,series=[];
+  for(let i=0;i<len;i++){const day=dayMadrid(new Date(now.getTime()-(len-1-i)*86400000));const count=Math.floor(n/len)+(i<n%len?1:0);series.push({fecha:day,portada:count,completan:Math.floor(complete/len)+(i<complete%len?1:0),compran:Math.floor(buyers/len)+(i<buyers%len?1:0)});}
+  const responses={age:[{valor:'45_49',sesiones:Math.round(n*.3)},{valor:'50_54',sesiones:Math.round(n*.25)},{valor:'40_44',sesiones:Math.round(n*.18)},{valor:'55_59',sesiones:Math.round(n*.12)}],importa:[{valor:'natural',sesiones:Math.round(n*.4)},{valor:'expertas',sesiones:Math.round(n*.3)}],probado:[{valor:'ejercicio',sesiones:Math.round(n*.5)},{valor:'alimentacion',sesiones:Math.round(n*.4)}],suplementos:[{valor:'si_ahora',sesiones:Math.round(n*.3)},{valor:'nunca',sesiones:Math.round(n*.3)}],suple_detalle:[{valor:'cual',sesiones:Math.round(n*.3)},{valor:'farmacia',sesiones:Math.round(n*.2)}],cuando:[{valor:'semana',sesiones:Math.round(n*.5)},{valor:'hoy',sesiones:Math.round(n*.2)}],llamada:[{valor:'true',sesiones:Math.round(n*.2)},{valor:'false',sesiones:Math.round(n*.6)}]};
+  const bases={};for(const [q,rs]of Object.entries(responses))bases[q]=q==='probado'?Math.round(n*.65):rs.reduce((s,x)=>s+x.sesiones,0);
+  return {ok:true,live:false,ultima_recepcion:now.toISOString(),rango:{desde:series[0].fecha,hasta:series.at(-1).fecha,test:$('tests').checked?1:0},resumen:{sesiones:n,completan:complete,compran:buyers,pulsan_comprar:click,ventas:buyers*89,pedidos:buyers,ticket_medio:89,agenda:14,whatsapp:9,ficha:23},embudo:counts.map((sesiones,i)=>({key:String(i),label:stageLabels[i],sesiones})),por_objetivo:objectives,por_anuncio:objectives.map((r,i)=>({...r,utm_source:i%2?'google':'meta',utm_campaign:i%2?'Búsqueda':'Bienestar',utm_content:['Hábitos','Energía','Descanso','Calores','Ánimo'][i]})),por_dispositivo:[{...make('movil',Math.round(n*.8),.04),dispositivo:'movil'},{...make('escritorio',n-Math.round(n*.8),.05),dispositivo:'escritorio'}],planes:[{pricing:'tri',sesiones:Math.round(click*.7)},{pricing:'sub',sesiones:click-Math.round(click*.7)}],respuestas:responses,respuestas_base:bases,serie_diaria:series,comparacion:{publi:{portada:n,completa:complete,compra:buyers},luna:{portada:n*3,completa:n,compra:Math.round(n*.09)}}};
+}
+function metricCard(title,r){return `<article class="metric-card"><div class="between"><h3>${esc(title)}</h3>${low(r.sesiones)}</div><div class="metric-grid">${[['sesiones','Entran'],['completan','Completan'],['pulsan_comprar','Pulsan comprar'],['compran','Compran']].map(([key,text])=>`<div><span>${text}</span><strong>${fmt(r[key])}</strong></div>`).join('')}</div><p class="section-note">Ventas: ${money(r.ventas)}</p>${num(r.sesiones)>=30?`<p class="muted">Compra el ${pct(r.compran,r.sesiones)}</p>`:''}</article>`;}
+function renderFunnel(){
+  const steps=D.embudo;let escape=-1,max=-1;
+  steps.forEach((s,i)=>{if(!i)return;const prev=num(steps[i-1].sesiones),loss=prev-num(s.sesiones);if(prev>=30&&loss>max&&loss>0){max=loss;escape=i;}});
+  return `<section class="card" aria-labelledby="funnel-title"><h2 id="funnel-title">Dónde se van</h2><p class="muted">Cada sesión cuenta una vez. Se toma el paso más lejano.</p><ol class="funnel">${steps.map((s,i)=>{const prev=i?steps[i-1].sesiones:0,ratio=num(D.resumen.sesiones)?Math.min(100,num(s.sesiones)/num(D.resumen.sesiones)*100):0;return `<li${i===escape?' class="escape"':''}><div class="between"><span>${esc(s.label)}</span><strong>${fmt(s.sesiones)}</strong></div><div class="bar" aria-hidden="true"><span style="width:${ratio}%"></span></div><div class="flow-meta">${i?`<span class="muted">${num(prev)>=30?`Pasa el ${pct(s.sesiones,prev)} del paso anterior`:'Pocos datos'}</span>`:'<span class="muted">Punto de entrada</span>'}${i===escape?`<span class="escape-note">Aquí se van más · ${fmt(max)} sesiones</span>`:''}</div></li>`;}).join('')}</ol><details><summary>Planes y clics</summary><p class="muted">Último plan elegido al pulsar comprar.</p>${D.planes.length?D.planes.map(p=>`<div class="answer-row between"><span>${esc(label(p.pricing))}</span><span>${fmt(p.sesiones)} · ${pct(p.sesiones,D.resumen.pulsan_comprar)}</span></div>`).join(''):'<p class="muted">Aún no hay clics de compra.</p>'}<div class="aux">${[['agenda','Agenda'],['whatsapp','WhatsApp'],['ficha','Ficha de producto']].map(([key,text])=>`<div><strong>${fmt(D.resumen[key])}</strong><span>${text}</span></div>`).join('')}</div><p class="section-note">Clics de sesiones distintas.</p></details></section>`;
+}
+function aggregateAds(){
+  const map=new Map();for(const r of D.por_anuncio){const title=String(r[adMode]??'Sin dato');if(!map.has(title))map.set(title,{title,sesiones:0,completan:0,pulsan_comprar:0,compran:0,ventas:0});const dest=map.get(title);for(const key of ['sesiones','completan','pulsan_comprar','compran','ventas'])dest[key]+=num(r[key]);}
+  return [...map.values()].sort((a,b)=>b.sesiones-a.sesiones||a.title.localeCompare(b.title));
+}
+function drawAds(){
+  const rows=aggregateAds();$('ad-rows').innerHTML=rows.length?rows.slice(0,adLimit).map(r=>metricCard(r.title,r)).join(''):'<p class="muted">Aún no hay anuncios.</p>';
+  $('more-ads').hidden=rows.length<=adLimit;
+}
+function compare(){return `<section class="card" aria-labelledby="compare-title"><h2 id="compare-title">Publi y LUNA</h2><p class="section-note">Mismas fechas. LUNA excluye pruebas.</p><div class="small-grid">${[['publi','Quiz publi'],['luna','Quiz LUNA']].map(([key,title])=>{const r=D.comparacion[key];return `<article class="metric-card"><div class="between"><h3>${title}</h3>${low(r.portada)}</div><p>${fmt(r.portada)} entran</p><p>${fmt(r.completa)} completan${num(r.portada)>=30?` · ${pct(r.completa,r.portada)}`:''}</p><p>${fmt(r.compra)} compran${num(r.portada)>=30?` · ${pct(r.compra,r.portada)}`:''}</p></article>`;}).join('')}</div>${$('tests').checked?'<p class="section-note">Publi muestra pruebas. LUNA muestra datos reales.</p>':''}</section>`;}
+function answers(){const questions=[['age','Edad'],['importa','Qué importa'],['probado','Qué han probado'],['suplementos','Suplementos'],['suple_detalle','Detalle de suplementos'],['cuando','Cuándo quieren empezar'],['llamada','Quieren llamada']];return `<section class="card" aria-labelledby="answers-title"><h2 id="answers-title">Lo que responden</h2><p class="muted">Última respuesta de cada sesión.</p>${questions.map(([key,title])=>{const rows=D.respuestas[key]||[],base=num(D.respuestas_base?.[key]);return `<details><summary>${title}</summary>${rows.length?`<p class="section-note">${fmt(base)} responden${key==='probado'?'. Pueden elegir dos opciones.':'.'}</p>${rows.map(r=>`<div class="answer-row between"><span>${esc(label(r.valor))}</span><span>${fmt(r.sesiones)} · ${pct(r.sesiones,base)}</span></div>`).join('')}`:'<p class="muted">Aún no hay respuestas.</p>'}</details>`;}).join('')}</section>`;}
+function chart(){
+  const rows=D.serie_diaria;if(!rows.length)return '';
+  const max=Math.max(1,...rows.map(r=>num(r.portada)),...rows.map(r=>num(r.completan)),...rows.map(r=>num(r.compran)));
+  const points=key=>rows.map((r,i)=>`${42+(rows.length===1?.5:i/(rows.length-1))*646},${158-num(r[key])/max*136}`).join(' ');
+  return `<p class="meta">Hasta ${fmt(max)} sesiones al día</p><svg class="chart" viewBox="0 0 730 180" role="img" aria-label="Evolución diaria de entradas, sesiones completadas y compras. Cifras exactas debajo."><line x1="42" y1="158" x2="688" y2="158"/><line x1="42" y1="22" x2="688" y2="22"/>${[['portada','#1C296A'],['completan','#027775'],['compran','#a34a24']].map(([key,color])=>rows.length===1?`<circle cx="365" cy="${158-num(rows[0][key])/max*136}" r="4" fill="${color}"/>`:`<polyline points="${points(key)}" stroke="${color}"/>`).join('')}</svg><div class="between meta"><span>${esc(dateLong(rows[0].fecha))}</span><span>${esc(dateLong(rows.at(-1).fecha))}</span></div>`;
+}
+function render(){
+  const r=D.resumen;
+  $('activation').textContent=demo?'':D.live?'Activo':'Aún no está activo';
+  $('status').textContent=`${dateLong(D.rango.desde)} – ${dateLong(D.rango.hasta)} · Hora de Madrid`;
+  const last=D.ultima_recepcion?new Date(D.ultima_recepcion):null;
+  $('last').textContent=last&&Number.isFinite(last.getTime())?'Último evento: '+new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'medium',timeStyle:'short'}).format(last)+' · Madrid':'Aún no se han recibido eventos.';
+  if(!num(r.sesiones)){$('app').innerHTML=`<section class="card"><p class="empty">${D.live||$('tests').checked?'No hay sesiones en estas fechas. Prueba otro periodo.':'Todavía no está en marcha. Aquí verás los datos cuando se active.'}</p></section>`;return;}
+  const story=num(r.sesiones)>=30?`De 100 que entran, ${Math.round(num(r.compran)/num(r.sesiones)*100)} compran.`:`Han entrado ${fmt(r.sesiones)}. Han comprado ${fmt(r.compran)}.`;
+  $('app').innerHTML=`<section class="card" aria-label="Resumen"><p class="eyebrow">Cómo va</p><p class="story">${story}</p>${low(r.sesiones)}<div class="kpis">${[['sesiones','Entran'],['completan','Completan'],['compran','Compran'],['ventas','Ventas']].map(([key,text])=>`<div class="kpi"><span>${text}</span><strong>${key==='ventas'?money(r[key]):fmt(r[key])}</strong></div>`).join('')}</div><p class="section-note">Ventas sin renovaciones. Se restan reembolsos.</p><details><summary>Conversión y ticket</summary><p>${num(r.completan)>=30?`De las que completan, compra el ${pct(r.compran,r.completan)}.`:'Completa → compra: Pocos datos.'}</p><p>Ticket medio: ${r.ticket_medio==null?'Sin compras':money(r.ticket_medio)}</p></details></section>
+  ${renderFunnel()}
+  <section class="card" aria-labelledby="objectives-title"><h2 id="objectives-title">Por objetivo</h2><p class="section-note">Qué quieren cuidar.</p><div class="small-grid">${D.por_objetivo.map(o=>metricCard(label(o.objetivo),o)).join('')}</div></section>
+  <section class="card" aria-labelledby="ads-title"><div class="section-head"><h2 id="ads-title">De dónde vienen</h2><select id="ad-mode" aria-label="Agrupar visitas"><option value="utm_content">Por anuncio</option><option value="utm_source">Por fuente</option><option value="utm_campaign">Por campaña</option></select></div><p class="section-note">Datos de la primera portada en el periodo.</p><div id="ad-rows" class="small-grid"></div><button id="more-ads" class="more" type="button">Ver más</button><details><summary>Por dispositivo</summary><div class="small-grid">${D.por_dispositivo.map(o=>metricCard(label(o.dispositivo),o)).join('')}</div></details></section>
+  ${compare()}${answers()}
+  <section class="card" aria-labelledby="daily-title"><h2 id="daily-title">Cada día</h2><p class="muted">Cada hito se cuenta el día en que ocurrió.</p><div class="legend"><span>Entran</span><span>Completan</span><span>Compran</span></div>${chart()}<details><summary>Ver cifras por día</summary>${D.serie_diaria.map(r=>`<div class="day"><h3>${esc(dateLong(r.fecha))}</h3><div class="day-values">${[['portada','Entran'],['completan','Completan'],['compran','Compran']].map(([key,text])=>`<div><span>${text}</span><strong>${fmt(r[key])}</strong></div>`).join('')}</div></div>`).join('')}</details></section>`;
+  $('ad-mode').value=adMode;$('ad-mode').onchange=e=>{adMode=e.target.value;adLimit=8;drawAds();};
+  $('more-ads').onclick=()=>{adLimit+=8;drawAds();};drawAds();
+}
+function showError(message){$('app').innerHTML=`<section class="card error"><h2>No se han podido cargar los datos</h2><p>${esc(message)}</p><p><a href="https://data.wearedomma.com/" target="_top">Vuelve a entrar en el Data Hub</a></p><button class="more" id="retry" type="button">Reintentar</button></section>`;$('retry').onclick=load;}
+async function load(){
+  const current=++seq;controller?.abort();controller=new AbortController();
+  $('app').setAttribute('aria-busy','true');$('status').textContent='Cargando datos…';$('app').replaceChildren();$('last').textContent='';
+  $('demo-label').hidden=!demo;$('test-label').hidden=!$('tests').checked;
+  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===days)));
+  try {
+    if(demo){D=invented();render();return;}
+    let token='';try{token=localStorage.getItem('domma_analytics_token')||'';}catch{}
+    if(!token){$('status').textContent='Sin sesión';showError('Tu sesión no está disponible.');return;}
+    const today=dayMadrid(new Date()),q=new URLSearchParams({hasta:today,test:$('tests').checked?'1':'0'});
+    if(days!=='all')q.set('desde',new Date(Date.parse(today+'T12:00:00Z')-(Number(days)-1)*86400000).toISOString().slice(0,10));
+    const response=await fetch(API+'/api/panel?'+q,{headers:{Authorization:'Bearer '+token},signal:controller.signal});
+    if(current!==seq)return;
+    if([401,403].includes(response.status)){$('status').textContent='Sin permiso';showError(response.status===403?'Este panel requiere acceso de administradora.':'Tu sesión ha caducado.');return;}
+    if(!response.ok)throw Error('load');
+    const data=await response.json();if(current!==seq)return;
+    if(!data.ok||!data.resumen||!Array.isArray(data.embudo)||!data.rango||!Array.isArray(data.por_anuncio)||!Array.isArray(data.serie_diaria))throw Error('data');
+    D=data;render();
+  }catch(e){if(current!==seq||e.name==='AbortError')return;$('status').textContent='Error al cargar';showError('Comprueba tu conexión y vuelve a intentarlo.');}
+  finally{if(current===seq)$('app').setAttribute('aria-busy','false');}
+}
+for(const b of document.querySelectorAll('[data-days]'))b.onclick=()=>{days=b.dataset.days;adLimit=8;load();};
+$('tests').onchange=load;
+window.addEventListener('storage',e=>{if(e.key==='domma_analytics_token')load();});
+load();
+</script>
+</body>
+</html>
