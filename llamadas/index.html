@@ -270,8 +270,7 @@ const API_ATC='https://domma-atc.cristina-ed1.workers.dev';
 const MENSAJE_ENCUESTA='Hola, soy {firma}, de DOMMA. {gracias}. ¿Te he ayudado? Contéstame del 1 al 5 aquí, es un clic: {enlace}';
 const API_BAJAS='https://domma-bajas.cristina-ed1.workers.dev';
 const API_TODAY='https://gestorsubs-domma.cristina-ed1.workers.dev/today';  // fallos activos reales (cifra fiable = /metrics)
-const API_TOQUES='https://luna-agent.cristina-ed1.workers.dev/api/metrics/fallo-pago-toques';  // toques WhatsApp por teléfono (D1 LUNA)
-const METRICS_TOKEN='ae054e9b8acb290020c6be1d0839832ef34145dfe5ea3acc';
+const API_TOQUES='https://gestorsubs-domma.cristina-ed1.workers.dev/panel/luna/fallo-pago-toques';  // toques WhatsApp por teléfono (D1 LUNA)
 const API_TEL='https://gestorsubs-domma.cristina-ed1.workers.dev/telefonos-shopify';  // rellena el móvil que falta desde Shopify
 const AUTH_API='https://domma-pro-api.cristina-ed1.workers.dev';
 const SHOP_ADMIN='https://admin.shopify.com/store/wearedomma', APPSTLE_APP='subscription-by-rhem';
@@ -619,15 +618,20 @@ async function cargar(automatico=false){
     if(r.status===401 && String(args[0]).startsWith(API_BAJAS)){ logout(); throw new Error('no_autorizado'); }
     return r;
   };
+  // Un segundo intento: con la lista de fallos vacía por un tropiezo, las tarjetas dirían «ya no está en la cola».
+  const pedirFallos=async(quedan=1)=>{
+    try{ const r=await fetch(API_TODAY,{headers:{Authorization:'Bearer '+token}}); if(!r.ok) throw new Error('fallos '+r.status); return await r.json(); }
+    catch(e){ if(!quedan) throw e; return pedirFallos(quedan-1); }
+  };
   try{
   const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
   let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={}, ase={};
   try{
     const [rb,rf,rg,rt,rs,rw,rq,rc,rases,rcoach]=await Promise.all([
       fetch(API_BAJAS+'/api/dashboard',{method:'POST',headers:H,body:JSON.stringify({incluir_test:false})}).then(r=>r.json()),
-      fetch(API_TODAY).then(r=>r.json()).catch(()=>({})),   // fallos ACTIVOS reales de Appstle (sin el bug de fechas de /failures-since)
+      pedirFallos().catch(()=>({})),   // fallos ACTIVOS reales de Appstle (sin el bug de fechas de /failures-since)
       fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:H,body:JSON.stringify({limit:500})}).then(r=>r.json()),
-      fetch(API_TOQUES+'?token='+METRICS_TOKEN).then(r=>r.json()).catch(()=>({})),   // toques WhatsApp por teléfono
+      fetch(API_TOQUES,{headers:{Authorization:'Bearer '+token}}).then(r=>r.json()).catch(()=>({})),   // toques WhatsApp por teléfono
       // 🔔 Señales de baja (22/10). `.catch` a propósito: es una sección NUEVA y secundaria —
       // si el endpoint falla, la estación tiene que seguir funcionando igual. Nunca al revés.
       fetch(API_BAJAS+'/api/dashboard/senales-baja',{method:'POST',headers:H,body:JSON.stringify({dias:30})}).then(r=>r.json()).catch(()=>({})),
@@ -910,7 +914,7 @@ async function enriquecerTelefonos(){
   let cambios=false;
   for(let i=0; i<emails.length; i+=80){
     try{
-      const r=await fetch(API_TEL+'?'+new URLSearchParams({emails:emails.slice(i,i+80).join(','), max:'80'}));
+      const r=await fetch(API_TEL+'?'+new URLSearchParams({emails:emails.slice(i,i+80).join(','), max:'80'}),{headers:{Authorization:'Bearer '+token}});
       const d=await r.json(); const tel=d.telefonos||{};
       objetivo.forEach(c=>{ if(sinTel(c) && tel[c.email]){ c.phone=tel[c.email]; c.telShopify=true; cambios=true; } });
     }catch(e){ break; }

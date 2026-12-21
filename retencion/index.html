@@ -330,8 +330,7 @@ const API_ITEMS = 'https://gestorsubs-domma.cristina-ed1.workers.dev/failures-si
 const API_TEL = 'https://gestorsubs-domma.cristina-ed1.workers.dev/telefonos-shopify';
 // Conversión de la secuencia de WhatsApp de fallo de pago (entraron→respondieron→pagaron
 // + por toque). Lee el D1 de LUNA (follow_ups). Solo lectura, mismo token que la pestaña LUNA.
-const API_CONV = 'https://luna-agent.cristina-ed1.workers.dev/api/metrics/fallo-pago-conversion';
-const METRICS_TOKEN = 'ae054e9b8acb290020c6be1d0839832ef34145dfe5ea3acc';
+const API_CONV = 'https://gestorsubs-domma.cristina-ed1.workers.dev/panel/luna/fallo-pago-conversion';
 const AUTH_API = 'https://domma-pro-api.cristina-ed1.workers.dev';
 // Worker de bajas: resuelve teléfono→ID de contacto de WATI para abrir la conversación
 // de la clienta (mismo endpoint que usa «Gestión suscripciones»). Requiere token admin/retencion.
@@ -466,7 +465,7 @@ function todayToFsA(t){
   return { generado:Date.parse(hoy()), contratos_con_fallo:detalle.length,
     desenlace:{abierta:{n:detalle.length}, baja:{n:0}, pausada:{n:0}}, detalle, por_semana:[] };
 }
-const getJSON = u => fetch(u).then(r=>r.json()).catch(e=>({error:e.message}));
+const getJSON = u => fetch(u,{headers:{Authorization:'Bearer '+token}}).then(r=>r.json()).catch(e=>({error:e.message}));
 
 async function load(){
   const cuerpo=document.getElementById('cuerpo');
@@ -497,7 +496,7 @@ async function load(){
 async function cargarConversion(desde,hasta){
   CONV = null;
   try{
-    const q = new URLSearchParams({ desde, hasta, token: METRICS_TOKEN });
+    const q = new URLSearchParams({ desde, hasta });
     const d = await getJSON(API_CONV+'?'+q.toString());
     CONV = (d && !d.error) ? d : { error: (d && d.error) || 'sin respuesta' };
   }catch(e){ CONV = { error: e.message }; }
@@ -516,7 +515,7 @@ async function enriquecerTelefonos(){
   const emails=[...new Set(faltan.map(f=>f.email))].slice(0,80);
   ENRIQUECIENDO=true; if(TAB==='listado') refrescarListado();
   try{
-    const r=await fetch(API_TEL+'?'+new URLSearchParams({emails:emails.join(','), max:'80'}));
+    const r=await fetch(API_TEL+'?'+new URLSearchParams({emails:emails.join(','), max:'80'}),{headers:{Authorization:'Bearer '+token}});
     const d=await r.json();
     const tel=d.telefonos||{};
     ITEMS.forEach(f=>{ if(!f.phone && f.email && tel[f.email]){ f.phone=tel[f.email]; f.telShopify=true; } });

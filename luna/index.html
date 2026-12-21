@@ -65,8 +65,7 @@ table.sem td{text-align:right;padding:7px 8px;border-top:1px solid var(--linea);
 <div id="root"><div class="loading">Cargando métricas…</div></div>
 
 <script>
-const METRICS_URL='https://luna-agent.cristina-ed1.workers.dev/api/metrics/luna';
-const TOKEN='ae054e9b8acb290020c6be1d0839832ef34145dfe5ea3acc';
+const METRICS_URL='https://gestorsubs-domma.cristina-ed1.workers.dev/panel/luna/resumen';
 let dias=30, rango=null; // rango={desde,hasta} cuando el selector es personalizado
 
 const pct=v=>(v==null?'—':v+'%');
@@ -81,7 +80,9 @@ async function cargar(){
   root.innerHTML='<div class="loading">Cargando métricas…</div>';
   try{
     const q=rango?`desde=${rango.desde}&hasta=${rango.hasta}`:`dias=${dias}`;
-    const r=await fetch(`${METRICS_URL}?${q}&token=${TOKEN}`);
+    const sesion=localStorage.getItem('domma_analytics_token')||'';
+    const r=await fetch(`${METRICS_URL}?${q}`,{headers:{Authorization:'Bearer '+sesion}});
+    if(r.status===401||r.status===403){root.innerHTML='<div class="err">Entra primero en el <a href="/">Data Hub</a> y vuelve aquí.</div>';return;}
     const d=await r.json();
     if(d.error){root.innerHTML=`<div class="err">Error: ${esc(d.error)}</div>`;return;}
     render(d);
