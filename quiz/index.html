@@ -57,6 +57,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .login-box .error { color: #d33; font-size: 13px; margin-top: 12px; display: none; }
 .nav a.nav-link { padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer; font-size: 13px; text-decoration: none; color: var(--azul); display: inline-flex; align-items: center; }
 .nav a.nav-link:hover { border-color: var(--rosa-oscuro); }
+.data-origin-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;min-width:0}.data-origin-row[hidden]{display:none}.data-origin-row .quiz-seg{flex-shrink:0;width:auto}.data-origin-row>span{min-width:0;overflow-wrap:anywhere}.data-origin-note{font-size:13px;color:#555c71;margin:8px 0 16px}.section .card{min-width:0}.section [hidden]{display:none!important}.heatmap-container{max-width:100%}
+@media(max-width:650px){.header{flex-wrap:wrap;gap:12px;padding:16px 12px}.header .stats{flex-wrap:wrap;gap:12px}.nav{padding:8px 12px}.nav button{min-height:44px}.data-origin-row{gap:8px}.data-origin-row .quiz-seg button,#dataOriginRetry{min-height:44px}.section>.grid{grid-template-columns:minmax(0,1fr)!important}.section>.grid>.card{grid-column:auto!important}.section>.grid:has(>.big-number){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -65,6 +67,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 
 .quiz-unified{padding:0}@media(max-width:650px){.quiz-unified{padding:0}}.quiz-controls{align-items:center;gap:12px;margin:0 0 16px;min-height:44px}.quiz-unified h2{font-size:20px;white-space:nowrap;margin-right:auto}.quiz-seg{padding:3px;gap:2px}.quiz-seg button{height:36px;min-height:36px;padding:4px 12px;font-size:14px}.quiz-seg-main button{min-width:0;font-size:14px}#quiz-options{font-size:13px;margin-left:auto}#quiz-options summary{cursor:pointer;padding:8px 0}.quiz-options-body{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0}.quiz-options-body input{max-width:145px}.quiz-options-body button{padding:6px 10px}#quiz-options{order:1;margin-left:0}.quiz-control{order:2}#quiz-options[open]{flex-basis:100%;order:3}#luna .card{min-width:0}#luna .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#luna table{max-width:100%}.quiz-box{overflow-x:auto}@media(max-width:650px){.quiz-controls{gap:8px}.quiz-control{width:auto}.quiz-seg{width:auto}.quiz-seg button{height:44px;min-height:44px;padding:6px 10px}.quiz-unified h2{width:100%}#quiz-options{margin-left:0}#luna .grid{grid-template-columns:minmax(0,1fr)!important}#lunaBigNumbers,#luna .grid:has(.big-number){grid-template-columns:repeat(2,minmax(0,1fr))!important}.big-number .number{font-size:32px}.container{padding:12px}}
 @media(max-width:650px){.quiz-unified h2,.quiz-control{width:100%}.quiz-seg{display:flex;width:100%}.quiz-seg button{flex:1;height:44px;min-height:44px;padding:4px 8px}#quiz-options{order:3}}
+.data-origin-row button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:650px){.data-origin-row{flex-wrap:wrap}.data-origin-row .quiz-seg{width:100%}.data-origin-row>span{flex-basis:100%}}
 </style></head>
 <body>
 
@@ -131,6 +134,15 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
 
 <div class="container">
 
+<div id="dataOriginRow" class="data-origin-row">
+ <div class="quiz-seg" role="group" aria-label="Origen de los datos">
+  <button type="button" aria-pressed="true" onclick="selectDataOrigin('historic')">Histórico</button>
+  <button type="button" aria-pressed="false" onclick="selectDataOrigin('web')">Quiz web</button>
+  <button type="button" aria-pressed="false" onclick="selectDataOrigin('combined')">Todo junto</button>
+ </div>
+ <span id="dataOriginStatus" role="status">Foto de julio de 2026. No cambia.</span>
+ <button id="dataOriginRetry" type="button" hidden onclick="selectDataOrigin(originWanted)">Reintentar</button>
+</div>
 <!-- OVERVIEW -->
 <div id="overview" class="section active">
     <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
@@ -1146,6 +1158,8 @@ function showSection(id) {
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav button').forEach(b=>{if(b.getAttribute('onclick')==="showSection('"+id+"')")b.classList.add('active');});
+    syncDataOriginVisibility();
+    document.querySelectorAll('#'+id+' canvas').forEach(canvas=>{const chart=Chart.getChart(canvas);if(chart){chart.stop();chart.resize();chart.update('none');}});
     // Refrescar datos LUNA cada vez que se entra en la sección (no cachear)
     if(id==='luna') selectQuiz(quizChoice);
 }
@@ -1214,13 +1228,13 @@ new Chart('chartAgeCross', {
 });
 
 // Heatmap
-(function() {
+function drawCooccurrence(labels, matrix, decimal = false) {
     const table = document.getElementById('heatmapTable');
     let html = '<tr><th></th>';
-    coocLabels.forEach(l => html += `<th>${l}</th>`);
+    labels.forEach(l => html += `<th>${l}</th>`);
     html += '</tr>';
-    coocMatrix.forEach((row, i) => {
-        html += `<tr><td class="row-header">${coocLabels[i]}</td>`;
+    matrix.forEach((row, i) => {
+        html += `<tr><td class="row-header">${labels[i]}</td>`;
         row.forEach((val, j) => {
             if (i === j) {
                 html += '<td style="background:#eee;color:#999">\u2014</td>';
@@ -1229,13 +1243,14 @@ new Chart('chartAgeCross', {
                 const r = Math.round(196 * intensity + 248 * (1 - intensity));
                 const g = Math.round(151 * intensity + 247 * (1 - intensity));
                 const b = Math.round(127 * intensity + 245 * (1 - intensity));
-                html += `<td style="background:rgb(${r},${g},${b});color:${intensity > 0.6 ? 'white' : AZUL}">${val}%</td>`;
+                html += `<td style="background:rgb(${r},${g},${b});color:${intensity > 0.6 ? 'white' : AZUL}">${decimal?val.toFixed(1):val}%</td>`;
             }
         });
         html += '</tr>';
     });
     table.innerHTML = html;
-})();
+}
+drawCooccurrence(coocLabels, coocMatrix);
 
 // PESO
 new Chart('chartGrasa', {
@@ -1448,6 +1463,142 @@ async function loadTogether(){
   const data=await res.json();if(request===quizRequest)renderTogether(data);
  }catch(error){if(request===quizRequest){slot.textContent=error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar';retry.onclick=loadTogether;slot.append(retry);}}
 }
+
+const QUIZ_HIST = {"n":89691,"groups":{"peso":[57591,89691],"cansancio":[57738,89691],"insomnio":[57313,89691],"intima":[64096,89691],"calores":[50312,89691],"animo":[46351,76383],"articular":[40385,76383],"pelo":[29725,76383]},"phase":[25452,15720,9599,38919],"quarters":{"2022Q1":299,"2022Q2":508,"2022Q3":1009,"2022Q4":665,"2023Q1":2421,"2023Q2":1640,"2023Q3":2401,"2023Q4":1736,"2024Q1":2323,"2024Q2":5287,"2024Q3":8374,"2024Q4":7915,"2025Q1":9626,"2025Q2":7175,"2025Q3":15833,"2025Q4":10514,"2026Q1":9659,"2026Q2":2306},"ageSum":351738.0,"ageN":6594,"phaseGroups":{"peso":[[16532,25452],[10932,15720],[6718,9599],[23409,38919]],"cansancio":[[18165,25452],[11408,15720],[6629,9599],[21536,38919]],"insomnio":[[15097,25452],[10691,15720],[6950,9599],[24575,38919]],"intima":[[16459,25452],[11007,15720],[7269,9599],[29361,38919]],"calores":[[10136,25452],[9173,15720],[6948,9599],[24055,38919]],"animo":[[15917,24470],[9637,13612],[5141,7749],[15656,30551]],"articular":[[12215,24470],[7768,13612],[4608,7749],[15794,30551]],"pelo":[[9830,24470],[5709,13612],[3230,7749],[10956,30551]]},"ageGroups":{"peso":[[16,39],[98,198],[637,1077],[1740,2745],[1148,1849],[397,686]],"cansancio":[[20,39],[123,198],[639,1077],[1581,2745],[913,1849],[294,686]],"insomnio":[[15,39],[99,198],[635,1077],[1751,2745],[1190,1849],[370,686]],"intima":[[25,39],[159,198],[857,1077],[2203,2745],[1581,1849],[616,686]],"calores":[[15,39],[92,198],[697,1077],[2006,2745],[1315,1849],[392,686]]},"pairs":{"peso":{"peso":[57591,57591],"cansancio":[42479,57591],"insomnio":[40365,57591],"intima":[44164,57591],"calores":[35970,57591],"animo":[33864,49591],"articular":[30461,49591],"pelo":[22260,49591]},"cansancio":{"peso":[42479,57738],"cansancio":[57738,57738],"insomnio":[42358,57738],"intima":[44419,57738],"calores":[36407,57738],"animo":[37152,50729],"articular":[33148,50729],"pelo":[23550,50729]},"insomnio":{"peso":[40365,57313],"cansancio":[42358,57313],"insomnio":[57313,57313],"intima":[44563,57313],"calores":[38999,57313],"animo":[34381,49002],"articular":[29970,49002],"pelo":[22172,49002]},"intima":{"peso":[44164,64096],"cansancio":[44419,64096],"insomnio":[44563,64096],"intima":[64096,64096],"calores":[39452,64096],"animo":[35755,53333],"articular":[31618,53333],"pelo":[23476,53333]},"calores":{"peso":[35970,50312],"cansancio":[36407,50312],"insomnio":[38999,50312],"intima":[39452,50312],"calores":[50312,50312],"animo":[28497,40917],"articular":[25768,40917],"pelo":[18344,40917]},"animo":{"peso":[33864,46351],"cansancio":[37152,46351],"insomnio":[34381,46351],"intima":[35755,46351],"calores":[28497,46351],"animo":[46351,46351],"articular":[29217,46351],"pelo":[21851,46351]},"articular":{"peso":[30461,40385],"cansancio":[33148,40385],"insomnio":[29970,40385],"intima":[31618,40385],"calores":[25768,40385],"animo":[29217,40385],"articular":[40385,40385],"pelo":[20156,40385]},"pelo":{"peso":[22260,29725],"cansancio":[23550,29725],"insomnio":[22172,29725],"intima":[23476,29725],"calores":[18344,29725],"animo":[21851,29725],"articular":[20156,29725],"pelo":[29725,29725]}}};
+const QUIZ_GROUPS=[['peso','Peso e hinchazón',['peso','hinchazon']],['cansancio','Cansancio',['cansancio']],['insomnio','Descanso',['sueno']],['intima','Vida íntima (libido y sequedad)',['intimo_interno','intimo_externo']],['calores','Calores (sofocos y sudores)',['sofocos']],['animo','Ánimo',['emocional','ansiedad_irritabilidad']],['articular','Dolor articular',['articular']],['pelo','Pelo y uñas',['pelo']]];
+const quizPct=([yes,base])=>base?Math.round(yes/base*1000)/10:0;
+const quizShort=(key,label)=>key==='intima'?'Vida íntima':key==='calores'?'Calores':label;
+function quizGroupViews(a,keys=QUIZ_GROUPS.map(d=>d[0])){
+ a.symptoms=QUIZ_GROUPS.map(([key,label])=>({label,value:quizPct(a.groups[key])})).sort((a,b)=>b.value-a.value);
+ a.cross=QUIZ_GROUPS.map(([key,label])=>({label:quizShort(key,label),data:a.phaseGroups[key].map(quizPct)}));
+ a.ageCross=QUIZ_GROUPS.filter(([key])=>keys.includes(key)).map(([key,label])=>({label:quizShort(key,label),data:a.ageGroups[key].map(quizPct)}));
+ a.matrixLabels=QUIZ_GROUPS.map(([key,label])=>quizShort(key,label));
+ a.matrix=QUIZ_GROUPS.map(([key])=>QUIZ_GROUPS.map(([other])=>quizPct(a.pairs[key][other])));
+ a.impact=quizPct(a.groups.animo);a.age=a.ageN?a.ageSum/a.ageN:0;
+ return a;
+}
+function mergeQuizHistory(hist,web){
+ const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+ const merged={...web,n:hist.n+web.n,ageSum:hist.ageSum+web.ageSum,ageN:hist.ageN+web.ageN,groups:{},phaseGroups:{},ageGroups:{},pairs:{},quarters:{...hist.quarters},phases:hist.phase.map((v,i)=>v+web.phases[i])};
+ for(const [key] of QUIZ_GROUPS){
+  merged.groups[key]=add(hist.groups[key],web.groups[key]);
+  merged.phaseGroups[key]=hist.phaseGroups[key].map((v,i)=>add(v,web.phaseGroups[key][i]));
+  merged.ageGroups[key]=web.ageGroups[key].map((v,i)=>add(hist.ageGroups[key]?.[i]||[0,0],v));
+  merged.pairs[key]=Object.fromEntries(QUIZ_GROUPS.map(([other])=>[other,add(hist.pairs[key][other],web.pairs[key][other])]));
+ }
+ for(const [q,n] of Object.entries(web.quarters))merged.quarters[q]=(merged.quarters[q]||0)+n;
+ merged.quarters=Object.fromEntries(Object.entries(merged.quarters).sort());
+ return quizGroupViews(merged,Object.keys(hist.ageGroups));
+}
+// Pure aggregation: no DOM or requests.
+function aggregateQuizWeb(rows) {
+ const parse=value=>{try{const a=typeof value==='string'?JSON.parse(value):value;return Array.isArray(a)?[...new Set(a.filter(v=>typeof v==='string'))]:[];}catch{return [];}};
+ const data=rows.map(r=>({...r,s:parse(r.symptoms_json),e:parse(r.emocional_json),i:parse(r.intimo_json)}));
+ const n=data.length, pct=(a,b=n)=>b?Math.round(a/b*1000)/10:0;
+ const count=r=>r.s.filter(k=>k!=='ninguno'&&k!=='otro').length;
+ const has=(r,k)=>{const def=QUIZ_GROUPS.find(d=>d[0]===k);return def?def[2].some(v=>r.s.includes(v)):r.s.includes(k);};
+ const emotional=[['humor','Cambios de humor'],['estres','Estres'],['descentrada','Descentrada'],['irritable','Irritabilidad'],['ansiedad','Ansiedad'],['tristeza','Tristeza']].map(([key,label])=>({key,label,value:pct(data.filter(r=>r.e.includes(key)).length)})).sort((a,b)=>b.value-a.value);
+ const phases=['regular','alterada','poca','nada'], phaseLabels=['Regular','Alterada','Poco frecuente','Sin menstruación'];
+ const ageLabels=['<40','40-44','45-49','50-54','55-59','60+'];
+ const ageIndex=r=>{const a=Number(r.edad);return r.edad==null||r.edad===''||!Number.isFinite(a)||a<=0?-1:a<40?0:a<45?1:a<50?2:a<55?3:a<60?4:5;};
+ const groups={},phaseGroups={},ageGroups={},pairs={};
+ const phaseIndex=r=>['poco_frecuente','sin_menstruacion'].includes(r.menstrual)?(r.menstrual==='poco_frecuente'?2:3):phases.indexOf(r.menstrual);
+ for(const [key] of QUIZ_GROUPS){
+  const tally=base=>[base.filter(r=>has(r,key)).length,base.length];
+  groups[key]=tally(data);phaseGroups[key]=phases.map((_,i)=>tally(data.filter(r=>phaseIndex(r)===i)));
+  ageGroups[key]=ageLabels.map((_,i)=>tally(data.filter(r=>ageIndex(r)===i)));
+  const base=data.filter(r=>has(r,key));pairs[key]=Object.fromEntries(QUIZ_GROUPS.map(([other])=>[other,[base.filter(r=>has(r,other)).length,base.length]]));
+ }
+ const quarters={},archetypes={}, suffering=Array.from({length:Math.max(0,...data.map(count))+1},()=>0);
+ data.forEach(r=>{suffering[count(r)]++;const m=/^(\d{4})-(\d{2})-\d{2}/.exec(r.created_at||'');if(m&&+m[2]>=1&&+m[2]<=12){const q=m[1]+'Q'+Math.ceil(+m[2]/3);quarters[q]=(quarters[q]||0)+1;}const key=typeof r.archetype==='string'?r.archetype:'';Object.defineProperty(archetypes,key,{value:(Object.hasOwn(archetypes,key)?archetypes[key]:0)+1,writable:true,enumerable:true,configurable:true});});
+ const ages=data.filter(r=>ageIndex(r)>=0);
+ const result={n,firstDate:data.map(r=>r.created_at).filter(d=>/^\d{4}-\d{2}-\d{2} /.test(d||'')).sort()[0]||null,mean:n?data.reduce((a,r)=>a+count(r),0)/n:0,impact:pct(data.filter(r=>has(r,'emocional')||has(r,'ansiedad_irritabilidad')).length),age:ages.length?ages.reduce((a,r)=>a+Number(r.edad),0)/ages.length:0,emotional,phaseLabels,phases:phases.map((_,i)=>data.filter(r=>phaseIndex(r)===i).length),quarters:Object.fromEntries(Object.entries(quarters).sort()),sofocos:['dia','dia_noche','noche'].map(k=>data.filter(r=>r.sofocos_when===k).length),suffering,ageLabels,archetypes:Object.entries(archetypes).sort((a,b)=>b[1]-a[1]).map(([key,count])=>({key,count,pct:pct(count)}))};
+ Object.assign(result,{groups,phaseGroups,ageGroups,pairs,ageN:ages.length,ageSum:ages.reduce((sum,r)=>sum+Number(r.edad),0)});
+ quizGroupViews(result);
+ result.symptoms.push({label:'Niebla mental',value:pct(data.filter(r=>has(r,'cognitivo')).length)});
+ result.symptoms.sort((a,b)=>b.value-a.value);
+ return result;
+}
+function syncDataOriginVisibility(){
+ const blocked=['emocional','arquetipos'].includes(document.querySelector('.section.active')?.id);
+ document.querySelectorAll('#dataOriginRow .quiz-seg button')[2].disabled=blocked;
+ if(originWanted==='combined')selectDataOrigin('combined');
+ document.getElementById('dataOriginRow').hidden=!['overview','sintomas','emocional','cruces','arquetipos'].includes(document.querySelector('.section.active')?.id);
+}
+const originChartIds=['chartFase','chartVolumen','chartSintomasOverview','chartEmoOverview','chartSintomas','chartSofocos','chartSuffering','chartEmocional','chartCross','chartAgeCross','chartArquetipos'];
+// Preserve functions in options, including the historic tick callbacks.
+function cloneOriginValue(v){if(Array.isArray(v))return v.map(cloneOriginValue);if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,cloneOriginValue(x)]));return v;}
+const originSnapshots=Object.fromEntries(originChartIds.map(id=>{const c=Chart.getChart(id);return [id,{data:cloneOriginValue(c.data),options:cloneOriginValue(c.config.options)}];}));
+const originTextSnapshots=[...document.querySelectorAll('#overview .big-number:not(:first-child) .number,#overview .big-number:not(:first-child) .label,#emocional .big-number .number,#emocional .big-number p,#arquetipos>.grid:first-child h3,#cruces .subtitle')].map(el=>[el,el.innerHTML]);
+const historicHeatmap=document.getElementById('heatmapTable').innerHTML;
+const historicLiveCard=document.getElementById('liveTotalBig').parentElement;
+const webTotalCard=document.createElement('div');webTotalCard.className='card big-number';webTotalCard.hidden=true;webTotalCard.innerHTML='<div class="number"></div><div class="label">Respuestas del quiz web</div>';historicLiveCard.after(webTotalCard);
+const originHiddenElements=[...document.querySelectorAll('#arquetipos>.grid:not(:first-child),#arquetipos>.grid:first-child .subtitle')];
+const originHiddenSnapshots=originHiddenElements.map(el=>[el,el.hidden]);
+const originNotes=[];
+function originNote(target,text){const el=document.createElement('p');el.className='data-origin-note';el.textContent=text;el.hidden=true;document.querySelector(target).append(el);originNotes.push(el);}
+originNote('#sintomas','Agrupamos libido y sequedad en Vida íntima, y sofocos y sudores en Calores.');
+originNote('#sintomas','Este quiz tiene 13 opciones de síntomas; el histórico tenía otra lista.');
+document.getElementById('chartSuffering').after(originNotes[originNotes.length-1]);
+originNote('#emocional','Solo se pregunta a quien marca ánimo o ansiedad.');
+originNote('#arquetipos>.grid:first-child .card','Lo asigna el algoritmo del quiz. No es la misma regla que el histórico.');
+let originWanted='historic',originWebCache=null,originPending=null;
+const originFmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:0});
+const originDecimal=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const combinedHidden=['chartEmoOverview','chartSofocos','chartSuffering'].map(id=>document.getElementById(id).parentElement);
+function renderDataOrigin(web,combined=false){
+ combinedHidden.forEach(el=>el.hidden=combined);
+ originChartIds.forEach(id=>{const c=Chart.getChart(id),s=originSnapshots[id];c.data=cloneOriginValue(s.data);const o=cloneOriginValue(s.options);if(web){const small=innerWidth<=650;if(/^chartSintomas/.test(id)){o.aspectRatio=small?.75:id==='chartSintomas'?2.6:1.3;o.scales={...o.scales,y:{ticks:{autoSkip:false,font:{size:11}}}};}else if(small&&/Cross$/.test(id))o.aspectRatio=.85;}c.options=o;});
+ document.querySelector('#overview>.grid:first-child>.big-number:nth-child(3)').hidden=false;
+ originTextSnapshots.forEach(([el,html])=>el.innerHTML=html);
+ historicLiveCard.hidden=web&&!combined;webTotalCard.hidden=!web;
+ originHiddenSnapshots.forEach(([el,hidden])=>el.hidden=web||hidden);originNotes.forEach(el=>el.hidden=!web);
+ document.getElementById('heatmapTable').innerHTML=historicHeatmap;
+ if(web){
+  const a=combined?mergeQuizHistory(QUIZ_HIST,originWebCache):originWebCache;
+  const set=(id,labels,values,colors)=>{const c=Chart.getChart(id);c.data.labels=labels;c.data.datasets[0].data=values;if(colors)c.data.datasets[0].backgroundColor=colors;const axis=c.options.indexAxis==='y'?'x':'y';const scale=c.options.scales?.[axis];if(scale?.max!=null)scale.max=Math.max(scale.max,Math.ceil(Math.max(0,...values)/10)*10);};
+  webTotalCard.querySelector('.number').textContent=originFmt(a.n);
+  webTotalCard.querySelector('.label').textContent=combined?'Respuestas con síntomas':'Respuestas del quiz web';
+  document.querySelector('#overview>.grid:first-child>.big-number:nth-last-child(2) .label').textContent=combined?'Ánimo bajo o ansiedad':'Con impacto emocional';
+  if(combined)document.querySelector('#overview>.grid:first-child>.big-number:nth-child(3)').hidden=true;
+  else document.querySelector('#overview>.grid:first-child>.big-number:nth-child(3)').hidden=false;
+  originNotes[0].textContent=combined?'Cada grupo se calcula solo sobre los cuestionarios que lo preguntaban.':'Agrupamos libido y sequedad en Vida íntima, y sofocos y sudores en Calores.';
+  const nums=document.querySelectorAll('#overview .big-number:not([hidden]) .number');if(!combined)nums[1].textContent=originDecimal(a.mean);nums[2].textContent=originDecimal(a.impact)+'%';nums[3].textContent=originDecimal(a.age);
+  document.querySelector('#overview>.grid:first-child>.big-number:last-child .label').textContent='Edad media';
+  set('chartFase',a.phaseLabels,a.phases,[AZUL,ROSA,'#8B7355',ROSA_OSC]);
+  set('chartVolumen',Object.keys(a.quarters),Object.values(a.quarters));
+  ['chartSintomasOverview','chartSintomas'].forEach(id=>{set(id,a.symptoms.map(d=>d.label==='Vida íntima (libido y sequedad)'?['Vida íntima','(libido y sequedad)']:d.label==='Calores (sofocos y sudores)'?['Calores','(sofocos y sudores)']:d.label),a.symptoms.map(d=>d.value));});
+  ['chartEmoOverview','chartEmocional'].forEach(id=>set(id,a.emotional.map(d=>d.label),a.emotional.map(d=>d.value),ROSA_OSC));
+  set('chartSofocos',Object.keys(sofData),a.sofocos);
+  set('chartSuffering',a.suffering.map((_,i)=>String(i)),a.suffering,a.suffering.map((_,i)=>i>=5?AZUL:ROSA_OSC));
+  ['humor','estres','ansiedad'].forEach((key,i)=>{const card=document.querySelectorAll('#emocional .big-number')[i],e=a.emotional.find(e=>e.key===key);card.querySelector('.number').textContent=originDecimal(e.value)+'%';card.querySelector('p').textContent=['Cambios de humor','Estrés','Ansiedad'][i];});
+  [['chartCross',a.phaseLabels,a.cross],['chartAgeCross',a.ageLabels,a.ageCross]].forEach(([id,labels,series])=>{const c=Chart.getChart(id);c.data={labels,datasets:series.map((d,i)=>({...d,backgroundColor:palette[i]}))};});
+  document.getElementById('chartAgeCross').previousElementSibling.textContent=combined?'Mujeres con edad conocida':'Edad de todas las respuestas del quiz web';
+  drawCooccurrence(a.matrixLabels,a.matrix,combined);
+  if(combined)['chartSintomasOverview','chartSintomas','chartCross','chartAgeCross'].forEach(id=>{const c=Chart.getChart(id);c.options.plugins.tooltip={callbacks:{label:ctx=>(ctx.dataset.label?ctx.dataset.label+': ':'')+Number(ctx.parsed[c.options.indexAxis==='y'?'x':'y']).toFixed(1)+'%'}};});
+  set('chartArquetipos',a.archetypes.map(d=>(Object.hasOwn(LUNA_ARQUETIPO_LABELS,d.key)?LUNA_ARQUETIPO_LABELS[d.key]:'Otro')+' ('+originDecimal(d.pct)+'%)'),a.archetypes.map(d=>d.count));
+  document.querySelector('#arquetipos h3').textContent='Arquetipos del quiz web';
+ }
+ originChartIds.forEach(id=>Chart.getChart(id).update('none'));
+ document.querySelectorAll('.section.active canvas').forEach(el=>{const c=Chart.getChart(el);if(c){c.resize();c.update('none');}});
+ document.querySelectorAll('#dataOriginRow .quiz-seg button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(['historic','web','combined'].indexOf(originWanted)))));
+}
+function originWebCaption(){const a=originWebCache;const date=a.firstDate?new Date(a.firstDate.slice(0,10)+'T00:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):null;return originFmt(a.n)+' respuestas del quiz web'+(date?' · desde el '+date:'');}
+async function selectDataOrigin(mode){
+ originWanted=mode;const status=document.getElementById('dataOriginStatus'),retry=document.getElementById('dataOriginRetry');retry.hidden=true;
+ const blocked=mode==='combined'&&['emocional','arquetipos'].includes(document.querySelector('.section.active')?.id);
+ if(blocked){renderDataOrigin(false);status.textContent='Ves el histórico. Aquí no se pueden sumar: se preguntaba de otra forma.';return;}
+ if(mode==='historic'){renderDataOrigin(false);status.textContent='Foto de julio de 2026. No cambia.';return;}
+ if(originWebCache){renderDataOrigin(true,mode==='combined');status.textContent=mode==='combined'?originFmt(QUIZ_HIST.n+originWebCache.n)+' respuestas con síntomas · crece con cada test':originWebCaption();return;}
+ status.textContent='Cargando…';
+ if(!originPending)originPending=(async()=>{const res=await fetch(`${LUNA_ENDPOINT}?token=${LUNA_TOKEN}&desde=2026-01-01`);if(!res.ok)throw Error('fetch');const result=await res.json();if(!result.ok||!Array.isArray(result.results))throw Error('data');return aggregateQuizWeb(result.results);})();
+ const pending=originPending;
+ try{originWebCache=await pending;if(originWanted!=='historic')selectDataOrigin(originWanted);}
+ catch{if(originWanted!=='historic'){const wanted=originWanted;retry.onclick=()=>selectDataOrigin(wanted);originWanted='historic';renderDataOrigin(false);status.textContent='No se han podido cargar los datos.';retry.hidden=false;}}
+ finally{if(originPending===pending)originPending=null;}
+}
+syncDataOriginVisibility();
+
 const quizInitial=new URLSearchParams(location.search).get('quiz');
 if(location.hash==='#luna'||quizInitial){quizChoice=quizInitial||'both';showSection('luna');history.scrollRestoration='manual';addEventListener('load',()=>setTimeout(()=>scrollTo(0,0)));}
 
