@@ -94,6 +94,7 @@ function doLogin(){
     .then(r=>r.json()).then(d=>{
       if(d.token&&(d.role==='admin'||(d.user&&d.user.role==='admin'))){
         localStorage.setItem('domma_analytics_token',d.token);
+        if(sesionCaducada){location.reload();return;}
         document.getElementById('loginOverlay').style.display='none';
       }else if(d.token){
         errEl.textContent='Solo administradores pueden acceder';errEl.style.display='block';
@@ -522,7 +523,20 @@ const LUNA_ENDPOINT = 'https://luna-web.pages.dev/api/export';
 const LUNA_FUNNEL_ENDPOINT = 'https://luna-web.pages.dev/api/funnel';
 const LUNA_COMPRAS_ENDPOINT = 'https://luna-web.pages.dev/api/compras';
 const LUNA_FUENTES_ENDPOINT = 'https://luna-web.pages.dev/api/funnel-fuentes';
-const LUNA_TOKEN = 'd50e010fb5ec391bd590d860cca3dbeee31deec88c3e462b';
+// Los datos del quiz solo salen con la sesión de administradora. Nunca pongas claves en esta página: es pública.
+let sesionCaducada=false;
+async function lunaFetch(url){
+  let token='';try{token=localStorage.getItem('domma_analytics_token')||'';}catch(e){}
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  if(r.status===401||r.status===403){
+    sesionCaducada=true;
+    const aviso=document.getElementById('loginError');
+    aviso.textContent=r.status===401?'Tu sesión ha caducado. Vuelve a entrar.':'Solo administradoras.';
+    aviso.style.display='block';
+    document.getElementById('loginOverlay').style.display='flex';
+  }
+  return r;
+}
 // Pasos clave del funnel en orden (key, label, tipo)
 // tipo: 'screen' (mira eventos screen_view) o 'event' (mira event=key)
 const LUNA_FUNNEL_STEPS = [
@@ -575,7 +589,7 @@ async function downloadLunaCsv(){
     const desde = document.getElementById('lunaDesde')?.value || '2026-01-01';
     const hasta = document.getElementById('lunaHasta')?.value || '';
     const dateParams = `desde=${desde}` + (hasta ? `&hasta=${hasta}` : '');
-    const r = await fetch(`${LUNA_ENDPOINT}?token=${LUNA_TOKEN}&${dateParams}`);
+    const r = await lunaFetch(`${LUNA_ENDPOINT}?${dateParams}`);
     const data = await r.json();
     const rows = data?.results || [];
     if(!rows.length){ alert('No hay datos en el rango seleccionado.'); return; }
@@ -650,7 +664,7 @@ async function setFunnelPor(por){
   try{
     const desde = document.getElementById('lunaDesde')?.value || '2026-01-01';
     const hasta = document.getElementById('lunaHasta')?.value || '';
-    const r = await fetch(`${LUNA_FUENTES_ENDPOINT}?token=${LUNA_TOKEN}&desde=${desde}${hasta ? '&hasta='+hasta : ''}&${funnelPorQuery(por)}`);
+    const r = await lunaFetch(`${LUNA_FUENTES_ENDPOINT}?desde=${desde}${hasta ? '&hasta='+hasta : ''}&${funnelPorQuery(por)}`);
     const d = await r.json();
     if(d.ok) renderFunnelFuentes(d);
   }catch(e){ console.error('funnel por '+por+' failed', e); }
@@ -663,10 +677,10 @@ async function loadLuna(){
     const hasta = document.getElementById('lunaHasta')?.value || '';
     const dateParams = `desde=${desde}${hasta ? '&hasta='+hasta : ''}`;
     const [rExp, rFun, rCom, rFue] = await Promise.all([
-      fetch(`${LUNA_ENDPOINT}?token=${LUNA_TOKEN}&${dateParams}`),
-      fetch(`${LUNA_FUNNEL_ENDPOINT}?token=${LUNA_TOKEN}&${dateParams}`),
-      fetch(`${LUNA_COMPRAS_ENDPOINT}?token=${LUNA_TOKEN}&${dateParams}`),
-      fetch(`${LUNA_FUENTES_ENDPOINT}?token=${LUNA_TOKEN}&${dateParams}&${funnelPorQuery(FUNNEL_POR)}`)
+      lunaFetch(`${LUNA_ENDPOINT}?${dateParams}`),
+      lunaFetch(`${LUNA_FUNNEL_ENDPOINT}?${dateParams}`),
+      lunaFetch(`${LUNA_COMPRAS_ENDPOINT}?${dateParams}`),
+      lunaFetch(`${LUNA_FUENTES_ENDPOINT}?${dateParams}&${funnelPorQuery(FUNNEL_POR)}`)
     ]);
     if(!rExp.ok) throw new Error('http '+rExp.status);
     const data = await rExp.json();
@@ -1591,7 +1605,7 @@ async function selectDataOrigin(mode){
  if(mode==='historic'){renderDataOrigin(false);status.textContent='Foto de julio de 2026. No cambia.';return;}
  if(originWebCache){renderDataOrigin(true,mode==='combined');status.textContent=mode==='combined'?originFmt(QUIZ_HIST.n+originWebCache.n)+' respuestas con síntomas · crece con cada test':originWebCaption();return;}
  status.textContent='Cargando…';
- if(!originPending)originPending=(async()=>{const res=await fetch(`${LUNA_ENDPOINT}?token=${LUNA_TOKEN}&desde=2026-01-01`);if(!res.ok)throw Error('fetch');const result=await res.json();if(!result.ok||!Array.isArray(result.results))throw Error('data');return aggregateQuizWeb(result.results);})();
+ if(!originPending)originPending=(async()=>{const res=await lunaFetch(`${LUNA_ENDPOINT}?desde=2026-01-01`);if(!res.ok)throw Error('fetch');const result=await res.json();if(!result.ok||!Array.isArray(result.results))throw Error('data');return aggregateQuizWeb(result.results);})();
  const pending=originPending;
  try{originWebCache=await pending;if(originWanted!=='historic')selectDataOrigin(originWanted);}
  catch{if(originWanted!=='historic'){const wanted=originWanted;retry.onclick=()=>selectDataOrigin(wanted);originWanted='historic';renderDataOrigin(false);status.textContent='No se han podido cargar los datos.';retry.hidden=false;}}
