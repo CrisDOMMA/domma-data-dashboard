@@ -58,7 +58,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .nav a.nav-link { padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer; font-size: 13px; text-decoration: none; color: var(--azul); display: inline-flex; align-items: center; }
 .nav a.nav-link:hover { border-color: var(--rosa-oscuro); }
 </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.quiz-unified{font-family:'Instrument Sans',sans-serif;color:#101637;background:#f8f7f5;padding:16px;border-radius:20px}.quiz-pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quiz-pills button{font:inherit;min-height:44px;padding:8px 18px;border:1px solid #1c296a;border-radius:30px;background:white;color:#101637;cursor:pointer}.quiz-pills button[aria-pressed=true]{background:#1c296a;color:white}.quiz-pills button:focus-visible{outline:3px solid #1c296a;outline-offset:3px}.quiz-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.quiz-box{background:white;border-radius:20px;padding:20px;margin-top:12px;min-width:0}.quiz-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quiz-metrics strong{display:block;font-size:24px}.quiz-box p{margin:12px 0;line-height:1.6}.quiz-box li{margin:12px 0}.quiz-box table{width:100%;font-size:14px;border-collapse:collapse}.quiz-box th,.quiz-box td{padding:9px 3px;text-align:left;border-bottom:1px solid #e4e5eb}#quiz-publi iframe{width:100%;border:0;min-height:1000px}#quiz-together button{font:inherit;min-height:44px;border-radius:24px;padding:8px 18px}[hidden]{display:none!important}@media(max-width:650px){.quiz-columns{grid-template-columns:1fr}.quiz-unified{padding:12px}.quiz-pills button{padding:8px 13px}}
+.quiz-unified h2{font-size:24px;font-weight:600;margin:0}.quiz-box h3{font-size:20px;font-weight:600;margin:0 0 16px}.quiz-box h4{font-size:16px;font-weight:600;margin:26px 0 8px}.quiz-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.quiz-columns .quiz-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:650px){.quiz-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.quiz-metrics span,.quiz-rates span{display:block;font-size:14px;color:#555c71}.quiz-metrics strong{font-weight:600}.quiz-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}.quiz-rates>div{background:#eef0f8;border-radius:14px;padding:14px 16px}.quiz-rates strong{display:block;font-size:22px;font-weight:600;color:#1c296a}.quiz-box ol{list-style:none;padding:0;margin:0}.quiz-step{display:flex;justify-content:space-between;gap:12px}.quiz-bar{height:8px;background:#eef0f8;border-radius:8px;margin-top:6px}.quiz-bar i{display:block;height:8px;min-width:2px;background:#1c296a;border-radius:8px}.quiz-box th{font-weight:500}#quiz-together button{background:white;border:1px solid #1c296a;color:#101637;cursor:pointer}
+</style></head>
 <body>
 
 <div class="login-overlay" id="loginOverlay">
@@ -392,6 +396,20 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
 
 <!-- QUIZ EN VIVO (luna-web.pages.dev) -->
 <div id="luna" class="section">
+ <div class="quiz-unified">
+ <h2>Quiz en vivo</h2>
+ <div class="quiz-pills" role="group" aria-label="Elegir quiz">
+ <button type="button" data-quiz="both" aria-pressed="true" onclick="selectQuiz('both')">Los dos</button>
+ <button type="button" data-quiz="luna" aria-pressed="false" onclick="selectQuiz('luna')">LUNA</button>
+ <button type="button" data-quiz="publi" aria-pressed="false" onclick="selectQuiz('publi')">Publi</button>
+ </div>
+ <div id="quiz-both"><div class="quiz-pills" role="group" aria-label="Periodo">
+ <button type="button" data-period="7" aria-pressed="false" onclick="setQuizPeriod('7')">7 días</button>
+ <button type="button" data-period="30" aria-pressed="true" onclick="setQuizPeriod('30')">30 días</button>
+ <button type="button" data-period="all" aria-pressed="false" onclick="setQuizPeriod('all')">Todo</button>
+ </div><div id="quiz-together" aria-live="polite"></div></div>
+ <div id="quiz-publi" hidden></div></div>
+ <div id="quiz-luna" hidden>
     <div style="background:#101637;color:#fff;border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
         <div>
             <div style="font-size:11px;letter-spacing:2px;color:#ea504e;text-transform:uppercase;font-weight:600;">Métricas operativas del quiz</div>
@@ -494,6 +512,7 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
         <h3>Cómo se actualiza</h3>
         <p>Estos datos vienen del backend de <strong>plan.wearedomma.com</strong> en tiempo real (Cloudflare Pages Functions + D1). Se actualizan cada vez que una mujer completa el test. No incluyen el email en claro (solo hash SHA-256) ni datos personales.</p>
     </div>
+</div>
 </div>
 
 </div>
@@ -1140,9 +1159,9 @@ function showSection(id) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    event.target.classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b=>{if(b.getAttribute('onclick')==="showSection('"+id+"')")b.classList.add('active');});
     // Refrescar datos LUNA cada vez que se entra en la sección (no cachear)
-    if(id==='luna' && typeof loadLuna === 'function') loadLuna();
+    if(id==='luna') selectQuiz(quizChoice);
 }
 
 // CHART DEFAULTS
@@ -1357,6 +1376,62 @@ new Chart('chartFisicoBarreras', {
   tick();
   setInterval(tick, 60000); // refresco cada 60 s
 })();
+</script>
+<script>
+const quizDemo=location.hostname==='localhost'&&new URLSearchParams(location.search).get('demo')==='1';
+let quizChoice='both',quizPeriod='30',quizRequest=0,quizFrame;
+const qEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qNumber=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+const qFmt=v=>qNumber(v).toLocaleString('es-ES',{maximumFractionDigits:0,useGrouping:'always'});
+const qMoney=v=>qNumber(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
+const qPercent=(n,d)=>{if(qNumber(d)<30)return 'Pocos datos';const x=qNumber(n)/qNumber(d)*100;return x.toLocaleString('es-ES',{maximumFractionDigits:x<10?1:0})+' %';};
+const qSteps=[['entran','Entran'],['completan','Completan'],['ven_plan','Ven el plan'],['pulsan_comprar','Pulsan comprar'],['compran','Compran']];
+const qBands=[['lt40','Menos de 40'],['40_44','40–44'],['45_49','45–49'],['50_54','50–54'],['55_59','55–59'],['60_mas','60 o más']];
+function selectQuiz(choice){
+ quizChoice=['both','luna','publi'].includes(choice)?choice:'both';
+ document.querySelectorAll('[data-quiz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.quiz===quizChoice)));
+ for(const [key,id]of [['both','quiz-both'],['luna','quiz-luna'],['publi','quiz-publi']])document.getElementById(id).hidden=key!==quizChoice;
+ if(quizChoice==='luna')loadLuna();
+ if(quizChoice==='both')loadTogether();
+ if(quizChoice==='publi'&&!quizFrame){
+  quizFrame=document.createElement('iframe');quizFrame.title='Métricas de Publi';quizFrame.src='/quiz-publi?embed=1'+(quizDemo?'&demo=1':'');
+  document.getElementById('quiz-publi').append(quizFrame);
+ }
+}
+window.addEventListener('message',e=>{if(quizFrame&&e.origin===location.origin&&e.source===quizFrame.contentWindow&&e.data?.type==='domma-publi-height'&&Number.isFinite(e.data.height))quizFrame.style.height=Math.min(100000,Math.max(700,e.data.height))+'px';});
+function setQuizPeriod(period){quizPeriod=period;document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===period)));loadTogether();}
+function quizSample(){
+ const factor=quizPeriod==='7'?1:quizPeriod==='30'?3:8;
+ const make=(n,c,b)=>({entran:n*factor,completan:c*factor,ven_plan:Math.round(c*.9)*factor,pulsan_comprar:b*2*factor,compran:b*factor,pedidos:b*factor,ventas:b*89*factor,edades:qBands.map(([banda],i)=>({banda,completan:Math.floor(c/6)*factor+(i===0?c%6*factor:0),compran:Math.floor(b/6)*factor+(i===0?b%6*factor:0)}))});
+ return {live:true,luna:make(400,200,18),publi:make(140,68,6)};
+}
+function quizMetrics(r,ticket=false){return `<div class="quiz-metrics">${[['entran','Entran'],['completan','Completan'],['compran','Compran'],['ventas','Ventas']].map(([key,title])=>`<div><span>${title}</span><strong>${key==='ventas'?qMoney(r[key]):qFmt(r[key])}</strong></div>`).join('')}</div><div class="quiz-rates"><div><strong>${qPercent(r.compran,r.entran)}</strong><span>de las que entran, compran</span></div><div><strong>${qPercent(r.compran,r.completan)}</strong><span>de las que completan, compran</span></div></div>${ticket?'<p>Ticket medio: <strong>'+(qNumber(r.pedidos)?qMoney(r.ventas/r.pedidos):'Sin compras')+'</strong></p>':''}`;}
+function renderTogether(data){
+ const usable=['luna','publi'].filter(k=>data[k]&&!data[k].error);
+ const total={};for(const k of ['entran','completan','compran','ventas'])total[k]=usable.reduce((n,key)=>n+qNumber(data[key][k]),0);
+ const inactive=!data.live&&!qNumber(data.publi?.entran);
+ document.getElementById('quiz-together').innerHTML=(quizDemo?'<p role="status">Datos de ejemplo</p>':'')+
+ `<article class="quiz-box"><h3>Los dos juntos${usable.length<2?' · datos parciales':''}</h3>${usable.length?quizMetrics(total):'<p>No se han podido cargar los datos.</p>'}</article><div class="quiz-columns">`+
+ ['luna','publi'].map(key=>{const r=data[key];return `<article class="quiz-box"><h3>${key==='luna'?'LUNA':'Publi'}</h3>${!r||r.error?'<p>'+qEscape(r?.error||'Sin datos')+'</p>':key==='publi'&&inactive?'<p>Aún no está en marcha. Aquí verás sus datos cuando se lance.</p>':quizMetrics(r,true)+`<h4>Dónde se van</h4><ol>${qSteps.map(([step,title])=>`<li><div class="quiz-step"><span>${title}</span><span><strong>${qFmt(r[step])}</strong> · ${qPercent(r[step],r.entran)}</span></div><div class="quiz-bar" aria-hidden="true"><i style="width:${qNumber(r.entran)?Math.min(100,qNumber(r[step])/qNumber(r.entran)*100):0}%"></i></div></li>`).join('')}</ol><h4>Edades</h4><table><thead><tr><th>Edad</th><th>Completan</th><th>Compran</th><th>% compra</th></tr></thead><tbody>${qBands.map(([banda,title])=>{const a=r.edades?.find(x=>x.banda===banda)||{};return `<tr><th scope="row">${title}</th><td>${qFmt(a.completan)}</td><td>${qFmt(a.compran)}</td><td>${qPercent(a.compran,a.completan)}</td></tr>`;}).join('')}</tbody></table>`}</article>`;}).join('')+
+ '</div><div class="quiz-box"><p>Ventas sin renovaciones. Restamos los reembolsos.</p><p>No mezclamos síntomas de LUNA con objetivos de Publi. Son preguntas distintas.</p><p>Quien hace los dos tests cuenta en ambos.</p><button type="button" onclick="loadTogether()">Actualizar</button></div>';
+}
+async function loadTogether(){
+ const request=++quizRequest,slot=document.getElementById('quiz-together');
+ if(quizDemo){renderTogether(quizSample());return;}
+ let token;try{token=localStorage.getItem('domma_analytics_token');}catch{}
+ if(!token){slot.textContent='Vuelve a entrar en el Data Hub para ver los datos.';return;}
+ slot.textContent='Cargando…';
+ const q=new URLSearchParams(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());q.set('hasta',today);
+ if(quizPeriod!=='all')q.set('desde',new Date(Date.parse(today+'T12:00:00Z')-(Number(quizPeriod)-1)*86400000).toISOString().slice(0,10));
+ try{
+  const res=await fetch('https://domma-quiz-publi.cristina-ed1.workers.dev/api/conjunto?'+q,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw Error(res.status===401?'Tu sesión ha caducado. Vuelve a entrar en el Data Hub.':res.status===403?'Solo administradoras. Revisa tu acceso en el Data Hub.':'No se han podido cargar los datos. Reintenta.');
+  const data=await res.json();if(request===quizRequest)renderTogether(data);
+ }catch(error){if(request===quizRequest){slot.textContent=error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar';retry.onclick=loadTogether;slot.append(retry);}}
+}
+const quizInitial=new URLSearchParams(location.search).get('quiz');
+if(location.hash==='#luna'||quizInitial){quizChoice=quizInitial||'both';showSection('luna');history.scrollRestoration='manual';addEventListener('load',()=>setTimeout(()=>scrollTo(0,0)));}
+
 </script>
 </body>
 </html><!-- Auto-deploy test 2026-05-29 10:07:44 -->

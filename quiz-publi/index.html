@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<header><h1>Quiz publi</h1><p id="activation" class="meta"></p></header>
+<header id="panel-header"><h1>Quiz publi</h1><p id="activation" class="meta"></p></header>
 <div class="toolbar"><div class="pills" role="group" aria-label="Periodo"><button type="button" data-days="7" aria-pressed="false">7 días</button><button type="button" data-days="30" aria-pressed="true">30 días</button><button type="button" data-days="all" aria-pressed="false">Todo</button></div><label class="switch"><input id="tests" type="checkbox" role="switch">Ver pruebas</label></div>
 <p id="demo-label" class="notice" hidden>Datos de ejemplo</p>
 <p id="test-label" class="notice" hidden>Estás viendo pruebas</p>
@@ -25,11 +25,12 @@ const API='https://domma-quiz-publi.cristina-ed1.workers.dev';
 const demo=location.hostname==='localhost'&&new URLSearchParams(location.search).get('demo')==='1';
 (function(){const m=location.hash.match(/token=([^&]+)/);if(m){try{localStorage.setItem('domma_analytics_token',decodeURIComponent(m[1]));}catch{}history.replaceState(null,'',location.pathname+location.search);}})();
 const $=id=>document.getElementById(id);
+if(new URLSearchParams(location.search).get('embed')==='1') $('panel-header').hidden=true;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
 const fmt=v=>num(v).toLocaleString('es-ES',{maximumFractionDigits:0});
 const money=v=>num(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:2});
-const pct=(n,d)=>num(d)>=30?Math.round(num(n)/num(d)*100)+' %':'Pocos datos';
+const pct=(n,d)=>{if(num(d)<30)return 'Pocos datos';const x=num(n)/num(d)*100;return x.toLocaleString('es-ES',{maximumFractionDigits:x<10?1:0})+' %';};
 const low=n=>num(n)<30?'<span class="tag low">Pocos datos</span>':'';
 const dateFmt=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short'});
 const dateLong=d=>dateFmt.format(new Date(d+'T12:00:00Z'));
@@ -49,6 +50,7 @@ function invented(){
   const now=new Date(),len=days==='7'?7:30,series=[];
   for(let i=0;i<len;i++){const day=dayMadrid(new Date(now.getTime()-(len-1-i)*86400000));const count=Math.floor(n/len)+(i<n%len?1:0);series.push({fecha:day,portada:count,completan:Math.floor(complete/len)+(i<complete%len?1:0),compran:Math.floor(buyers/len)+(i<buyers%len?1:0)});}
   const responses={age:[{valor:'45_49',sesiones:Math.round(n*.3)},{valor:'50_54',sesiones:Math.round(n*.25)},{valor:'40_44',sesiones:Math.round(n*.18)},{valor:'55_59',sesiones:Math.round(n*.12)}],importa:[{valor:'natural',sesiones:Math.round(n*.4)},{valor:'expertas',sesiones:Math.round(n*.3)}],probado:[{valor:'ejercicio',sesiones:Math.round(n*.5)},{valor:'alimentacion',sesiones:Math.round(n*.4)}],suplementos:[{valor:'si_ahora',sesiones:Math.round(n*.3)},{valor:'nunca',sesiones:Math.round(n*.3)}],suple_detalle:[{valor:'cual',sesiones:Math.round(n*.3)},{valor:'farmacia',sesiones:Math.round(n*.2)}],cuando:[{valor:'semana',sesiones:Math.round(n*.5)},{valor:'hoy',sesiones:Math.round(n*.2)}],llamada:[{valor:'true',sesiones:Math.round(n*.2)},{valor:'false',sesiones:Math.round(n*.6)}]};
+  for(const rs of Object.values(responses))for(const r of rs){r.completan=Math.round(r.sesiones*.5);r.compran=Math.round(r.sesiones*buyers/n);}
   const bases={};for(const [q,rs]of Object.entries(responses))bases[q]=q==='probado'?Math.round(n*.65):rs.reduce((s,x)=>s+x.sesiones,0);
   return {ok:true,live:false,ultima_recepcion:now.toISOString(),rango:{desde:series[0].fecha,hasta:series.at(-1).fecha,test:$('tests').checked?1:0},resumen:{sesiones:n,completan:complete,compran:buyers,pulsan_comprar:click,ventas:buyers*89,pedidos:buyers,ticket_medio:89,agenda:14,whatsapp:9,ficha:23},embudo:counts.map((sesiones,i)=>({key:String(i),label:stageLabels[i],sesiones})),por_objetivo:objectives,por_anuncio:objectives.map((r,i)=>({...r,utm_source:i%2?'google':'meta',utm_campaign:i%2?'Búsqueda':'Bienestar',utm_content:['Hábitos','Energía','Descanso','Calores','Ánimo'][i]})),por_dispositivo:[{...make('movil',Math.round(n*.8),.04),dispositivo:'movil'},{...make('escritorio',n-Math.round(n*.8),.05),dispositivo:'escritorio'}],planes:[{pricing:'tri',sesiones:Math.round(click*.7)},{pricing:'sub',sesiones:click-Math.round(click*.7)}],respuestas:responses,respuestas_base:bases,serie_diaria:series,comparacion:{publi:{portada:n,completa:complete,compra:buyers},luna:{portada:n*3,completa:n,compra:Math.round(n*.09)}}};
 }
@@ -67,7 +69,7 @@ function drawAds(){
   $('more-ads').hidden=rows.length<=adLimit;
 }
 function compare(){return `<section class="card" aria-labelledby="compare-title"><h2 id="compare-title">Publi y LUNA</h2><p class="section-note">Mismas fechas. LUNA excluye pruebas.</p><div class="small-grid">${[['publi','Quiz publi'],['luna','Quiz LUNA']].map(([key,title])=>{const r=D.comparacion[key];return `<article class="metric-card"><div class="between"><h3>${title}</h3>${low(r.portada)}</div><p>${fmt(r.portada)} entran</p><p>${fmt(r.completa)} completan${num(r.portada)>=30?` · ${pct(r.completa,r.portada)}`:''}</p><p>${fmt(r.compra)} compran${num(r.portada)>=30?` · ${pct(r.compra,r.portada)}`:''}</p></article>`;}).join('')}</div>${$('tests').checked?'<p class="section-note">Publi muestra pruebas. LUNA muestra datos reales.</p>':''}</section>`;}
-function answers(){const questions=[['age','Edad'],['importa','Qué importa'],['probado','Qué han probado'],['suplementos','Suplementos'],['suple_detalle','Detalle de suplementos'],['cuando','Cuándo quieren empezar'],['llamada','Quieren llamada']];return `<section class="card" aria-labelledby="answers-title"><h2 id="answers-title">Lo que responden</h2><p class="muted">Última respuesta de cada sesión.</p>${questions.map(([key,title])=>{const rows=D.respuestas[key]||[],base=num(D.respuestas_base?.[key]);return `<details><summary>${title}</summary>${rows.length?`<p class="section-note">${fmt(base)} responden${key==='probado'?'. Pueden elegir dos opciones.':'.'}</p>${rows.map(r=>`<div class="answer-row between"><span>${esc(label(r.valor))}</span><span>${fmt(r.sesiones)} · ${pct(r.sesiones,base)}</span></div>`).join('')}`:'<p class="muted">Aún no hay respuestas.</p>'}</details>`;}).join('')}</section>`;}
+function answers(){const questions=[['age','Edad'],['importa','Qué importa'],['probado','Qué han probado'],['suplementos','Suplementos'],['suple_detalle','Detalle de suplementos'],['cuando','Cuándo quieren empezar'],['llamada','Quieren llamada']];return `<section class="card" aria-labelledby="answers-title"><h2 id="answers-title">Lo que responden</h2><p class="muted">Última respuesta de cada sesión.</p>${questions.map(([key,title])=>{const rows=D.respuestas[key]||[],base=num(D.respuestas_base?.[key]);return `<details><summary>${title}</summary>${rows.length?`<p class="section-note">${fmt(base)} responden${key==='probado'?'. Pueden elegir dos opciones.':'.'}</p>${rows.map(r=>`<div class="answer-row between"><span>${esc(label(r.valor))}</span><span>${fmt(r.sesiones)} · ${pct(r.sesiones,base)}<br>Compran: ${pct(r.compran,r.sesiones)}</span></div>`).join('')}`:'<p class="muted">Aún no hay respuestas.</p>'}</details>`;}).join('')}</section>`;}
 function chart(){
   const rows=D.serie_diaria;if(!rows.length)return '';
   const max=Math.max(1,...rows.map(r=>num(r.portada)),...rows.map(r=>num(r.completan)),...rows.map(r=>num(r.compran)));
@@ -81,7 +83,7 @@ function render(){
   const last=D.ultima_recepcion?new Date(D.ultima_recepcion):null;
   $('last').textContent=last&&Number.isFinite(last.getTime())?'Último evento: '+new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'medium',timeStyle:'short'}).format(last)+' · Madrid':'Aún no se han recibido eventos.';
   if(!num(r.sesiones)){$('app').innerHTML=`<section class="card"><p class="empty">${D.live||$('tests').checked?'No hay sesiones en estas fechas. Prueba otro periodo.':'Todavía no está en marcha. Aquí verás los datos cuando se active.'}</p></section>`;return;}
-  const story=num(r.sesiones)>=30?`De 100 que entran, ${Math.round(num(r.compran)/num(r.sesiones)*100)} compran.`:`Han entrado ${fmt(r.sesiones)}. Han comprado ${fmt(r.compran)}.`;
+  const story=num(r.sesiones)>=30?`De ${num(r.compran)/num(r.sesiones)<.02?'1.000':'100'} que entran, ${Math.round(num(r.compran)/num(r.sesiones)*(num(r.compran)/num(r.sesiones)<.02?1000:100))} compran.`:`Han entrado ${fmt(r.sesiones)}. Han comprado ${fmt(r.compran)}.`;
   $('app').innerHTML=`<section class="card" aria-label="Resumen"><p class="eyebrow">Cómo va</p><p class="story">${story}</p>${low(r.sesiones)}<div class="kpis">${[['sesiones','Entran'],['completan','Completan'],['compran','Compran'],['ventas','Ventas']].map(([key,text])=>`<div class="kpi"><span>${text}</span><strong>${key==='ventas'?money(r[key]):fmt(r[key])}</strong></div>`).join('')}</div><p class="section-note">Ventas sin renovaciones. Se restan reembolsos.</p><details><summary>Conversión y ticket</summary><p>${num(r.completan)>=30?`De las que completan, compra el ${pct(r.compran,r.completan)}.`:'Completa → compra: Pocos datos.'}</p><p>Ticket medio: ${r.ticket_medio==null?'Sin compras':money(r.ticket_medio)}</p></details></section>
   ${renderFunnel()}
   <section class="card" aria-labelledby="objectives-title"><h2 id="objectives-title">Por objetivo</h2><p class="section-note">Qué quieren cuidar.</p><div class="small-grid">${D.por_objetivo.map(o=>metricCard(label(o.objetivo),o)).join('')}</div></section>
@@ -116,6 +118,9 @@ async function load(){
 for(const b of document.querySelectorAll('[data-days]'))b.onclick=()=>{days=b.dataset.days;adLimit=8;load();};
 $('tests').onchange=load;
 window.addEventListener('storage',e=>{if(e.key==='domma_analytics_token')load();});
+if(new URLSearchParams(location.search).get('embed')==='1' && typeof ResizeObserver!=='undefined'){
+  new ResizeObserver(()=>window.parent.postMessage({type:'domma-publi-height',height:Math.ceil(document.body.getBoundingClientRect().height)+8},location.origin)).observe(document.body);
+}
 load();
 </script>
 </body>

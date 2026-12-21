@@ -90,7 +90,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <button class="sb-item" data-view="llamadas" onclick="nav('llamadas',this)"><span class="ic">📞</span> A quién llamo</button>
       <button class="sb-item active" data-view="metrics" onclick="nav('metrics',this)"><span class="ic">📊</span> Métricas</button>
       <button class="sb-item" data-view="quiz" onclick="nav('quiz',this)"><span class="ic">🧬</span> Datos Quiz</button>
-      <button class="sb-item" data-view="quizpubli" onclick="nav('quizpubli',this)"><span class="ic">📣</span> Quiz publi</button>
       <button class="sb-item" data-view="luna" onclick="nav('luna',this)"><span class="ic">🌙</span> Dashboard LUNA</button>
       <button class="sb-item" data-view="bajas" onclick="nav('bajas',this)"><span class="ic">🔄</span> Repesca y fichas</button>
       <button class="sb-item" data-view="diario" onclick="nav('diario',this)"><span class="ic">📅</span> Diario suscripciones</button>
@@ -117,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <script>
 const AUTH_API='https://domma-pro-api.cristina-ed1.workers.dev';
-const VIEWS={ llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', quizpubli:'/quiz-publi?embed=1', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
+const VIEWS={ llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
 let token=localStorage.getItem('domma_analytics_token');
 
 // Pestañas permitidas por rol. 'admin' = todas. 'retencion' (equipo comercial/ayuda) = solo
@@ -160,9 +159,12 @@ async function showApp(){
   document.getElementById('loginOverlay').style.display='none';
   document.getElementById('app').style.display='flex';
   if(localStorage.getItem('domma_nav_hidden')==='1') document.getElementById('app').classList.add('nav-hidden');
-  const first = aplicarPermisos();
+  const fallback = aplicarPermisos();
+  const requested = new URLSearchParams(location.search).get('view') || location.hash.slice(1);
+  const role = localStorage.getItem('domma_role') || 'admin';
+  const first = !ROLE_VIEWS[role] && (requested==='quizpubli' || Object.hasOwn(VIEWS,requested)) ? requested : fallback;
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
-  const btn = document.querySelector('.sb-item[data-view="'+first+'"]');
+  const btn = document.querySelector('.sb-item[data-view="'+(first==='quizpubli'?'quiz':first)+'"]');
   if(btn) btn.classList.add('active');
   load(first);
 }
@@ -176,13 +178,20 @@ function toggleNav(){
 // visita (evita ver versiones cacheadas del dashboard tras un deploy). Dentro de la misma
 // sesión el sello no cambia, así que cambiar de pestaña no recarga de más.
 const CACHE_BUST = Date.now();
-function conSello(u){ return u + (u.includes('?') ? '&' : '?') + '_v=' + CACHE_BUST; }
+function conSello(u){ const x=new URL(u,location.origin);x.searchParams.set('_v',CACHE_BUST);return x.pathname+x.search+x.hash; }
 function load(view){
-  document.getElementById('content').src = conSello(VIEWS[view]);
+  const legacy=view==='quizpubli';
+  const key=legacy?'quiz':view;
+  let path=legacy?'/quiz?quiz=publi#luna':VIEWS[key]||VIEWS.quiz;
+  if(location.hostname==='localhost' && new URLSearchParams(location.search).get('demo')==='1'){
+    const u=new URL(path,location.origin);u.searchParams.set('demo','1');path=u.pathname+u.search+u.hash;
+  }
+  document.getElementById('content').src = conSello(path);
 }
 function nav(view,el){
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
+  const selected=view==='quizpubli'?document.querySelector('[data-view=quiz]'):el;
+  if(selected) selected.classList.add('active');
   load(view);
 }
 function doLogin(){
