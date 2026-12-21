@@ -60,8 +60,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-.quiz-unified{font-family:'Instrument Sans',sans-serif;color:#101637;background:#f8f7f5;padding:16px;border-radius:20px}.quiz-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.quiz-box{background:white;border-radius:20px;padding:20px;margin-top:12px;min-width:0}.quiz-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quiz-metrics strong{display:block;font-size:24px}.quiz-box p{margin:12px 0;line-height:1.6}.quiz-box li{margin:12px 0}.quiz-box table{width:100%;font-size:14px;border-collapse:collapse}.quiz-box th,.quiz-box td{padding:9px 3px;text-align:left;border-bottom:1px solid #e4e5eb}#quiz-publi iframe{width:100%;border:0;min-height:1000px}#quiz-together button{font:inherit;min-height:44px;border-radius:24px;padding:8px 18px}[hidden]{display:none!important}@media(max-width:650px){.quiz-columns{grid-template-columns:1fr}.quiz-unified{padding:12px}}
+.quiz-unified{font-family:'Instrument Sans',sans-serif;color:#101637;background:#f8f7f5;padding:16px;border-radius:20px}.quiz-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.quiz-box{background:white;border-radius:20px;padding:20px;margin-top:12px;min-width:0}.quiz-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quiz-metrics strong{display:block;font-size:24px}.quiz-box p{margin:12px 0;line-height:1.6}.quiz-box li{margin:12px 0}.quiz-box table{width:100%;font-size:14px;border-collapse:collapse}.quiz-box th,.quiz-box td{padding:9px 3px;text-align:left;border-bottom:1px solid #e4e5eb}#quiz-publi iframe{width:100%;border:0;min-height:0;display:block}#quiz-together button{font:inherit;min-height:44px;border-radius:24px;padding:8px 18px}[hidden]{display:none!important}@media(max-width:650px){.quiz-columns{grid-template-columns:1fr}.quiz-unified{padding:12px}}
 .quiz-controls{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;margin:16px 0 20px}.quiz-label{display:block;font-size:14px;color:#555c71;margin:0 0 6px 4px}.quiz-seg{display:inline-flex;gap:4px;padding:4px;background:#e4e7f2;border-radius:999px;max-width:100%}.quiz-seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:#101637;cursor:pointer;white-space:nowrap}.quiz-seg button:hover{background:#d3d8ea}.quiz-seg button[aria-pressed=true]{background:white;color:#1c296a;font-weight:600;box-shadow:0 1px 4px #10163733}.quiz-seg-main button{font-size:17px;min-width:96px}.quiz-seg-main button[aria-pressed=true]{background:#1c296a;color:white}.quiz-seg button:focus{outline:none}.quiz-seg button:focus-visible{outline:2px solid #1c296a;outline-offset:1px}@media(max-width:650px){.quiz-control,.quiz-seg{width:100%}.quiz-seg button{flex:1;min-width:0;padding:8px 6px}}.quiz-unified h2{font-size:24px;font-weight:600;margin:0}.quiz-box h3{font-size:20px;font-weight:600;margin:0 0 16px}.quiz-box h4{font-size:16px;font-weight:600;margin:26px 0 8px}.quiz-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.quiz-columns .quiz-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:650px){.quiz-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.quiz-metrics span,.quiz-rates span{display:block;font-size:14px;color:#555c71}.quiz-metrics strong{font-weight:600}.quiz-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}.quiz-rates>div{background:#eef0f8;border-radius:14px;padding:14px 16px}.quiz-rates strong{display:block;font-size:22px;font-weight:600;color:#1c296a}.quiz-box ol{list-style:none;padding:0;margin:0}.quiz-step{display:flex;justify-content:space-between;gap:12px}.quiz-bar{height:8px;background:#eef0f8;border-radius:8px;margin-top:6px}.quiz-bar i{display:block;height:8px;min-width:2px;background:#1c296a;border-radius:8px}.quiz-box th{font-weight:500}#quiz-together button{background:white;border:1px solid #1c296a;color:#101637;cursor:pointer}
+
+.quiz-unified{padding:0}@media(max-width:650px){.quiz-unified{padding:0}}.quiz-controls{align-items:center;gap:12px;margin:0 0 16px;min-height:44px}.quiz-unified h2{font-size:20px;white-space:nowrap;margin-right:auto}.quiz-seg{padding:3px;gap:2px}.quiz-seg button{height:36px;min-height:36px;padding:4px 12px;font-size:14px}.quiz-seg-main button{min-width:0;font-size:14px}#quiz-options{font-size:13px;margin-left:auto}#quiz-options summary{cursor:pointer;padding:8px 0}.quiz-options-body{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0}.quiz-options-body input{max-width:145px}.quiz-options-body button{padding:6px 10px}#quiz-options{order:1;margin-left:0}.quiz-control{order:2}#quiz-options[open]{flex-basis:100%;order:3}#luna .card{min-width:0}#luna .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#luna table{max-width:100%}.quiz-box{overflow-x:auto}@media(max-width:650px){.quiz-controls{gap:8px}.quiz-control{width:auto}.quiz-seg{width:auto}.quiz-seg button{height:44px;min-height:44px;padding:6px 10px}.quiz-unified h2{width:100%}#quiz-options{margin-left:0}#luna .grid{grid-template-columns:minmax(0,1fr)!important}#lunaBigNumbers,#luna .grid:has(.big-number){grid-template-columns:repeat(2,minmax(0,1fr))!important}.big-number .number{font-size:32px}.container{padding:12px}}
+@media(max-width:650px){.quiz-unified h2,.quiz-control{width:100%}.quiz-seg{display:flex;width:100%}.quiz-seg button{flex:1;height:44px;min-height:44px;padding:4px 8px}#quiz-options{order:3}}
 </style></head>
 <body>
 
@@ -397,42 +400,22 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
 <!-- QUIZ EN VIVO (luna-web.pages.dev) -->
 <div id="luna" class="section">
  <div class="quiz-unified">
- <h2>Quiz en vivo</h2>
- <div class="quiz-controls">
- <div class="quiz-control"><span class="quiz-label" id="quiz-label-which">Quiz</span>
- <div class="quiz-seg quiz-seg-main" role="group" aria-labelledby="quiz-label-which">
+ <div class="quiz-controls"><h2>Quiz en vivo</h2>
+ <div class="quiz-control">
+ <div class="quiz-seg quiz-seg-main" role="group" aria-label="Quiz">
  <button type="button" data-quiz="both" aria-pressed="true" onclick="selectQuiz('both')">Los dos</button>
- <button type="button" data-quiz="luna" aria-pressed="false" onclick="selectQuiz('luna')">LUNA</button>
+ <button type="button" data-quiz="luna" aria-pressed="false" onclick="selectQuiz('luna')">Web</button>
  <button type="button" data-quiz="publi" aria-pressed="false" onclick="selectQuiz('publi')">Publi</button>
  </div></div>
- <div class="quiz-control" id="quiz-period"><span class="quiz-label" id="quiz-label-period">Periodo</span>
- <div class="quiz-seg" role="group" aria-labelledby="quiz-label-period">
+ <div class="quiz-control" id="quiz-period">
+ <div class="quiz-seg" role="group" aria-label="Periodo">
  <button type="button" data-period="7" aria-pressed="false" onclick="setQuizPeriod('7')">7 días</button>
  <button type="button" data-period="30" aria-pressed="true" onclick="setQuizPeriod('30')">30 días</button>
  <button type="button" data-period="all" aria-pressed="false" onclick="setQuizPeriod('all')">Todo</button>
- </div></div></div>
+ </div></div> <details id="quiz-options" hidden><summary>Más opciones</summary><div class="quiz-options-body"><label>Desde <input type="date" id="lunaDesde"></label><label>Hasta <input type="date" id="lunaHasta"></label><button type="button" onclick="applyQuizDates()">Aplicar</button><button type="button" onclick="downloadLunaCsv()">Descargar CSV</button><span id="lunaUpdated">Cargando…</span></div></details></div>
  <div id="quiz-both"><div id="quiz-together" aria-live="polite"></div></div>
  <div id="quiz-publi" hidden></div></div>
  <div id="quiz-luna" hidden>
-    <div style="background:#101637;color:#fff;border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-        <div>
-            <div style="font-size:11px;letter-spacing:2px;color:#ea504e;text-transform:uppercase;font-weight:600;">Métricas operativas del quiz</div>
-            <div style="font-size:18px;font-weight:700;margin-top:4px;">Quiz en vivo · <a href="https://plan.wearedomma.com" target="_blank" style="color:#fff;">plan.wearedomma.com</a></div>
-        </div>
-        <div style="font-size:12px;opacity:.8;" id="lunaUpdated">Cargando…</div>
-    </div>
-
-    <!-- Selector de rango de fechas -->
-    <div style="background:#f7f5f0;border:1px solid #e8e2d6;border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:13px;">
-        <span style="font-weight:600;color:#101637;">📅 Filtrar por fechas:</span>
-        <label style="display:flex;align-items:center;gap:6px;">Desde <input type="date" id="lunaDesde" style="border:1px solid #ccc;border-radius:6px;padding:4px 8px;font-size:13px;"></label>
-        <label style="display:flex;align-items:center;gap:6px;">Hasta <input type="date" id="lunaHasta" style="border:1px solid #ccc;border-radius:6px;padding:4px 8px;font-size:13px;"></label>
-        <button onclick="loadLuna()" style="background:#101637;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Aplicar</button>
-        <button onclick="document.getElementById('lunaDesde').value=''; document.getElementById('lunaHasta').value=''; loadLuna();" style="background:transparent;color:#666;border:1px solid #ccc;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;">Limpiar (todo el periodo)</button>
-        <button onclick="downloadLunaCsv()" style="background:#ea504e;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;">⬇ Descargar CSV completo</button>
-    </div>
-    <div style="color:#888;font-size:11px;margin:-12px 0 16px 0;text-align:right;">Tests internos del equipo excluidos · CSV incluye síntomas + severidades + antecedentes + medicación</div>
-
     <div id="lunaError" style="display:none;background:#fff8e6;border:1px solid #f3d97a;color:#7a5a16;padding:14px 18px;border-radius:8px;margin-bottom:20px;font-size:13px;">
         No se pudieron cargar los datos del quiz. Reintenta en unos minutos.
     </div>
@@ -1388,23 +1371,33 @@ const qEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const qNumber=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
 const qFmt=v=>qNumber(v).toLocaleString('es-ES',{maximumFractionDigits:0,useGrouping:'always'});
 const qMoney=v=>qNumber(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
-const qPercent=(n,d)=>{if(qNumber(d)<30)return 'Pocos datos';const x=qNumber(n)/qNumber(d)*100;return x.toLocaleString('es-ES',{maximumFractionDigits:x<10?1:0})+' %';};
+const qPercent=(n,d)=>{if(!qNumber(d))return '—';const x=qNumber(n)/qNumber(d)*100;return x.toLocaleString('es-ES',{minimumFractionDigits:x<10?1:0,maximumFractionDigits:x<10?1:0})+' %';};
 const qSteps=[['entran','Entran'],['completan','Completan'],['ven_plan','Ven el plan'],['pulsan_comprar','Pulsan comprar'],['compran','Compran']];
 const qBands=[['lt40','Menos de 40'],['40_44','40–44'],['45_49','45–49'],['50_54','50–54'],['55_59','55–59'],['60_mas','60 o más']];
 function selectQuiz(choice){
  quizChoice=['both','luna','publi'].includes(choice)?choice:'both';
+ if(quizChoice!=='luna'&&!quizPeriod){quizPeriod='30';markQuizPeriod();}
  document.querySelectorAll('[data-quiz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.quiz===quizChoice)));
  for(const [key,id]of [['both','quiz-both'],['luna','quiz-luna'],['publi','quiz-publi']])document.getElementById(id).hidden=key!==quizChoice;
- document.getElementById('quiz-period').hidden=quizChoice!=='both';
- if(quizChoice==='luna')loadLuna();
+ document.getElementById('quiz-options').hidden=quizChoice!=='luna';
+ const quizURL=new URL(location.href);quizURL.searchParams.set('quiz',quizChoice);history.replaceState(null,'',quizURL);
+ if(quizChoice==='luna'){if(quizPeriod)syncQuizDates();loadLuna();}
  if(quizChoice==='both')loadTogether();
  if(quizChoice==='publi'&&!quizFrame){
-  quizFrame=document.createElement('iframe');quizFrame.title='Métricas de Publi';quizFrame.src='/quiz-publi?embed=1'+(quizDemo?'&demo=1':'');
+  quizFrame=document.createElement('iframe');quizFrame.title='Métricas de Publi';quizFrame.src='/quiz-publi?embed=1&days='+(quizPeriod||'30')+(quizDemo?'&demo=1':'');
+  const loadedWith=quizPeriod||'30';quizFrame.onload=()=>{const now=quizPeriod||'30';if(now!==loadedWith)quizFrame.contentWindow.postMessage({type:'domma-publi-period',days:now},location.origin);};
   document.getElementById('quiz-publi').append(quizFrame);
- }
+ }else if(quizChoice==='publi'){quizFrame.contentWindow.postMessage({type:'domma-publi-period',days:quizPeriod||'30'},location.origin);}
 }
-window.addEventListener('message',e=>{if(quizFrame&&e.origin===location.origin&&e.source===quizFrame.contentWindow&&e.data?.type==='domma-publi-height'&&Number.isFinite(e.data.height))quizFrame.style.height=Math.min(100000,Math.max(700,e.data.height))+'px';});
-function setQuizPeriod(period){quizPeriod=period;document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===period)));loadTogether();}
+window.addEventListener('message',e=>{if(quizFrame&&e.origin===location.origin&&e.source===quizFrame.contentWindow&&e.data?.type==='domma-publi-height'&&Number.isFinite(e.data.height))quizFrame.style.height=Math.min(100000,Math.max(0,e.data.height))+'px';});
+function syncQuizDates(){
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ document.getElementById('lunaHasta').value=quizPeriod==='all'?'':today;
+ document.getElementById('lunaDesde').value=quizPeriod==='all'?'':new Date(Date.parse(today+'T12:00:00Z')-(Number(quizPeriod)-1)*86400000).toISOString().slice(0,10);
+}
+function markQuizPeriod(){document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===quizPeriod)));}
+function applyQuizDates(){quizPeriod=null;markQuizPeriod();loadLuna();}
+function setQuizPeriod(period){if(!['7','30','all'].includes(period))return;quizPeriod=period;markQuizPeriod();selectQuiz(quizChoice);}
 function quizSample(){
  const factor=quizPeriod==='7'?1:quizPeriod==='30'?3:8;
  const make=(n,c,b)=>({entran:n*factor,completan:c*factor,ven_plan:Math.round(c*.9)*factor,pulsan_comprar:b*2*factor,compran:b*factor,pedidos:b*factor,ventas:b*89*factor,edades:qBands.map(([banda],i)=>({banda,completan:Math.floor(c/6)*factor+(i===0?c%6*factor:0),compran:Math.floor(b/6)*factor+(i===0?b%6*factor:0)}))});
@@ -1417,8 +1410,8 @@ function renderTogether(data){
  const inactive=!data.live&&!qNumber(data.publi?.entran);
  document.getElementById('quiz-together').innerHTML=(quizDemo?'<p role="status">Datos de ejemplo</p>':'')+
  `<article class="quiz-box"><h3>Los dos juntos${usable.length<2?' · datos parciales':''}</h3>${usable.length?quizMetrics(total):'<p>No se han podido cargar los datos.</p>'}</article><div class="quiz-columns">`+
- ['luna','publi'].map(key=>{const r=data[key];return `<article class="quiz-box"><h3>${key==='luna'?'LUNA':'Publi'}</h3>${!r||r.error?'<p>'+qEscape(r?.error||'Sin datos')+'</p>':key==='publi'&&inactive?'<p>Aún no está en marcha. Aquí verás sus datos cuando se lance.</p>':quizMetrics(r,true)+`<h4>Dónde se van</h4><ol>${qSteps.map(([step,title])=>`<li><div class="quiz-step"><span>${title}</span><span><strong>${qFmt(r[step])}</strong> · ${qPercent(r[step],r.entran)}</span></div><div class="quiz-bar" aria-hidden="true"><i style="width:${qNumber(r.entran)?Math.min(100,qNumber(r[step])/qNumber(r.entran)*100):0}%"></i></div></li>`).join('')}</ol><h4>Edades</h4><table><thead><tr><th>Edad</th><th>Completan</th><th>Compran</th><th>% compra</th></tr></thead><tbody>${qBands.map(([banda,title])=>{const a=r.edades?.find(x=>x.banda===banda)||{};return `<tr><th scope="row">${title}</th><td>${qFmt(a.completan)}</td><td>${qFmt(a.compran)}</td><td>${qPercent(a.compran,a.completan)}</td></tr>`;}).join('')}</tbody></table>`}</article>`;}).join('')+
- '</div><div class="quiz-box"><p>Ventas sin renovaciones. Restamos los reembolsos.</p><p>No mezclamos síntomas de LUNA con objetivos de Publi. Son preguntas distintas.</p><p>Quien hace los dos tests cuenta en ambos.</p><button type="button" onclick="loadTogether()">Actualizar</button></div>';
+ ['luna','publi'].map(key=>{const r=data[key];return `<article class="quiz-box"><h3>${key==='luna'?'Web':'Publi'}</h3>${!r||r.error?'<p>'+qEscape(r?.error||'Sin datos')+'</p>':key==='publi'&&inactive?'<p>Aún no está en marcha. Aquí verás sus datos cuando se lance.</p>':quizMetrics(r,true)+`<h4>Dónde se van</h4><ol>${qSteps.map(([step,title])=>`<li><div class="quiz-step"><span>${title}</span><span><strong>${qFmt(r[step])}</strong> · ${qPercent(r[step],r.entran)}</span></div><div class="quiz-bar" aria-hidden="true"><i style="width:${qNumber(r.entran)?Math.min(100,qNumber(r[step])/qNumber(r.entran)*100):0}%"></i></div></li>`).join('')}</ol><h4>Edades</h4><table><thead><tr><th>Edad</th><th>Completan</th><th>Compran</th><th>% compra</th></tr></thead><tbody>${qBands.map(([banda,title])=>{const a=r.edades?.find(x=>x.banda===banda)||{};return `<tr><th scope="row">${title}</th><td>${qFmt(a.completan)}</td><td>${qFmt(a.compran)}</td><td>${qPercent(a.compran,a.completan)}</td></tr>`;}).join('')}</tbody></table>`}</article>`;}).join('')+
+ '</div><div class="quiz-box"><p>Ventas sin renovaciones. Restamos los reembolsos.</p><p>No mezclamos síntomas del quiz web con objetivos del de publi. Son preguntas distintas.</p><p>Quien hace los dos tests cuenta en ambos.</p><button type="button" onclick="loadTogether()">Actualizar</button></div>';
 }
 async function loadTogether(){
  const request=++quizRequest,slot=document.getElementById('quiz-together');
