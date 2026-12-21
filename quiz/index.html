@@ -109,7 +109,7 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
 <div class="header">
     <h1>DOMMA &mdash; Radiograf&iacute;a de la Menopausia en Espa&ntilde;a</h1>
     <div class="stats">
-        <div>Registro en vivo<span id="liveTotal" title="base hist&oacute;rica + quiz LUNA en tiempo real">99.594</span></div>
+        <div>Registro en vivo<span id="liveTotal" title="base hist&oacute;rica + quiz LUNA en tiempo real">99.594</span><small id="live30" style="display:block;font-size:12px;margin-top:2px;white-space:nowrap" hidden></small></div>
         <div>Periodo<span>2022-2026</span></div>
         <div>Media s&iacute;ntomas<span>6,0</span></div>
     </div>
@@ -134,7 +134,7 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
 <!-- OVERVIEW -->
 <div id="overview" class="section active">
     <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
-        <div class="card big-number"><div class="number" id="liveTotalBig">99.594</div><div class="label">Registro en vivo <span id="liveDot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ea504e;margin-left:4px;vertical-align:middle;animation:pulse 1.6s infinite"></span> &middot; base + quiz LUNA</div></div>
+        <div class="card big-number"><div class="number" id="liveTotalBig">99.594</div><div class="label">Registro en vivo <span id="liveDot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ea504e;margin-left:4px;vertical-align:middle;animation:pulse 1.6s infinite"></span> &middot; base + quiz en vivo</div><div class="label" id="live30Big" style="font-weight:700;color:#101637" hidden></div></div>
         <div class="card big-number"><div class="number">6,0</div><div class="label">Media de s&iacute;ntomas por mujer</div></div>
         <div class="card big-number"><div class="number">98%</div><div class="label">Con impacto emocional</div></div>
         <div class="card big-number"><div class="number">1%</div><div class="label">Llega por profesional salud</div></div>
@@ -518,7 +518,6 @@ const LUNA_FUNNEL_STEPS = [
   {key:'landing_cta',   label:'Pulsan "Empezar mi test"',   type:'event'},
   {key:'name',          label:'Empiezan a responder',       type:'screen'},
   {key:'symptoms',      label:'Llegan a síntomas',          type:'screen'},
-  {key:'severities_intro', label:'Llegan a intensidad',     type:'screen'},
   {key:'quiz_complete', label:'Completan el test',          type:'event'},
   {key:'plan_view',     label:'Ven el plan',                type:'event'},
   {key:'plan_cta',      label:'Pulsan "Empezar mi plan"',   type:'event'}
@@ -1362,6 +1361,28 @@ new Chart('chartFisicoBarreras', {
   }
   tick();
   setInterval(tick, 60000); // refresco cada 60 s
+
+  // Tests completados en los últimos 30 días (Web + Publi). Si falla o no hay permiso, no se muestra.
+  function last30(){
+    var token; try{ token=localStorage.getItem('domma_analytics_token'); }catch(e){}
+    if(!token) return;
+    var hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    var desde=new Date(Date.parse(hoy+'T12:00:00Z')-29*86400000).toISOString().slice(0,10);
+    fetch('https://domma-quiz-publi.cristina-ed1.workers.dev/api/conjunto?desde='+desde+'&hasta='+hoy,{headers:{Authorization:'Bearer '+token}})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){
+        if(!d||!d.luna||d.luna.error||!d.publi||d.publi.error) return;
+        var n=Number(d.luna.completan||0)+Number(d.publi.completan||0);
+        if(!(n>0)) return;
+        ['live30','live30Big'].forEach(function(id){
+          var el=document.getElementById(id); if(!el) return;
+          el.textContent='+'+n.toLocaleString('es-ES',{useGrouping:'always'})+' en 30 días'; el.hidden=false;
+        });
+      })
+      .catch(function(){});
+  }
+  last30();
+  setInterval(last30, 600000); // cada 10 min
 })();
 </script>
 <script>
