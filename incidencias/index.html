@@ -66,7 +66,7 @@
   /* KPIs */
   .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
   @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
-  #kpisTransporte{grid-template-columns:repeat(3,1fr)}
+  #kpisTransporte{grid-template-columns:repeat(2,1fr)}
   @media(max-width:600px){#kpisTransporte{grid-template-columns:1fr}}
   .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 16px}
   .kpi .l{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
@@ -202,8 +202,6 @@
         <div class="sect">Tasa por transportista</div>
         <p class="hint">Incidencias ÷ envíos reales de cada transportista (envíos: Amphora)</p>
         <div id="chTasa"><div class="vacio">Cargando envíos de Amphora…</div></div>
-        <div class="sect">Entrega en ≤2 días</div>
-        <div id="chEntregas"></div>
         <div class="sect">Por causa / responsable</div><div id="chCausa"></div></div>
       <div class="card"><h3>Evolución mensual</h3><p class="hint">Incidencias por mes de ocurrencia</p><div id="chMes"></div></div>
       <div class="card"><h3>Tiempos de resolución</h3><p class="hint">Solo resueltas/cerradas con fechas · abiertas no cuentan aquí</p><div id="chTiempos"></div>
@@ -318,7 +316,7 @@ const API = 'https://domma-incidencias.cristina-ed1.workers.dev';
 const AUTH_API = 'https://domma-pro-api.cristina-ed1.workers.dev';
 let PRUEBAS = [];   // incidencias de prueba del equipo (es_test=1): solo en el listado, nunca en los KPIs
 let GESTION = [];  // cambios de dirección (ámbito gestion): solo listado y reloj, nunca KPIs
-let ENTREGAS=null, ERROR_ENTREGAS=false, FACTURACION=null, ERROR_FACTURACION=false, CARGA_TRANSPORTE=0;
+let FACTURACION=null, ERROR_FACTURACION=false, CARGA_TRANSPORTE=0;
 let ROWS = [], PEDIDOS = null, ENVIOS = null, TAB = 'resumen', EDIT_ID = null;
 
 if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
@@ -398,14 +396,9 @@ function load(){
     api('/api/incidencias/list',{incluir_test:true}).then(d=>{ PRUEBAS=(d.incidencias||[]).filter(r=>r.es_test); pintarLista(); });
   // denominadores: si el rango está abierto, desde la primera incidencia de 2026
   PEDIDOS=null; ENVIOS=null;
-  ENTREGAS=null; ERROR_ENTREGAS=false; FACTURACION=null; ERROR_FACTURACION=false;
+  FACTURACION=null; ERROR_FACTURACION=false;
   pintarTransporte();
   const rango={desde: desde||'2026-01-01', hasta: hasta||hoy()};
-  api('/api/incidencias/entregas',rango).then(d=>{
-    if(carga!==CARGA_TRANSPORTE) return;
-    if(!d.ok) throw new Error('Shopify');
-    ENTREGAS=d; pintarTransporte();
-  }).catch(()=>{ if(carga===CARGA_TRANSPORTE){ ERROR_ENTREGAS=true; pintarTransporte(); } });
   api('/api/incidencias/list',{}).then(d=>{
     if(carga!==CARGA_TRANSPORTE) return;
     if(!d.ok) throw new Error('listado');
@@ -461,23 +454,11 @@ function pintarTransporte(){
   const antigua=antiguas.length?fecha(antiguas[0]).slice(8,10)+'/'+fecha(antiguas[0]).slice(5,7):'—';
   const coste=antiguas.reduce((n,r)=>n+(Number(r.coste_eur)||0),0);
   const hayCoste=antiguas.some(r=>r.coste_eur!=null&&r.coste_eur!=='');
-  const total=ENTREGAS?.total;
   document.getElementById('kpisTransporte').innerHTML=`
-    <div class="kpi"><div class="l">Entrega en ≤2 días</div><div class="n">${total?(total.n?(100*total.en2d/total.n).toFixed(0)+'%':'—'):ERROR_ENTREGAS?'—':'…'}</div>
-      <div class="s">${total?`sobre ${total.n} envíos · ${total.sin_fecha} sin fecha de entrega${ENTREGAS.parcial?' · datos parciales':''}`:ERROR_ENTREGAS?'Shopify no responde':'Cargando…'}</div></div>
     <div class="kpi"><div class="l">Con transportista apuntado</div><div class="n">${transporte.length?(100*apuntadas/transporte.length).toFixed(0)+'%':'—'}</div>
       <div class="s">${apuntadas} de ${transporte.length} con transportista</div></div>
     <div class="kpi"><div class="l">Facturación &gt;30 días</div><div class="n ${FACTURACION?(antiguas.length?'amber':'green'):''}">${FACTURACION?antiguas.length:ERROR_FACTURACION?'—':'…'}</div>
       <div class="s">${FACTURACION?`de ${FACTURACION.length} en revisión · la más antigua: ${antigua}${hayCoste?' · '+eur(coste):''}`:ERROR_FACTURACION?'No se pudo cargar':'Cargando…'}</div></div>`;
-  const cont=document.getElementById('chEntregas');
-  if(!ENTREGAS){cont.innerHTML='<div class="vacio">'+(ERROR_ENTREGAS?'Shopify no responde':'Cargando…')+'</div>';return;}
-  const carriers=Object.entries(ENTREGAS.entregas).filter(([,v])=>v.n>=20).map(([c,v])=>({c,...v,p:100*v.en2d/v.n})).sort((a,b)=>b.p-a.p);
-  cont.innerHTML=(carriers.length?carriers.map(x=>`
-    <div class="row"><div class="top"><span class="lbl">${esc(x.c.toUpperCase())}</span>
-      <span class="val"><em>${x.p.toFixed(0)}%</em> · ${x.en2d} de ${x.n} envíos</span></div>
-      <div class="bar"><div class="seg ${x.p>=60?'c':x.p>=40?'b':'d'}" style="width:${x.p}%"></div></div></div>`).join(''):'<div class="vacio">Sin transportistas con al menos 20 envíos</div>')
-    +'<div class="legend"><span><i class="i-c"></i>≥60%</span><span><i class="i-b"></i>40–&lt;60%</span><span><i class="i-d"></i>&lt;40%</span></div>'
-    +(ENTREGAS.parcial?'<p class="hint">Datos parciales</p>':'');
 }
 
 // ── KPIs ──

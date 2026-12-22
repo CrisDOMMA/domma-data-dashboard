@@ -3,6 +3,11 @@
 Panel: https://data.wearedomma.com/incidencias/ · front `incidencias/index.html` · API worker `domma-incidencias` (otro repo).
 Se publica solo al hacer push a `main` (GitHub Actions → Pages). Tarda ~30-60 s.
 
+## 22-dic-2026 — Fuera «Entrega en ≤2 días»
+
+- Decisión de Cristina: la medida de entrega en plazo vive SOLO en el panel ATC (`/atc/`, 2 días laborables desde el pedido). Se quita el tile y las barras por transportista de este panel. La fila Transporte queda con 2 tiles.
+- El endpoint `/api/incidencias/entregas` del worker sigue existiendo, sin uso.
+
 ## 17-dic-2026 — KPIs de transporte
 
 - Nueva fila Transporte: entrega en ≤2 días, incidencias con transportista apuntado y facturación con más de 30 días.
