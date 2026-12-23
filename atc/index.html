@@ -22,13 +22,13 @@ const valor=(k,v)=>fmt(v)+ (v==null?'':unidad(k));
 const delMes=(k,v)=>!conRitmo(k)&&v?.d!=null&&v.d<10?'Pocos casos':valor(k,v?.valor);
 const serie=k=>(Array.isArray(k.diario)?k.diario:[]).filter(v=>v&&typeof v.dia==='string').slice(-dias);
 const notaKpi=k=>k.error||k.error_diario||'Sin datos hoy';
-const sinDatos=k=>!!(k.error||k.error_diario)||!serie(k).length||!Array.isArray(k.serie)||!k.serie.length||!k.meta||hoy(k)?.valor==null;
+const sinDatos=k=>!!(k.error||k.error_diario)||!serie(k).length||!Array.isArray(k.serie)||!k.serie.length;
 const aviso=k=>`<h2>${esc(k.nombre)}</h2><p class="dim">${esc(notaKpi(k))}</p>`;
 function aislado(k,render,fallback=()=>aviso(k)){try{return render();}catch{return fallback();}}
 
 const hoy=k=>serie(k).at(-1);
 const objetivo=(k,v)=>v?.ritmo??k.meta?.valor;
-function estado(k,v){if(v?.d!=null&&v.d<10&&v.valor==null)return ['◌ Pocos casos',''];if(v?.valor==null)return ['— Sin dato',''];if(!k.meta)return ['Sin datos hoy',''];const ok=k.meta.sentido==='max'?v.valor<=objetivo(k,v):v.valor>=objetivo(k,v);return [ok?'✓ En meta':'! Fuera',ok?'good':'bad'];}
+function estado(k,v){if(v?.d!=null&&v.d<10&&v.valor==null)return ['◌ Pocos casos',''];if(v?.valor==null)return ['— Sin dato',''];if(!k.meta)return ['Sin objetivo',''];const ok=k.meta.sentido==='max'?v.valor<=objetivo(k,v):v.valor>=objetivo(k,v);return [ok?'✓ En meta':'! Fuera',ok?'good':'bad'];}
 const distancia=k=>aislado(k,()=>{const v=hoy(k),meta=objetivo(k,v);return v?.valor==null?-Infinity:(k.meta?.sentido==='max'?v.valor-meta:meta-v.valor)/Math.max(1,Math.abs(meta));},()=>-Infinity);
 function hash(){history.replaceState(null,'','#'+new URLSearchParams({persona,kpi:elegido,dias:String(dias)}));}
 function botones(){document.getElementById('personas').innerHTML=personas.map(([p,n])=>`<button data-persona="${p}" aria-pressed="${p===persona}">${n}</button>`).join('');document.getElementById('rangos').innerHTML=[30,90].map(n=>`<button data-dias="${n}" aria-pressed="${n===dias}">${n} días</button>`).join('');}
