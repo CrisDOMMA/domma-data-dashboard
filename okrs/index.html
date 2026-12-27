@@ -34,7 +34,7 @@ main{max-width:none}body{background:var(--domma-bg);color:var(--domma-ink);font:
 <script>
 const API='https://domma-bi-sync.cristina-ed1.workers.dev';
 // Metas editables: importes con IVA sólo para KR11; facturación sin IVA.
-const METAS_2027={facturacion:{q1:408000,anual:2870000},kr4:{q1:500,anual:3200},kr6b:null,kr7:{q1:420,anual:2520},kr11:{q1:43,anual:46},coste_envio:{anual:2.99},coste_producto:{productos:{'Equilibrio':3.86,'Descanso':3.43,'En Forma':9.85,'Deseo':10.03,'Bienestar Intimo':3.13}}};
+const METAS_2027={facturacion:{q1:408000,anual:2870000},kr4:{q1:500,anual:3200},kr6b:null,kr7:{q1:420,anual:2520},kr11:{q1:43,anual:46},coste_envio:{anual:3.96},coste_producto:{productos:{'Equilibrio':3.86,'Descanso':3.43,'En Forma':9.85,'Deseo':10.03,'Bienestar Intimo':3.13}}};
 const INDICADORES=[
  {id:'facturacion',vista:'okr_facturacion_neta',nombre:'Facturación neta',campo:'total',unidad:'€',def:'Shopify net_sales + B2B sin IVA ni portes. Amazon pendiente de fase 2.',columnas:['shopify','b2b','total']},
  {id:'kr4',vista:'okr_kr4_organicas',nombre:'KR4 · Primeros pedidos orgánicos',campo:'organicas',unidad:'',def:'SEO, Shopping orgánico, redes orgánicas y Referral. Excluye Directo. Sin dato se muestra por separado.',columnas:['organicas','total_primeros','pct','sin_dato']},
