@@ -12,12 +12,12 @@ const roles=vm.runInNewContext('('+script.match(/const ROLE_VIEWS = (.*);/)[1]+'
 const nav=html.match(/<nav class="sb-nav">([\s\S]*?)<\/nav>/)[1];
 const buttons=[...nav.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({view:m[1].match(/data-view="([^"]+)"/)[1],attrs:m[1],text:m[2].replace(/<span\b[^>]*>[\s\S]*?<\/span>/,'').trim(),icon:m[2].match(/<span class="ic">([^<]+)<\/span>/)[1]}));
 const groups=[...nav.matchAll(/<div role="group" aria-label="([^"]+)">\s*<div class="sb-group">([^<]+)<\/div>([\s\S]*?)\n      <\/div>/g)].map(m=>({label:m[1],heading:m[2],views:[...m[3].matchAll(/data-view="([^"]+)"/g)].map(b=>b[1])}));
-const expected=[['Negocio',[['metrics','Métricas de negocio'],['okrs','OKRs 2027'],['objetivos','Mis objetivos']]],['Marketing y captación',[['quiz','Quiz']]],['Retención y atención',[['atc','KPIs de atención'],['suscripciones','Suscripciones'],['retencion','Fallos de pago'],['marcador','Marcador semanal'],['luna','LUNA'],['llamadas','A quién llamo'],['bajas','Fichas y repesca']]],['Operaciones y logística',[['incidencias','Incidencias']]]];
-t('cada botón existe en VIEWS y cada vista tiene un único botón',()=>{assert.equal(new Set(buttons.map(b=>b.view)).size,buttons.length);assert.deepEqual(buttons.map(b=>b.view).sort(),Object.keys(views).filter(v=>!['diario','bajaspanel','impacto'].includes(v)).sort());assert.equal(views.atc,'/atc?embed=1');assert.equal(views.okrs,'/okrs?embed=1');assert.equal(views.impacto,'/impacto?embed=1');});
+const expected=[['Negocio',[['metrics','Métricas de negocio'],['objetivos','Objetivos']]],['Marketing y captación',[['quiz','Quiz']]],['Retención y atención',[['suscripciones','Suscripciones'],['retencion','Fallos de pago'],['marcador','Marcador semanal'],['luna','LUNA'],['llamadas','A quién llamo'],['bajas','Fichas y repesca']]],['Operaciones y logística',[['incidencias','Incidencias']]]];
+t('cada botón existe en VIEWS y cada vista tiene un único botón',()=>{assert.equal(new Set(buttons.map(b=>b.view)).size,buttons.length);assert.deepEqual(buttons.map(b=>b.view).sort(),Object.keys(views).filter(v=>!['diario','bajaspanel','impacto','okrs','atc'].includes(v)).sort());assert.equal(views.atc,'/atc?embed=1');assert.equal(views.okrs,'/okrs?embed=1');assert.equal(views.impacto,'/impacto?embed=1');});
 t('ROLE_VIEWS conserva exactamente los accesos',()=>assert.deepEqual(plain(roles),{marketing:['objetivos','metrics'],equipo:['objetivos'],retencion:['llamadas','bajas','retencion','incidencias','objetivos'],operaciones:['incidencias','objetivos']}));
 t('todos los botones pertenecen a un bloque accesible con cabecera',()=>{assert.deepEqual(groups.flatMap(g=>g.views),buttons.map(b=>b.view));for(const g of groups)assert.equal(g.label,g.heading);});
 t('orden y textos exactos de los cuatro bloques',()=>assert.deepEqual(groups.map(g=>[g.heading,g.views.map(v=>[v,buttons.find(b=>b.view===v).text])]),expected));
-t('iconos, onclick y objetivos ocultos por defecto',()=>{assert.deepEqual(buttons.map(b=>b.icon),['📊','🧭','🎯','🧬','💬','📅','💳','🏁','🌙','📞','🔄','📦']);for(const b of buttons)assert(b.attrs.includes(`onclick="nav('${b.view}',this)"`));assert(buttons.find(b=>b.view==='objetivos').attrs.includes('style="display:none"'));});
+t('iconos, onclick y objetivos ocultos por defecto',()=>{assert.deepEqual(buttons.map(b=>b.icon),['📊','🎯','🧬','📅','💳','🏁','🌙','📞','🔄','📦']);for(const b of buttons)assert(b.attrs.includes(`onclick="nav('${b.view}',this)"`));assert(buttons.find(b=>b.view==='objetivos').attrs.includes('style="display:none"'));});
 // Ejecuta las funciones reales con un DOM mínimo: detecta también si se omite
 // actualizarGrupos() después de aplicar permisos o de resolver el acceso.
 function fixture(role,abiertos=false,search='',hash=''){
@@ -35,13 +35,13 @@ for(const role of Object.keys(headings))for(const abiertos of [false,true]){
  // Reaplicar permisos debe volver a ocultar objetivos y sus bloques vacíos.
  f.run('aplicarPermisos()');assert.deepEqual(f.blocks.filter(g=>g.style.display!=='none').map(g=>g.heading),headings[role][0]);
 }
-for(const [search,hash,view,active] of [['?view=okrs','','okrs','okrs'],['?view=suscripciones','','suscripciones','suscripciones'],['?view=quizpubli','','quizpubli','quiz'],['?view=okrs','#quiz','okrs','okrs']]){
+for(const [search,hash,view,active] of [['?view=suscripciones','','suscripciones','suscripciones'],['?view=quizpubli','','quizpubli','quiz'],['?view=quiz','#suscripciones','quiz','quiz']]){
  const f=fixture('admin',false,search,hash);await f.run('showApp()');
  t(`arranque admin ${search||hash}`,()=>{assert.equal(f.items.find(b=>b.classList.active)?.view,active);assert.deepEqual(f.items.find(b=>b.view===active).scrolls,[{block:'nearest'}]);assert.equal(f.items.reduce((n,b)=>n+b.scrolls.length,0),1);const src=f.get('content').src;assert(src.startsWith(view==='quizpubli'?'/quiz?quiz=publi':views[view]));});
 }
 for(const role of Object.keys(headings))for(const abiertos of [false,true]){
  const f=fixture(role,abiertos,'?view=okrs');await f.run('showApp()');
- const initial=abiertos&&['retencion','operaciones','equipo'].includes(role)?'objetivos':role==='marketing'||role==='admin'?(role==='admin'?'okrs':'metrics'):roles[role][0];
+ const initial=abiertos&&['retencion','operaciones','equipo'].includes(role)?'objetivos':role==='marketing'||role==='admin'?(role==='admin'?undefined:'metrics'):roles[role][0];
  assert.equal(f.items.find(b=>b.classList.active)?.view,initial);
 }
 for(const [view,tab] of Object.entries({diario:'dia',bajaspanel:'bajas',impacto:'impacto',retencion:'fallos'}))for(const hash of [false,true]){
@@ -52,6 +52,7 @@ for(const abiertos of [false,true])for(const view of ['diario','bajaspanel','imp
  const f=fixture('retencion',abiertos,'?view='+view);await f.run('showApp()');
  t(`retención conserva arranque con ${view}, objetivos ${abiertos}`,()=>{assert.equal(f.items.find(b=>b.classList.active)?.view,abiertos?'objetivos':'llamadas');assert(f.get('content').src.startsWith(views[abiertos?'objetivos':'llamadas']));});
 }
+for(const view of ['okrs','atc']){const f=fixture('admin',true,'?view='+view);await f.run('showApp()');t(`sin botón pero accesible por enlace: ${view}`,()=>{assert(!buttons.some(b=>b.view===view));assert(f.get('content').src.startsWith(views[view]));});}
 t('navegación directa retención conserva Fallos de pago',()=>{const f=fixture('retencion');f.run('nav("retencion",document.querySelector(\'[data-view="retencion"]\'))');assert.equal(f.items.find(b=>b.classList.active)?.view,'retencion');assert(f.get('content').src.startsWith(views.retencion));});
 t('grupos con separación de 2px sin prioridad sobre display:none inline',()=>{const rule=html.match(/\.sb-nav \[role="group"\]\{([^}]*)\}/)?.[1];assert(rule);assert.match(rule,/(?:^|;)display:flex;/);assert.match(rule,/(?:^|;)flex-direction:column;/);assert.match(rule,/(?:^|;)gap:2px;/);assert.doesNotMatch(rule,/!important/);});
 t('nav con scroll, pie sin encoger y controles accesibles conservados',()=>{assert.match(html,/\.sb-nav\{[^}]*min-height:0;[^}]*overflow-y:auto;/);assert.match(html,/\.sb-brand,\.sb-org,\.sb-user\{flex-shrink:0;/);assert.match(html,/id="navToggle"[^>]*title="Abrir menú" aria-label="Abrir menú"/);assert.match(html,/class="nav-collapse"[^>]*title="Ocultar menú" aria-label="Ocultar menú"/);assert.match(script,/classList.toggle\('nav-hidden'\)/);});

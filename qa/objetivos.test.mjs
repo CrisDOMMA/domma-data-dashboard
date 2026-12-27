@@ -8,7 +8,7 @@ class El {
  append(...els){this.children.push(...els);}
  replaceChildren(...els){this.children=[...els];this.textContent='';}
  setAttribute(k,v){this.attributes[k]=v;}
- get text(){return this.textContent+this.children.map(v=>v.text??String(v)).join(' ');}
+ get text(){return (this.textContent+this.children.map(v=>v.text??String(v)).join(' ')).replace(/\s+/g,' ');}
 }
 const k={id:'nuevas',nombre:'Clientas <img onerror=x>',unidad:'nº',personas:['julia'],q1:2190,q2:2910,q3:3630,q4:4350,anio:13100,como_se_mide:'<script>evil()</script>',fuente:'BI',hoy_inicial:'1.236',actualizado:'2026-12-27T06:30Z',progreso:{valor:1236,objetivo:2190,estado:'arranque'},anual:{valor:null}};
 async function render({status=200,data={ok:true,arranque:true,persona:'julia',kpis:[k],dia_a_dia:[]},reject=false,search='?embed=1',hash='',rango='trimestre',okrs=async()=>({ok:true,json:async()=>({vistas:{}})}),signals=AbortSignal}={}) {
@@ -42,7 +42,7 @@ test('Todas agrupa por persona y cada fila abre esa persona',async()=>{
 test('manual adapta número o texto sin pedir número para países',async()=>{
  const {get}=await render({data:{todo:true,personas:['julia'],kpis:[k]}});const els=descendants(get('manual')),select=els.find(e=>e.tag==='select'),num=els.find(e=>e.type==='number');select.value='paises';select.onchange();assert.equal(num.required,false);assert.equal(num.disabled,true);const text=els.find(e=>e.tag==='input'&&e.maxLength===200);assert.equal(text.required,true);select.value='amazon';select.onchange();assert.equal(num.required,true);assert.equal(text.required,false);assert.equal(num.attributes['aria-label'],'Euros');
 });
-test('Mi día a día muestra indicadores en filas',async()=>{const {get}=await render({data:{persona:'carme',kpis:[],dia_a_dia:[{nombre:'Respuestas',unidad:'%',serie:[{valor:80}]}]}});assert.ok(descendants(get('diario')).some(e=>e.tag==='div'&&e.className==='ind objetivo'));});
+test('Mi día a día muestra indicadores en filas',async()=>{const {get}=await render({data:{persona:'carme',kpis:[],dia_a_dia:[{nombre:'Respuestas',unidad:'%',serie:[{valor:80}]}]}});assert.ok(descendants(get('diario')).some(e=>e.tag==='div'&&e.className?.split(' ').includes('ind')));});
 test('hub marketing y pestaña inicial condicionada por acceso',async()=>{
  const hub=readFileSync(new URL('../index.html',import.meta.url),'utf8');const roleViews=hub.match(/const ROLE_VIEWS = (.*);/)[1];assert.deepEqual(JSON.parse(JSON.stringify(runInNewContext('('+roleViews+')'))).marketing,['objetivos','metrics']);
  const fn=hub.slice(hub.indexOf('async function showApp()'),hub.indexOf('// Menú lateral plegable'));
@@ -58,11 +58,11 @@ test('Negocio es vista inicial admin con north star y cuatro objetivos; equipo s
  assert.match(get('selector').text,/Negocio.*Julia.*Carme/);assert.equal(get('tarjetas').children.length,0);
  const individual=await render();assert.doesNotMatch(individual.get('resumen').text,/Mujeres con un plan/);assert.doesNotMatch(individual.get('selector').text,/Negocio/);
 });
-test('Hijos y desgloses pasan al tercer bloque con enlace de detalle',async()=>{
+test('Hijos y desgloses pasan al tercer bloque con detalle propio',async()=>{
  const data={persona:'carme',kpis:[{...k,id:'mensual_mes3',hijos:[{id:'emails_ayuda_resueltos',nombre:'Solicitudes resueltas',unidad:'%',serie:[{mes:'2026-12',valor:80,n:8,d:10}],meta:{valor:80,sentido:'min'}}],desgloses:[{id:'seo',nombre:'SEO',serie:[],q1:160,meta_2027:880}]}]};
  const {get}=await render({data,rango:'mes'});assert.doesNotMatch(get('tarjetas').text,/Lo que lo mueve|Solicitudes resueltas/);assert.match(get('diario').text,/Mi día a día.*Solicitudes resueltas.*Hoy 80 %.*Meta 80 %.*8 de 10.*SEO.*Falta el dato/);
- const links=descendants(get('diario')).filter(e=>e.tag==='a');assert.ok(links.some(e=>e.href==='/atc/?embed=1#kpi=emails_ayuda_resueltos'));
- assert.equal(descendants(get('diario')).filter(e=>e.tag==='a').length,2);
+ assert.equal(descendants(get('diario')).filter(e=>e.tag==='a').length,0);
+ assert.equal(descendants(get('diario')).filter(e=>e.tag==='summary'&&e.text==='Ver detalle').length,2);
 });
 test('Trimestre de referencia usa meses y no finge cobertura diaria de octubre y noviembre',async()=>{
  const {get}=await render({data:{persona:'julia',arranque:true,kpis:[{...k,agregacion:'suma',sentido:'min',diario:[{dia:'2026-12-01',valor:10}],serie:[{mes:'2026-10',valor:398},{mes:'2026-11',valor:413},{mes:'2026-12',valor:277}],progreso:{valor:1088,hoy:'2026-12-27',arranque:true,objetivo:2190,estado:'arranque'}}]}});
@@ -109,7 +109,7 @@ test('empresa datos ausentes no se convierten en cero',async()=>{
 });
 
 const clase=(el,c)=>descendants(el).filter(e=>(e.className||'').split(' ').includes(c));
-function visible(el){if(el.tag==='details')return '';return el.textContent+el.children.map(v=>v instanceof El?visible(v):String(v)).join(' ');}
+function visible(el){if(el.tag==='details')return '';return (el.textContent+el.children.map(v=>v instanceof El?visible(v):String(v)).join(' ')).replace(/\s+/g,' ');}
 test('frases calculadas min, max, cumple, doble y puntos',async()=>{
  const {context}=await render();
  for(const [sentido,valor,objetivo,unidad,esperado] of [
@@ -118,12 +118,12 @@ test('frases calculadas min, max, cumple, doble y puntos',async()=>{
  }
 });
 test('rayas 90/70, relleno sobrepasa máximo, colores y aria',async()=>{
- for(const [sentido,valor,objetivo,pos,width,color] of [['min',50,100,'90%','45%','#c08a36'],['min',120,100,'90%','100%','#38845b'],['max',120,100,'70%','84%','#b5453f'],['max',50,100,'70%','35%','#38845b']]){
+ for(const [sentido,valor,objetivo,pos,width,color] of [['min',50,100,'90%','45%','#1C296A'],['min',120,100,'90%','100%','#027775'],['max',120,100,'70%','84%','#EC504E'],['max',50,100,'70%','35%','#027775']]){
  const {get}=await render({data:{persona:'julia',kpis:[{...k,nombre:'Prueba',sentido,unidad:'',progreso:{valor,objetivo}}]}}),row=get('tarjetas');
  assert.equal(clase(row,'raya-meta')[0].style.left,pos);assert.equal(clase(row,'relleno')[0].style.width,width);assert.equal(clase(row,'relleno')[0].style.background,color);
  assert.equal(clase(row,'medidor')[0].attributes.role,'img');assert.equal(clase(row,'medidor')[0].attributes['aria-label'],`Prueba: hoy ${valor}, meta ${objetivo}`);
  }
- assert.match(html,/height:28px/);assert.match(html,/width:3px;background:#101637;top:-6px;bottom:-6px/);assert.match(html,/\.ind \.medidor\{height:14px/);assert.match(html,/@media\(max-width:699px\)/);
+ assert.match(html,/height:6px/);assert.match(html,/width:1px;background:#101637;top:-4px;bottom:-4px/);assert.match(html,/repeat\(3,minmax\(0,1fr\)\)/);assert.match(html,/@media\(max-width:759px\)/);
 });
 test('sin dato, meta no numérica e hitos no dibujan barra',async()=>{
  for(const [valor,objetivo,unidad,frase] of [[null,10,'','Falta el dato'],[NaN,10,'','Falta el dato'],[5,null,'','Sin meta'],[5,'Abrir Francia','hito','Abrir Francia'],[5,'Medir base','','Medir base']]){
@@ -175,4 +175,41 @@ test('salud: estado escrito, periodo bajo Hoy, acción fuera de rango y detalle 
 });
 test('manual TACoS: selector, porcentaje y límite 100',async()=>{
  const {get}=await render({data:{todo:true,personas:['julia'],kpis:[]}});const els=descendants(get('manual')),select=els.find(e=>e.tag==='select'),num=els.find(e=>e.type==='number');assert.ok(els.some(e=>e.tag==='option'&&e.value==='tacos_amazon'));select.value='tacos_amazon';select.onchange();assert.equal(num.max,'100');assert.equal(num.min,'0');assert.equal(num.attributes['aria-label'],'Porcentaje (0 a 100)');select.value='roturas';select.onchange();assert.equal(num.max,'');
+});
+
+test('los KPIs no enlazan a ATC y tienen detalle propio con solo campos disponibles',async()=>{
+ const item={id:'local',nombre:'KPI local',unidad:'%',serie:[{mes:'2026-12',valor:50}],como_se_mide:'Medida <script>',fuente:'Origen <img>',actualizado:'2026-12-27'};
+ const {get}=await render({data:{persona:'julia',kpis:[],dia_a_dia:[item,{id:'vacio',nombre:'Sin campos',serie:[]}]}});
+ const rows=clase(get('diario'),'ind');assert.equal(rows.length,2);
+ assert.equal(descendants(get('diario')).filter(e=>e.tag==='a').length,0);assert.doesNotMatch(html,/\/atc\/\?embed=1#kpi=/);
+ const det=descendants(rows[0]).find(e=>e.tag==='details');assert.ok(!det.open);assert.equal(det.children[0].text,'Ver detalle');assert.ok(descendants(det).some(e=>e.tag==='svg'));assert.match(det.text,/Cómo se mide.*Medida <script>.*Fuente: Origen <img>.*Actualizado 2026-12-27/);
+ assert.doesNotMatch(descendants(rows[1]).find(e=>e.tag==='details').text,/Cómo se mide|Fuente:|Actualizado/);
+});
+
+function textoDOM(el){return el.textContent+el.children.map(v=>v instanceof El?textoDOM(v):String(v)).join('');}
+test('Hoy tiene span propio, espacio real y cifra separada en tarjetas y filas',async()=>{
+ const {get}=await render({data:{persona:'julia',kpis:[{...k,progreso:{valor:1088,objetivo:2190}}],dia_a_dia:[{id:'p',nombre:'Plan',unidad:'%',mes_dato:'2026-09',serie:[{mes:'2026-12',valor:60,n:15,d:25}]}]}});
+ for(const row of [get('tarjetas'),get('diario')]){const hoy=clase(row,'hoy')[0];assert.equal(hoy.tag,'span');assert.equal(hoy.textContent,'Hoy ');const cifra=clase(row,'cifra-valor')[0];assert.ok(cifra);assert.ok(textoDOM(row).includes('Hoy '+cifra.text));}
+ assert.match(html,/\.hoy\{font:400 14px\/1\.4 'Instrument Sans',sans-serif;color:rgba\(16,22,55,\.7\)/);assert.doesNotMatch(html,/font-size:1[0-3]px/);
+});
+test('sin cifra o meta numérica: estado bajo nombre y detalle último; suelto divide periodo',async()=>{
+ const {get}=await render({data:{persona:'julia',kpis:[{...k,id:'amazon',progreso:{valor:null,objetivo:1}},{...k,id:'paises',unidad:'hito',progreso:{valor:null,objetivo:'Abrir país'}},{...k,id:'plan',unidad:'%',mes_dato:'2026-09',progreso:{valor:60,objetivo:null,n:15,d:25}}]}});
+ for(const row of get('tarjetas').children.filter(e=>e.tag==='article')){assert.ok(row.className.includes('sin-barra'));assert.equal(row.children.at(-1).tag,'details');assert.ok(clase(row,'frase-meta').length);}
+ const row=get('tarjetas').children.at(-1);assert.equal(clase(row,'cifra-valor')[0].text,'60 %');assert.equal(clase(row,'periodo-dato')[0].text,' · sep (15 de 25)');
+ assert.match(html,/\.objetivo>details\{grid-row:6;align-self:end;margin-top:auto/);assert.match(html,/\.objetivo\.sin-barra \.frase-meta\{grid-column:1\/-1;grid-row:2;font:400 16px/);
+});
+test('health fuera mínimo coral, en rango teal y parcial nude; umbral sin dato pequeño',async()=>{
+ const salud=['fuera','en_rango','parcial','sin_dato'].map((estado,i)=>({id:'s'+i,nombre:'Nombre de salud largo',unidad:'%',valor:estado==='sin_dato'?null:40,umbral:60,sentido:'min',estado}));
+ const {get}=await render({data:{persona:'julia',kpis:[],salud}}),cards=get('salud').children.filter(e=>e.tag==='article');
+ for(const [i,color] of ['#EC504E','#027775','#E7C6B9'].entries())assert.equal(clase(cards[i],'relleno')[0].style.background,color);
+ assert.equal(clase(cards[3],'sin-dato')[0].text,'Mínimo 60 %');assert.match(html,/\.suelto\.sin-dato\{font:400 14px/);assert.match(html,/#salud \.nombre-objetivo\{position:relative;padding-left:18px/);assert.match(html,/#salud \.nombre-objetivo:before\{position:absolute/);
+});
+test('filas escritorio: detalle cerrado columna 4 fila 2, abierto ancho completo y suelto columna 2',()=>{
+ assert.match(html,/@media\(min-width:760px\)/);assert.match(html,/details:not\(\[open\]\)\{grid-column:4;grid-row:2/);assert.match(html,/details\[open\]\{grid-column:1\/-1;grid-row:auto/);assert.match(html,/\.objetivo \.suelto\{grid-column:2;grid-row:1;font-size:24px/);assert.match(html,/\.objetivo>p\.small,\.objetivo>\.nota\{grid-column:1\/-1/);assert.match(html,/#referencia\{margin-bottom:0\}/);
+});
+test('más datos solo persona, plegado al final, sin Sin meta y compatible con caché antigua',async()=>{
+ const item={id:'trustpilot_nota',nombre:'Dato extra <script>',unidad:'%',serie:[{mes:'2026-12',valor:60}]};
+ const {get,context}=await render({data:{persona:'carme',kpis:[],mas_datos:[item]}}),det=get('mas-datos').children[0];assert.ok(det);assert.ok(!det.open);assert.equal(det.children[0].text,'Ver más datos');assert.match(det.text,/Dato extra <script>.*Hoy 60 %/);assert.doesNotMatch(det.text,/Sin meta/);assert.equal(clase(det,'ind').length,1);assert.ok(html.indexOf('<section id="mas-datos"')>html.indexOf('<section id="manual"'));
+ context.fixture={todo:true,kpis:[],mas_datos:[item]};runInNewContext('pintar(fixture)',context);assert.equal(get('mas-datos').children.length,0);
+ const antiguo=await render({data:{persona:'carme',kpis:[]}});assert.equal(antiguo.get('mas-datos').children.length,0);
 });
