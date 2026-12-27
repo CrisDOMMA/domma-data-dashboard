@@ -1,3 +1,4 @@
+import {PUESTO_ID,VACANTES} from '../../domma-atc/src/objetivos.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -12,14 +13,14 @@ class El {
 }
 const k={id:'nuevas',nombre:'Clientas <img onerror=x>',unidad:'nº',personas:['julia'],q1:2190,q2:2910,q3:3630,q4:4350,anio:13100,como_se_mide:'<script>evil()</script>',fuente:'BI',hoy_inicial:'1.236',actualizado:'2026-12-27T06:30Z',progreso:{valor:1236,objetivo:2190,estado:'arranque'},anual:{valor:null}};
 async function render({status=200,data={ok:true,arranque:true,persona:'julia',kpis:[k],dia_a_dia:[]},reject=false,search='?embed=1',hash='',rango='trimestre',okrs=async()=>({ok:true,json:async()=>({vistas:{}})}),signals=AbortSignal}={}) {
- const elements=new Map(),storage=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El('div'));return elements.get(id);};const context={document:{getElementById:get,createElement:tag=>new El(tag),createElementNS:(ns,tag)=>new El(tag)},location:{hash,search,pathname:'/objetivos/'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||'fixture',setItem:(k,v)=>storage.set(k,v)},AbortSignal:signals,URLSearchParams,Intl,Date,fetch:async(url,options)=>{if(url.endsWith('/api/okrs'))return okrs(url,options);if(reject)throw Error('offline');return {status,ok:status===200,json:async()=>data};}};
+ const elements=new Map(),storage=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El('div'));return elements.get(id);};const context={document:{getElementById:get,createElement:tag=>new El(tag),createElementNS:(ns,tag)=>new El(tag)},location:{hash,search,pathname:'/objetivos/'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||'fixture',setItem:(k,v)=>storage.set(k,v)},AbortSignal:signals,URLSearchParams,Intl,Date,fetch:async(url,options)=>{if(url.endsWith('/api/okrs'))return okrs(url,options);if(reject)throw Error('offline');return {status,ok:status===200,json:async()=>({...data,...(data.todo?{puesto:PUESTO_ID}:{})})};}};
  runInNewContext(script.replace("vista='trimestre'",'vista='+JSON.stringify(rango)),context);await new Promise(r=>setImmediate(r));return {get,context,storage};
 }
 test('arranque, saludo y texto de API tratado como texto',async()=>{const {get}=await render();assert.equal(get('saludo').text,'Hola, Julia');assert.match(get('frase').text,/1 de enero/);assert.match(get('tarjetas').text,/Clientas <img/);assert.ok(!('innerHTML' in get('tarjetas')));assert.match(get('tarjetas').text,/Q1 en firme/);assert.match(get('tarjetas').text,/Punto de partida/);});
 for(const [status,texto] of [[401,/Vuelve a entrar/],[403,/Aún no está abierto/]])test('vacío '+status,async()=>{const {get}=await render({status});assert.match(get('estado').text,texto);assert.equal(get('tarjetas').children.length,0);});
 test('red: botón reintentar',async()=>{const {get}=await render({reject:true});assert.match(get('estado').text,/Reintentar/);assert.equal(typeof get('estado').children[0].onclick,'function');});
 test('token de hash y modo embed',async()=>{const {storage}=await render({hash:'#token=test-token'});assert.equal(storage.get('domma_analytics_token'),'test-token');assert.ok(!html.includes('innerHTML'));});
-test('admin ve selector, resumen, vacantes y formulario; persona individual no',async()=>{const {get}=await render({data:{todo:true,personas:['julia'],vacantes:[{nombre:'CRM',objetivos:['420 Q1']}],kpis:[k],dia_a_dia:[],salud:[]}});assert.match(get('selector').text,/Negocio/);assert.match(get('resumen').text,/Julia/);assert.match(get('manual').text,/Añadir dato manual/);assert.match(get('vacantes').text,/Sin responsable todavía/);const individual=await render();assert.equal(individual.get('manual').children.length,0);assert.equal(individual.get('vacantes').children.length,0);});
+test('admin ve selector, resumen, vacantes y formulario; persona individual no',async()=>{const {get}=await render({data:{todo:true,personas:['julia'],vacantes:[{nombre:'CRM',objetivos:['420 Q1']}],kpis:[k],dia_a_dia:[],salud:[]}});assert.match(get('selector').text,/Negocio/);assert.match(get('resumen').text,/Julia/);assert.match(get('manual').text,/Añadir dato manual/);assert.match(get('resumen').text,/I\+D Manager/);assert.doesNotMatch(get('resumen').text,/sin responsable todavía/);assert.equal(get('vacantes').text,'');const individual=await render();assert.equal(individual.get('manual').children.length,0);assert.equal(individual.get('vacantes').children.length,0);});
 test('hub oculta menú hasta acceso ok, rol equipo y timeout',()=>{const hub=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.match(hub,/data-view="objetivos" style="display:none"/);assert.match(hub,/equipo: \['objetivos'\]/);assert.match(hub,/role==='equipo'/);assert.match(hub,/api\/objetivos\/acceso/);assert.match(hub,/AbortSignal.timeout\(4000\)/);});
 function descendants(el){return [el,...el.children.flatMap(v=>v instanceof El?descendants(v):[])];}
 test('Julia tiene selector de tres personas sin Todas ni formulario',async()=>{
@@ -71,41 +72,37 @@ test('Trimestre de referencia usa meses y no finge cobertura diaria de octubre y
 test('Avisos en Negocio muestra solo salud fuera; lista completa agrupada y responsable',async()=>{
  const salud=[{id:'bien',nombre:'Salud en meta',valor:4.7,umbral:4.5,estado:'en_rango',area:'Clienta',responsable:'Carme'},{id:'mal',nombre:'Salud fuera',valor:4.3,umbral:4.5,estado:'fuera',area:'Clienta',responsable:'Carme',que_hacer:'Revisar el servicio'}];
  const {get}=await render({data:{todo:true,personas:['carme'],kpis:[],salud}});
- assert.match(visible(get('salud')),/Avisos.*Salud fuera.*Carme.*Qué hacer: Revisar el servicio/);assert.doesNotMatch(visible(get('salud')),/Salud en meta/);
- assert.match(get('salud').text,/Ver las 15 health metrics.*Clienta.*Salud en meta/);
+ assert.match(visible(get('salud')),/Avisos.*Carme.*Salud fuera.*Qué hacer: Revisar el servicio/);assert.doesNotMatch(visible(get('salud')),/Salud en meta/);
+ assert.match(get('salud').text,/Ver las 2 health metrics.*Carme.*Salud fuera.*Salud en meta/);
 });
 
 const negocio={todo:true,personas:['julia'],kpis:[{...k,id:'altas_base',nombre:'Altas de suscripción desde la base'},{...k,id:'ingreso_suscripcion',nombre:'Ingreso mensual por contrato'}],north_star:{nombre:'North star',valor:1,meta:2}};
-const empresa=el=>descendants(el).find(e=>e.tag==='section'&&e.text.includes('Resultados de empresa'));
-test('empresa solo Negocio admin, petición independiente y caché al volver de persona',async()=>{
- let calls=0,resolve;const pending=new Promise(r=>resolve=r);
- const {get,context}=await render({data:negocio,okrs:()=>{calls++;return pending;}});
- assert.equal(calls,1);assert.match(empresa(get('resumen')).text,/Cargando…/);assert.match(get('resumen').text,/Crecimiento digital/);assert.equal(get('estado').text,'');
- runInNewContext("seleccion='julia';pintar({todo:true,persona:'julia',personas:['julia'],kpis:[]})",context);assert.equal(empresa(get('resumen')),undefined);
- resolve({ok:true,json:async()=>({vistas:{}})});await new Promise(r=>setImmediate(r));assert.equal(empresa(get('resumen')),undefined);
- context.fixture=negocio;runInNewContext("seleccion='';pintar(fixture)",context);assert.equal(calls,1);
- const sec=empresa(get('resumen')),cards=descendants(sec).filter(e=>e.tag==='article');assert.equal(cards.length,7);
- assert.doesNotMatch(sec.text,/Altas de suscripción desde la base|Ingreso mensual por contrato|KR7|KR11/);
- assert.equal(get('resumen').children[0].text.includes('North star'),true);assert.equal(get('resumen').children[1],sec);
- for(const data of [{persona:'julia',kpis:[]},{todo:false,personas:['julia'],kpis:[]}]){const r=await render({data,okrs:()=>{throw Error('No debe llamarse');}});assert.equal(empresa(r.get('resumen')),undefined);}
+const empresa=el=>descendants(el).find(e=>(e.className||'').includes('facturacion'));
+test('pareja estable con carga, error y reintento; Producto último solo admin',async()=>{
+ let calls=0;const {get,context}=await render({data:negocio,okrs:async()=>{if(++calls===1)throw Error();return {ok:true,json:async()=>({vistas:{okr_facturacion_neta:[{ym:'2027-01',total:300}]}})};}});
+ assert.match(empresa(get('resumen')).text,/Facturación neta del trimestre.*Julia.*Reintentar/);
+ const pareja=get('resumen').children[0];assert.equal(pareja.children.length,2);
+ descendants(empresa(get('resumen'))).find(e=>e.text==='Reintentar').onclick();await new Promise(r=>setImmediate(r));assert.equal(calls,2);assert.match(empresa(get('resumen')).text,/Hoy 300 €/);assert.equal(pareja.children.length,2);
+ assert.equal(get('selector').children.at(-1).text,'I+D Manager');assert.doesNotMatch(get('resumen').text,/Resultados de empresa/);
+ runInNewContext("seleccion='julia';pintar({todo:true,persona:'julia',kpis:[],north_star:{nombre:'Planes',valor:2372,meta:7150}})",context);assert.equal(get('tarjetas').children[1].children.length,2);assert.equal(calls,2);
+ const individual=await render({data:{persona:'julia',kpis:[],north_star:{nombre:'Planes',valor:2372,meta:7150}},okrs:()=>{throw Error('No debe pedirse');}});assert.match(individual.get('tarjetas').text,/Planes/);assert.doesNotMatch(individual.get('selector').text,/I\+D Manager/);assert.equal(empresa(individual.get('tarjetas')),undefined);
+ assert.match(html,/@media\(min-width:640px\)\{.pareja/);assert.match(html,/font-size:48px!important/);
 });
-test('empresa error y reintento sin recargar objetivos',async()=>{
- let calls=0;const {get}=await render({data:negocio,okrs:async()=>{calls++;if(calls===1)throw Error('offline');return {ok:true,json:async()=>({vistas:{}})};}});
- assert.match(empresa(get('resumen')).text,/No se pudo cargar. Reintentar/);
- descendants(empresa(get('resumen'))).find(e=>e.tag==='button').onclick();await new Promise(r=>setImmediate(r));assert.equal(calls,2);assert.equal(descendants(empresa(get('resumen'))).filter(e=>e.tag==='article').length,7);
+test('I+D reutiliza Negocio con tres OKR completos, metas únicas y responsables enlazados',async()=>{
+ const data={...negocio,puesto:PUESTO_ID,vacantes:VACANTES,salud:[{id:'cogs',responsable:PUESTO_ID.nombre,estado:'sin_dato',nombre:'COGS'}]};
+ const {get,context}=await render({data});const innovacion=get('resumen').children.at(-1);assert.doesNotMatch(innovacion.text,/sin responsable todavía/);assert.match(innovacion.text,/Clientas nuevas por producto lanzado en 2027.*Meta sin fijar.*Productos nuevos lanzados.*Meta 3 por trimestre.*Falta el dato.*Valoración a 60 días.*Meta 4,5 de 5.*Falta el dato/);assert.doesNotMatch(get('resumen').text,/Coste por producto/);assert.equal(get('vacantes').text,'');
+ const cards=innovacion.children.filter(e=>e.tag==='article');assert.equal(cards.length,3);for(const c of cards){assert.equal(descendants(c).filter(e=>e.tag==='button'&&e.text===PUESTO_ID.nombre).length,1);assert.equal(clase(c,'cifra-valor').length,0);assert.doesNotMatch(c.text,/Q[1-4]|Meta de 2027/);}
+ const link=descendants(innovacion).find(e=>e.tag==='button'&&e.text===PUESTO_ID.nombre);link.onclick();assert.equal(runInNewContext('seleccion',context),'id');
+ context.fixture=data;runInNewContext("seleccion='id';pintar(fixture)",context);assert.equal(get('saludo').text,'Objetivos de I+D Manager');assert.equal(get('frase').text,'Puesto sin nombre todavía.');assert.equal(get('tarjetas').children.filter(e=>e.tag==='article').length,3);assert.match(get("diario").text,/Coste por producto/);assert.doesNotMatch(get("diario").text,/I\+D Manager/);assert.match(get('salud').text,/COGS/);assert.equal(get('resumen').text,'');
 });
-test('empresa timeout a 25 segundos incluso si fetch no responde',async()=>{
- const controllers=[];const signals={timeout(ms){assert.equal(ms,25000);const c=new AbortController();controllers.push(c);return c.signal;}};
- const {get}=await render({data:negocio,signals,okrs:()=>new Promise(()=>{})});assert.match(empresa(get('resumen')).text,/Cargando/);controllers.at(-1).abort();await new Promise(r=>setImmediate(r));assert.match(empresa(get('resumen')).text,/No se pudo cargar. Reintentar/);
+test('coste envío sigue en Día a día de Valentina y nunca en Negocio',async()=>{
+ const envio={id:'coste_envio',nombre:'Coste por envío',personas:['valentina'],objetivo:2,meta_2027:2.99,unidad:'€',sentido:'max',agregacion:'ultimo',serie:[{mes:'2026-12',valor:3.5}]};
+ const {get}=await render({data:{persona:'valentina',kpis:[],dia_a_dia:[envio]}});assert.equal(get('tarjetas').text,'');assert.match(get('diario').text,/Mi día a día.*Coste por envío.*Ver detalle/);
+ const admin=await render({data:{...negocio,desgloses:[envio]}});assert.doesNotMatch(admin.get('resumen').text,/Coste por envío/);assert.doesNotMatch(admin.get('diario').text,/Coste por envío/);
 });
-test('empresa copia cifras, metas, últimos datos de costes y pinta API como texto',async()=>{
- const evil='<img src=x onerror=evil()>',vistas={okr_facturacion_neta:[{ym:'2027-01',total:100},{ym:'2027-02',total:200}],okr_kr4_organicas:[{ym:'2027-01',organicas:20,sin_dato:evil}],okr_kr6b_trimestral:[{ym:evil,pct:45,planes:[{billing_interval:evil}]}],okr_coste_envio:[{ym:'2027-01',coste_envio:3.5,trimestre:'Q1',trimestre_meses:1},{ym:'2027-02',coste_envio:null}],okr_coste_producto:[{ym:'2027-01',coste_medio:8,productos:[{producto:evil,coste_anio:8}]}]};
- const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas})})});const sec=empresa(get('resumen')),cards=descendants(sec).filter(e=>e.tag==='article');
- assert.match(cards[0].text,/Hoy 300 €.*408.000.*2.870.000.*Acumulado Q1: 300/);assert.match(cards[1].text,/Hoy 3,50 €.*2,99/);assert.match(sec.text,/Coste por producto.*Equilibrio.*Falta el dato/);assert.doesNotMatch(sec.text,/Coste medio de producto|Máximo 7 €/);assert.doesNotMatch(sec.text,/KR4|KR6b|renovación trimestral/);
- assert.ok(sec.text.includes(evil));assert.ok(descendants(sec).every(e=>!('innerHTML' in e)));assert.equal(descendants(sec).some(e=>e.tag==='img'),false);assert.equal(descendants(sec).filter(e=>e.tag==='summary'&&e.text==='Ver detalle').length,8);
-});
-test('empresa datos ausentes no se convierten en cero',async()=>{
- const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas:{okr_facturacion_neta:[{ym:'2027-01',total:null}]}})})});const sec=empresa(get('resumen'));assert.equal(descendants(sec).filter(e=>e.className==='frase-meta'&&e.text==='Falta el dato').length,7);assert.match(sec.text,/Acumulado Q1: Falta el dato/);
+test('salud agrupada en orden personal, compartida una vez y contador calculado',async()=>{
+ const salud=[{id:'v',personas:['valentina'],nombre:'V',estado:'sin_dato'},{id:'nc_roas_paises',personas:['julia','lucrezia'],nombre:'Países',estado:'fuera'},{id:'c',personas:['carme'],nombre:'C',estado:'en_rango'}];
+ const {get}=await render({data:{...negocio,salud}});const todos=get('salud').children.at(-1);assert.match(todos.text,/Ver las 3 health metrics.*Julia.*Países.*Con Lucrezia.*Carme.*Valentina/);assert.equal(descendants(todos).filter(e=>e.textContent==='Países').length,1);assert.match(html,/.grupo-salud\{background:white;border-radius:20px;overflow:hidden/);
 });
 
 const clase=(el,c)=>descendants(el).filter(e=>(e.className||'').split(' ').includes(c));
@@ -141,12 +138,12 @@ test('marca de ritmo solo fuera de arranque y en suma; periodo de referencia',as
 });
 test('producto: última fila con dato, metas individuales y nombres sin tildes',async()=>{
  const vistas={okr_coste_producto:[{ym:'2027-01',productos:[{producto:'Equilibrio',coste_anio:4},{producto:'Bienestar Intimo',coste_anio:3.2},{producto:'Sin meta',coste_anio:99}]},{ym:'2027-02',productos:[{producto:'Equilibrio',coste_anio:3.8},{producto:'Bienestar Íntimo',coste_anio:null}]}]};
- const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas})})}),sec=empresa(get('resumen')),rows=descendants(sec).filter(e=>e.tag==='article'),equilibrio=rows.find(e=>e.text.startsWith('Equilibrio')),intimo=rows.find(e=>e.text.startsWith('Bienestar Íntimo')),sinMeta=rows.find(e=>e.text.startsWith('Sin meta'));
+ const {get,context}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas})})});assert.doesNotMatch(get('resumen').text,/Coste por producto|Equilibrio/);context.fixture={...negocio,puesto:PUESTO_ID,vacantes:VACANTES};runInNewContext("seleccion='id';pintar(fixture)",context);const sec=get('diario'),rows=descendants(sec).filter(e=>e.tag==='article'),equilibrio=rows.find(e=>e.text.startsWith('Equilibrio')),intimo=rows.find(e=>e.text.startsWith('Bienestar Íntimo')),sinMeta=rows.find(e=>e.text.startsWith('Sin meta'));
  assert.match(equilibrio.text,/En meta.*Hoy 3,80 €.*Máximo 3,86 €/);assert.match(intimo.text,/Sobran 0,07 €.*Hoy 3,20 €.*Máximo 3,13 €/);assert.equal(rows.filter(e=>e.text.startsWith('Bienestar')).length,1);assert.equal(clase(sinMeta,'medidor').length,0);assert.match(sinMeta.text,/Falta el dato/);assert.doesNotMatch(sec.text,/Coste medio de producto|Máximo 7 €/);
 });
 test('north star y cuatro bloques usan filas; nombre abre persona; no admin sin empresa',async()=>{
  const {get,context}=await render({data:{...negocio,kpis:[{...k,objetivo:1,personas:['julia','esther']}],north_star:{nombre:'North star',valor:2372,meta:7150}}}),res=get('resumen');
- assert.equal(clase(res.children[0],'medidor').length,1);assert.equal(clase(res.children[0],'raya-meta')[0].style.left,'90%');assert.match(res.text,/Julia · Esther/);
+ assert.equal(clase(res.children[0],'medidor').length,1);assert.equal(clase(res.children[0],'raya-meta')[0].style.left,'90%');assert.match(res.text,/Julia.*Esther/);
  const button=descendants(res).find(e=>e.tag==='button'&&e.text===k.nombre);button.onclick();assert.equal(runInNewContext('seleccion',context),'julia');
  const individual=await render({data:{todo:false,persona:'julia',north_star:{nombre:'Secreto',valor:1,meta:2},kpis:[k]}});assert.equal(individual.get('resumen').children.length,0);assert.equal(individual.get('manual').children.length,0);assert.equal(individual.get('vacantes').children.length,0);
 });
@@ -154,13 +151,13 @@ test('north star y cuatro bloques usan filas; nombre abre persona; no admin sin 
 test('facturación suma Q1 y conserva la nota parcial plegada; envío máximo',async()=>{
  const vistas={okr_facturacion_neta:[{ym:'2026-12',total:999},{ym:'2027-01',total:100},{ym:'2027-02',total:200},{ym:'2027-04',total:999}],okr_coste_envio:[{ym:'2027-01',coste_envio:3.5}]};
  const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas})})}),rows=descendants(empresa(get('resumen'))).filter(e=>e.tag==='article');
- assert.match(visible(rows[0]),/Hoy 300 €.*Meta 408.000 €/);assert.doesNotMatch(visible(rows[0]),/parcial/);assert.match(rows[0].text,/mes en curso es parcial/);assert.equal(clase(rows[1],'raya-meta')[0].style.left,'70%');assert.ok(parseFloat(clase(rows[1],'relleno')[0].style.width)>70);
+ assert.match(visible(rows[0]),/Hoy 300 €.*Meta 408.000 €/);assert.doesNotMatch(visible(rows[0]),/parcial/);assert.match(rows[0].text,/mes en curso es parcial/);assert.equal(rows.length,1);assert.doesNotMatch(empresa(get('resumen')).text,/Coste por envío/);
 });
 
 test('tres bloques en orden, títulos de dirección, vacíos ocultos y resumen salud',async()=>{
  const salud=[{id:'roturas',nombre:'Roturas',unidad:'',valor:0,umbral:0,sentido:'max',estado:'en_rango',personas:['valentina']}];
  const d={persona:'valentina',kpis:[k],salud,dia_a_dia:[{id:'coste_envio',nombre:'Coste por envío',q1:null,meta_2027:2.99,sentido:'max',unidad:'€',agregacion:'ultimo',serie:[]}]};
- for(const todo of [false,true]){const {get}=await render({data:{...d,todo}});assert.equal(get('tarjetas').children[0].text,todo?'Objetivos (OKR)':'Mis objetivos (OKR)');assert.equal(get('salud').children[0].text,'Lo que no puede fallar (health metrics)');assert.equal(get('diario').children[0].text,todo?'Día a día (KPIs)':'Mi día a día (KPIs)');assert.match(get('diario').text,/Meta de 2027: máx\. 2,99 €/);assert.equal(clase(get('diario'),'medidor').length,0);}
+ for(const todo of [false,true]){const {get}=await render({data:{...d,todo}});assert.equal(get('tarjetas').children[0].text,'Objetivos (OKR)');assert.equal(get('salud').children[0].text,'Lo que no puede fallar (health metrics)');assert.equal(get('diario').children[0].text,todo?'Día a día (KPIs)':'Mi día a día (KPIs)');assert.match(get('diario').text,/Meta de 2027: máx\. 2,99 €/);assert.equal(clase(get('diario'),'medidor').length,0);}
  assert.ok(html.indexOf('<div id="tarjetas"')<html.indexOf('<section id="salud"'));assert.ok(html.indexOf('<section id="salud"')<html.indexOf('<section id="diario"'));
  const {get}=await render({data:{persona:'valentina',arranque:false,kpis:[],salud,dia_a_dia:[]}});assert.equal(get('tarjetas').children.length,0);assert.equal(get('diario').children.length,0);assert.equal(get('frase').text,'1 de 1 en rango');assert.match(get('salud').text,/Hoy 0 · Máximo 0/);assert.equal(clase(get('salud'),'medidor').length,0);
  const empty=await render({data:{persona:'esther',kpis:[],salud:[],dia_a_dia:[]}});assert.equal(empty.get('salud').children.length,0);
