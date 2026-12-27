@@ -26,3 +26,10 @@ test('pocos casos y sin datos quedan grises y fuera del recuento',async()=>{
 test('TrustScore global muestra total de opiniones y no usa ese n como muestra mensual',async()=>{
  for(const n of [1075,4]){const {get}=await render([{...good,id:'trustpilot_global',unidad:'de 5',meta:{valor:4.5,sentido:'min'},serie:[{valor:4.3,n,d:0,en_curso:true}]}],'trustpilot_global');const h=get('app').innerHTML;assert.match(h,/<strong>4,3 de 5<\/strong>/);assert.match(h,/Este mes 4,3 de 5/);assert.match(h,new RegExp(n+' opiniones en total'));assert.match(h,/0 de 1 objetivos en meta/);assert.doesNotMatch(h,/Pocos casos/);assert.match(h,/TrustScore diario/);}
 });
+test('detalle conserva la pantalla, vuelve a objetivos y ofrece periodos naturales',async()=>{
+ const {get,context}=await render([good],'healthy');assert.match(html,/← Volver a objetivos/);assert.match(get('rangos').innerHTML,/Este mes.*Trimestre/);assert.doesNotMatch(get('rangos').innerHTML,/30 días|90 días/);
+ const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}),mes=hoy.slice(0,7),inicio=hoy.slice(0,4)+'-'+String(Math.floor((+hoy.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01';
+ context.fixture={diario:[{dia:inicio,valor:1},{dia:mes+'-01',valor:2},{dia:hoy,valor:3},{dia:'2000-01-01',valor:4}]};
+ const mensual=runInNewContext('dias=30;serie(fixture)',context);assert.ok(mensual.every(v=>v.dia>=mes+'-01'));
+ const trimestral=runInNewContext('dias=90;serie(fixture)',context);assert.equal(trimestral[0].dia,inicio);assert.equal(trimestral.some(v=>v.dia==='2000-01-01'),false);
+});
