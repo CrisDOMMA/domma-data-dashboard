@@ -1,6 +1,8 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis objetivos · DOMMA</title><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
 :root{color:#101637;background:#F8F7F5;font:18px 'Instrument Sans',sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:24px}h1{color:#F8F1E7;background:#1C296A;font-size:32px;padding:28px;border-radius:12px}svg{width:100%;height:auto}svg text{font-size:14px;fill:#1C296A}.mini{padding:16px}#diario,#salud{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}#diario h2,#salud h2{grid-column:1/-1}.fila{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px;border-bottom:1px solid #ddd}h2{font-size:23px}h3{font-size:20px;margin-top:0}p{line-height:1.55}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px}article{padding:24px;border-radius:16px;background:white;border:1px solid #e6e3de}strong.cifra{letter-spacing:-.02em;font-weight:500;display:block;font-size:36px;color:#1C296A;margin:20px 0}small,.small{font-size:16px;line-height:1.5}button,input,select{font:inherit;padding:12px;border:1px solid #1C296A;border-radius:8px;max-width:100%;background:white;color:#101637}button{cursor:pointer;background:#1C296A;color:white}label{display:block;margin:12px 0}select{margin-bottom:20px}.barra{height:12px;background:#F7E6D3;border-radius:8px;position:relative;margin:16px 0}.barra span{display:block;max-width:100%;height:100%;background:#027775;border-radius:8px}.barra:after{content:'';position:absolute;right:0;top:-4px;height:20px;border-right:2px solid #1C296A}.estado{padding:10px;border-radius:8px;background:#F8F7F5}.bien{background:#e2f1ef;color:#027775}.cerca{background:#FF9D76}.mal{background:#fce5e4;color:#a52c2a}details{margin-top:20px}summary{cursor:pointer}.faltan{font-weight:600}form{background:#F7E6D3;padding:24px;border-radius:16px;margin:24px 0}#estado:empty{display:none}a{color:#1C296A}
-h1{font-weight:500;letter-spacing:-.02em;margin:0 0 20px}article h3{margin-bottom:4px;font-weight:600}article>p{margin:8px 0}article>.small{color:#4b5068}strong.cifra{font-size:44px;margin:14px 0 2px;line-height:1.1}.meta{margin:0 0 10px}.estado{display:inline-block;border-radius:999px;padding:6px 16px;font-size:16px;margin:8px 0}.cerca{background:#FBE3D6;color:#7a3410}.aviso{background:#F7E6D3;border-radius:12px;padding:12px 16px}#selector{margin:16px 0}#selector button{background:white;color:#1C296A;border-radius:999px;margin:0 8px 8px 0;padding:10px 20px}#selector button[aria-pressed=true]{background:#1C296A;color:#F7E6D3}#resumen section{background:white;border:1px solid #e6e3de;border-radius:16px;padding:20px 24px;margin-bottom:20px}#resumen h2{margin:0 0 8px}#resumen h2 button{background:none;border:0;color:#1C296A;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px}.fila{display:grid;grid-template-columns:1fr auto 190px 210px;gap:20px;padding:12px 0;border-bottom:1px solid #eee}.fila:last-child{border:0}.fila b{font-weight:600;text-align:right}.fila .estado{margin:0;justify-self:start}@media(max-width:700px){main{padding:16px}.fila{grid-template-columns:1fr auto;gap:4px 12px}}article .fila{grid-template-columns:minmax(0,1fr) auto;gap:8px}article .fila>a{grid-column:1/-1}.fila>*{min-width:0;overflow-wrap:anywhere}#periodos{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}#periodos button[aria-pressed=false]{background:white;color:#1C296A}.ind{padding:10px 0;border-top:1px solid #eee}.ind a{color:#1C296A;display:block;text-underline-offset:3px}.indl{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:2px}.ind .estado{margin:6px 0 0;font-size:14px;padding:4px 12px}.fila.neg{grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr) auto 170px 200px;align-items:center}.fila.neg button{background:none;border:0;padding:0;color:#1C296A;text-align:left;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}details>summary{cursor:pointer;margin:10px 0 4px;font-weight:600}@media(max-width:700px){.fila.neg{grid-template-columns:1fr auto}}</style><main><h1 id="saludo">Mis objetivos</h1><p id="frase"></p><p id="estado" role="status" aria-live="polite"></p><div id="selector"></div><div id="periodos"></div><p id="referencia"></p><div id="resumen"></div><div id="tarjetas" class="grid"></div><section id="diario"></section><section id="salud"></section><section id="vacantes"></section><section id="manual"></section></main><script>
+h1{font-weight:500;letter-spacing:-.02em;margin:0 0 20px}article h3{margin-bottom:4px;font-weight:600}article>p{margin:8px 0}article>.small{color:#4b5068}strong.cifra{font-size:44px;margin:14px 0 2px;line-height:1.1}.meta{margin:0 0 10px}.estado{display:inline-block;border-radius:999px;padding:6px 16px;font-size:16px;margin:8px 0}.cerca{background:#FBE3D6;color:#7a3410}.aviso{background:#F7E6D3;border-radius:12px;padding:12px 16px}#selector{margin:16px 0}#selector button{background:white;color:#1C296A;border-radius:999px;margin:0 8px 8px 0;padding:10px 20px}#selector button[aria-pressed=true]{background:#1C296A;color:#F7E6D3}#resumen section{background:white;border:1px solid #e6e3de;border-radius:16px;padding:20px 24px;margin-bottom:20px}#resumen h2{margin:0 0 8px}#resumen h2 button{background:none;border:0;color:#1C296A;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px}.fila{display:grid;grid-template-columns:1fr auto 190px 210px;gap:20px;padding:12px 0;border-bottom:1px solid #eee}.fila:last-child{border:0}.fila b{font-weight:600;text-align:right}.fila .estado{margin:0;justify-self:start}@media(max-width:700px){main{padding:16px}.fila{grid-template-columns:1fr auto;gap:4px 12px}}article .fila{grid-template-columns:minmax(0,1fr) auto;gap:8px}article .fila>a{grid-column:1/-1}.fila>*{min-width:0;overflow-wrap:anywhere}#periodos{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}#periodos button[aria-pressed=false]{background:white;color:#1C296A}.ind{padding:10px 0;border-top:1px solid #eee}.ind a{color:#1C296A;display:block;text-underline-offset:3px}.indl{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:2px}.ind .estado{margin:6px 0 0;font-size:14px;padding:4px 12px}.fila.neg{grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr) auto 170px 200px;align-items:center}.fila.neg button{background:none;border:0;padding:0;color:#1C296A;text-align:left;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}details>summary{cursor:pointer;margin:10px 0 4px;font-weight:600}@media(max-width:700px){.fila.neg{grid-template-columns:1fr auto}}
+#tarjetas,.grid{display:flex;flex-direction:column;gap:20px}.objetivo{width:100%;color:#101637}.cabecera-objetivo{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.cabecera-objetivo h3,.cabecera-objetivo a,.cabecera-objetivo button{font:600 18px 'Instrument Sans',sans-serif;color:#101637;margin:0}.cabecera-objetivo button{background:none;border:0;padding:0;text-align:left;text-decoration:underline}.nombre-objetivo{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0}.responsables{font-size:14px}.objetivo+.objetivo{margin-top:20px}.frase-meta{margin:0;text-align:right;color:#101637}.medidor{height:28px;border-radius:8px;background:#eeeae4;position:relative;margin:22px 0 12px}.relleno{height:100%;border-radius:8px}.raya-meta{position:absolute;width:3px;background:#101637;top:-6px;bottom:-6px;transform:translateX(-50%)}.lecturas{position:relative;min-height:32px;font-size:16px}.lectura-meta{position:absolute;top:0;transform:translateX(-50%);width:20%;text-align:center;overflow-wrap:anywhere}.periodo-dato{display:block;font-size:13px}.marca-ritmo{position:absolute;width:1px;background:#777;top:0;bottom:0}.etiqueta-ritmo{position:absolute;top:100%;white-space:nowrap;max-width:100%;font-size:12px;color:#101637;background:white}.con-ritmo{margin-bottom:28px}.ind .medidor{height:14px}.ind .lecturas{position:static}.ind .lectura-meta{position:static;transform:none;width:auto;text-align:left}.ind .lectura-meta:before{content:' · '}.objetivo details{margin-top:16px}.objetivo details p{color:#101637} @media(max-width:699px){.cabecera-objetivo{flex-direction:column;gap:6px}.frase-meta{text-align:left}.lecturas{font-size:14px}.responsables{display:block}.nombre-objetivo{display:block}.objetivo{padding:18px 12px}.lecturas{min-height:48px}}
+</style><main><h1 id="saludo">Mis objetivos</h1><p id="frase"></p><p id="estado" role="status" aria-live="polite"></p><div id="selector"></div><div id="periodos"></div><p id="referencia"></p><div id="resumen"></div><div id="tarjetas" class="grid"></div><section id="diario"></section><section id="salud"></section><section id="vacantes"></section><section id="manual"></section></main><script>
 const API='https://domma-atc.cristina-ed1.workers.dev';
 (function(){const m=location.hash.match(/token=([^&]+)/);if(m){try{localStorage.setItem('domma_analytics_token',decodeURIComponent(m[1]));}catch{}history.replaceState(null,'',location.pathname+location.search);}})();
 let token='';try{token=localStorage.getItem('domma_analytics_token')||'';}catch{}
@@ -34,30 +36,47 @@ function grafica(k){
  if(suma&&daily.length&&!(p.arranque&&vista==='trimestre')){const hoy=Date.parse(p.hoy),ayer=new Date(hoy-86400000).toISOString().slice(0,10),inicio=new Date(hoy-7*86400000).toISOString().slice(0,10);box.append(nodo('p','Ayer: '+numero(daily.find(v=>v.dia===ayer)?.valor||0)+' · Últimos 7 días: '+numero(daily.filter(v=>v.dia>=inicio&&v.dia<p.hoy).reduce((a,v)=>a+v.valor,0)),'small'));}
  return box;
 }
-function tarjeta(k){
- const a=nodo('article'),p=k.progreso||{estado:'sin_dato'},v=p.valor,suma=k.agregacion==='suma'&&k.sentido==='min',hito=k.unidad==='hito'||k.id==='paises';
- a.append(nodo('h3',k.nombre),nodo('p',k.ayuda||k.como_se_mide,'small'));
- if(v!=null||!k.aviso)a.append(nodo('strong',v==null?'Falta el dato':formato(v,k),'cifra'));
- if(k.mes_dato&&v!=null){const mes=new Date(k.mes_dato+'-15T12:00Z').toLocaleDateString('es-ES',{month:'long'});a.append(nodo('p',(p.arranque&&suma&&vista==='trimestre'?'Octubre a diciembre (referencia)':p.arranque||!suma?(k.mes_dato===p.hoy.slice(0,7)&&k.id!=='mensual_mes3'?'En lo que va de '+mes:'Dato de '+mes):vista==='mes'?'Este mes':'Este trimestre'),'small meta'));}
- if(hito||typeof p.objetivo!=='number')a.append(nodo('p','Meta de este trimestre: '+textoMeta(k,p)));
- else if(p.arranque&&suma){a.append(nodo('p','Meta enero a marzo: '+formato(k.q1??p.objetivo,k)+' (unas '+formato(Math.round((k.q1??p.objetivo)/3),k)+' al mes)','faltan'));if(k.ultimos_3_meses?.valor!=null)a.append(nodo('p','De septiembre a noviembre: '+formato(k.ultimos_3_meses.valor,k)));}
- else a.append(nodo('p',(p.referencia_mensual?'Referencia mensual (Q1 / 3): ':'Meta: ')+textoMeta(k,p)+(p.mensual?' al mes':''),'faltan'));
- if(v!=null&&typeof p.objetivo==='number'){
- if(p.arranque&&!suma){const f=k.sentido==='max'?v-p.objetivo:p.objetivo-v,mensual=['cupones_codigos','trustpilot_nuevas'].includes(k.id);if(!mensual)a.append(nodo('p',f<=0?'Ya estás en la meta. Toca mantenerla.':(k.sentido==='max'?'Hay que bajar ':'Hay que subir ')+(k.unidad==='%'?numero(Math.round(f*10)/10)+' puntos.':formato(Math.round(f*100)/100,k).replace(' de cada 100','')+'.')));}
- else if(!p.arranque&&p.estado!=='pocos_casos'&&p.faltan>0)a.append(nodo('p',(k.sentido==='max'?(p.mensual?'Por encima del ritmo: ':'Hay que bajar '):'Te faltan ')+(k.unidad==='%'?numero(Math.round(p.faltan*10)/10)+' puntos.':formato(Math.round(p.faltan*100)/100,k).replace(' de cada 100','')+'.')+(p.ritmo!=null?' Son '+formato(Math.ceil((p.ritmo_semana??p.ritmo)*10)/10,k)+(p.ritmo_semana!=null?' por semana.':' al día.')+' Quedan '+p.quedan+' días.':''),'faltan'));
- }
- if(!(k.aviso&&v==null))a.append(pastilla(p));
- if(k.id==='cancelacion'&&k.meses_cerrados?.valor!=null)a.append(nodo('p','Media de los meses cerrados: '+formato(k.meses_cerrados.valor,k),'small'));
- if(k.aviso)a.append(nodo('p',k.aviso,'aviso'));
- a.id='objetivo-'+k.id;
- if(typeof (k.meta_2027??k.anio)==='number')a.append(nodo('p','Meta de 2027: '+formato(k.meta_2027??k.anio,k),'small'));
- if((k.hijos?.length||k.desgloses?.length)){const mueve=nodo('details');mueve.open=true;mueve.append(nodo('summary','Lo que lo mueve'));for(const h of [...(k.hijos||[]),...(k.desgloses||[])])mueve.append(indicador(h));a.append(mueve);}
- a.append(grafica(k));
- if(p.aviso||k.error)a.append(nodo('p','Dato sin actualizar: mira la fecha de abajo.','small'));
- const d=nodo('details');d.append(nodo('summary','Cómo se mide'),nodo('p',k.como_se_mide),nodo('p','Fuente: '+k.fuente),nodo('p','Punto de partida: '+k.hoy_inicial),nodo('p','Q1 en firme. El resto, orientativo.'));
- for(const q of [1,2,3,4])d.append(nodo('p','Q'+q+': '+(k['q'+q]==null?'Sin fijar':formato(k['q'+q],k))));a.append(d);
- if(k.id==='trustpilot_nuevas'&&k.ultima_opinion)a.append(nodo('p','Última opinión: '+new Date(k.ultima_opinion).toLocaleDateString('es-ES'),'small'));
- const fecha=new Date(k.actualizado);a.append(nodo('p','Actualizado '+(Number.isFinite(fecha.getTime())&&fecha.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})===new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})?'hoy · ':'')+(Number.isFinite(fecha.getTime())?fecha.toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}):'sin dato'),'small'));return a;
+function fraseObjetivo(k,p){
+ const v=p.valor,m=p.objetivo;
+ if(k.unidad==='hito'||k.id==='paises')return typeof m==='string'?m:typeof v==='string'?v:'Por medir';
+ if(!Number.isFinite(v))return 'Falta el dato';
+ if(!Number.isFinite(m))return typeof m==='string'?m:'Por medir';
+ const cumple=k.sentido==='max'?v<=m:v>=m;
+ if(cumple)return 'En meta';
+ if(k.sentido!=='max'&&v>0&&m>=1.8*v&&m<=2.3*v)return 'Hay que hacer el doble';if(k.sentido!=='max'&&v>0&&m>2.3*v)return 'Hay que multiplicar por '+Math.round(m/v);
+ const diferencia=Math.abs(m-v),cantidad=k.unidad==='%'?diferencia.toLocaleString('es-ES',{maximumFractionDigits:1})+' puntos':formato(Math.round(diferencia*100)/100,k);
+ return (k.sentido==='max'?'Sobran ':'Faltan ')+cantidad;
+}
+function filaObjetivo(k,p,{mini=false,titulo=null}={}){
+ const a=nodo(mini?'div':'article',null,mini?'ind objetivo':'objetivo'),cab=nodo('div',null,'cabecera-objetivo'),nombre=nodo('div',null,'nombre-objetivo');
+ nombre.append(titulo||nodo('h3',k.nombre));if(k.responsables)nombre.append(nodo('small',k.responsables,'responsables'));
+ cab.append(nombre,nodo('p',fraseObjetivo(k,p),'frase-meta'));a.append(cab);
+ if(!Number.isFinite(p.valor)||!Number.isFinite(p.objetivo)||p.objetivo<=0||k.unidad==='hito'||k.id==='paises')return a;
+ const posicion=k.sentido==='max'?70:90,cumple=k.sentido==='max'?p.valor<=p.objetivo:p.valor>=p.objetivo;
+ const barra=nodo('div',null,'medidor'),relleno=nodo('div',null,'relleno'),raya=nodo('span',null,'raya-meta');
+ barra.setAttribute('role','img');barra.setAttribute('aria-label',k.nombre+': hoy '+formato(p.valor,k)+', meta '+formato(p.objetivo,k));
+ relleno.style.width=Math.max(0,Math.min(100,p.valor/p.objetivo*posicion))+'%';relleno.style.background=cumple?'#38845b':k.sentido==='max'?'#b5453f':'#c08a36';raya.style.left=posicion+'%';barra.append(relleno,raya);
+ if(!p.arranque&&k.agregacion==='suma'&&Number.isFinite(p.transcurridos)&&p.total>0){const ritmo=nodo('span',null,'marca-ritmo');ritmo.style.left=Math.max(0,Math.min(1,p.transcurridos/p.total))*posicion+'%';const etiqueta=nodo('span','aquí deberías ir hoy','etiqueta-ritmo');etiqueta.style.left='clamp(0px, '+ritmo.style.left+', calc(100% - 170px))';barra.append(ritmo,etiqueta);barra.className+=' con-ritmo';}
+ const lecturas=nodo('div',null,'lecturas'),hoy=nodo('span','Hoy '+formato(p.valor,k)),meta=nodo('span',(!mini&&k.sentido==='max'?'Máximo ':'Meta ')+formato(p.objetivo,k),'lectura-meta');meta.style.left=posicion+'%';
+ if(p.arranque){const periodo=k.agregacion==='suma'&&vista==='trimestre'?'oct–dic':k.mes_dato?MES[+k.mes_dato.slice(5,7)-1]:null;if(periodo)hoy.append(nodo('small',periodo,'periodo-dato'));}
+ lecturas.append(hoy,meta);a.append(barra,lecturas);return a;
+}
+function tarjeta(k,titulo=null){
+ const p=k.progreso||{},a=filaObjetivo(k,p,{titulo});a.id='objetivo-'+k.id;
+ const d=nodo('details');d.append(nodo('summary','Ver detalle'));
+ if(k.ayuda)d.append(nodo('p',k.ayuda));
+ if(p.referencia_mensual)d.append(nodo('p','Referencia mensual (Q1 / 3).'));
+ if(p.arranque&&k.agregacion==='suma')d.append(nodo('p','Meta enero a marzo: '+formato(k.q1??p.objetivo,k)));
+ if(typeof(k.meta_2027??k.anio)==='number')d.append(nodo('p','Meta de 2027: '+formato(k.meta_2027??k.anio,k)));
+ if(k.ultimos_3_meses?.valor!=null)d.append(nodo('p','De septiembre a noviembre: '+formato(k.ultimos_3_meses.valor,k)));
+ if(k.hijos?.length||k.desgloses?.length){d.append(nodo('h4','Lo que lo mueve'));for(const h of [...(k.hijos||[]),...(k.desgloses||[])])d.append(indicador(h));}
+ d.append(grafica(k));
+ for(const aviso of [k.aviso,p.aviso,k.error])if(aviso)d.append(nodo('p',aviso));
+ if(k.id==='cancelacion'&&k.meses_cerrados?.valor!=null)d.append(nodo('p','Media de los meses cerrados: '+formato(k.meses_cerrados.valor,k)));
+ d.append(nodo('h4','Cómo se mide'),nodo('p',k.como_se_mide),nodo('p','Fuente: '+(k.fuente||'Falta el dato')),nodo('p','Punto de partida: '+(k.hoy_inicial??'Falta el dato')),nodo('p','Q1 en firme. El resto, orientativo.'));
+ for(const q of [1,2,3,4])d.append(nodo('p','Q'+q+': '+(k['q'+q]==null?'Sin fijar':formato(k['q'+q],k))));
+ if(k.ultima_opinion)d.append(nodo('p','Última opinión: '+new Date(k.ultima_opinion).toLocaleDateString('es-ES')));
+ const fecha=new Date(k.actualizado);d.append(nodo('p','Actualizado '+(Number.isFinite(fecha.getTime())?fecha.toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}):'sin dato')));a.append(d);return a;
 }
 function datoIndicador(k){
  const serie=(k.serie||[]).filter(v=>v.valor!=null),hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}),mes=hoy.slice(0,7),inicio=hoy<'2027-01-01'?'2026-10':hoy.slice(0,4)+'-'+String(Math.floor((+hoy.slice(5,7)-1)/3)*3+1).padStart(2,'0');
@@ -70,21 +89,18 @@ function datoIndicador(k){
  return filas.at(-1);
 }
 function indicador(k){
- const row=nodo('div',null,'ind'),v=datoIndicador(k),meta=k.meta||{valor:k.q1,sentido:k.sentido},p={estado:'sin_dato'};
- const link=nodo('a',k.nombre);link.href='/atc/?embed=1#kpi='+encodeURIComponent(k.id);
- if(v.valor!=null)p.estado=typeof meta.valor!=='number'?'sin_objetivo':v.d!=null&&v.d<10?'pocos_casos':(meta.sentido==='max'?v.valor<=meta.valor:v.valor>=meta.valor)?'en_meta':'por_debajo';
- const partes=[];
- if(v.n!=null&&v.d!=null&&k.unidad==='%')partes.push(numero(v.n)+' de '+numero(v.d));
- partes.push(typeof meta.valor==='number'?'Meta: '+(meta.sentido==='max'&&meta.valor>0?'máx. ':'')+formato(meta.valor,k):typeof meta.valor==='string'?'Meta: '+meta.valor.toLowerCase():k.id==='satisfaccion'?'Meta: medir la base':'Sin meta');
- const linea=nodo('div',null,'indl');linea.append(nodo('b',v.valor==null?'Sin dato':formato(v.valor,k)),nodo('span',partes.join(' · '),'small'));
- row.append(link,linea);if(v.valor!=null&&p.estado!=='sin_objetivo'&&!(arranqueGlobal&&'q1' in k))row.append(pastilla(p));return row;
+ const v=datoIndicador(k),meta=k.meta||{valor:k.q1,sentido:k.sentido},link=nodo('a',k.nombre);link.href='/atc/?embed=1#kpi='+encodeURIComponent(k.id);
+ const row=filaObjetivo({...k,sentido:meta.sentido},{valor:v.valor,objetivo:meta.valor,arranque:arranqueGlobal},{mini:true,titulo:link});
+ if(v.n!=null&&v.d!=null)row.append(nodo('small',numero(v.n)+' de '+numero(v.d)));
+ if(k.meta_2027!=null)row.append(nodo('small','Meta de 2027: '+formato(k.meta_2027,k)));
+ return row;
 }
 const EMPRESA_API='https://domma-bi-sync.cristina-ed1.workers.dev';
-const METAS_2027={facturacion:{q1:408000,anual:2870000},kr4:{q1:500,anual:3200},kr6b:null,kr7:{q1:420,anual:2520},kr11:{q1:43,anual:46},coste_envio:{anual:2.99},coste_producto:{anual:7,productos:{'Equilibrio':3.86,'Descanso':3.43,'En Forma':9.85,'Deseo':10.03,'Bienestar Intimo':3.13}}};
+const METAS_2027={facturacion:{q1:408000,anual:2870000},kr4:{q1:500,anual:3200},kr6b:null,kr7:{q1:420,anual:2520},kr11:{q1:43,anual:46},coste_envio:{anual:2.99},coste_producto:{productos:{'Equilibrio':3.86,'Descanso':3.43,'En Forma':9.85,'Deseo':10.03,'Bienestar Intimo':3.13}}};
 const RESULTADOS=[
  {id:'facturacion',vista:'okr_facturacion_neta',nombre:'Facturación neta',campo:'total',unidad:'€',def:'Shopify net_sales + B2B sin IVA ni portes. Amazon pendiente de fase 2.',columnas:['shopify','b2b','total']},
  {id:'coste_envio',vista:'okr_coste_envio',nombre:'Coste por envío',responsable:'Valentina',campo:'coste_envio',unidad:'€',trimestral:true,def:'Factura de Amphora sin IVA / envíos. Incluye transporte, preparación, cajas, almacenaje y devoluciones. Menos es mejor: mejora el margen operativo.',columnas:['coste','envios','ventas','coste_envio','pct_ventas']},
- {id:'coste_producto',vista:'okr_coste_producto',nombre:'Coste medio de producto por unidad',responsable:'Producto',campo:'coste_medio',unidad:'€',trimestral:true,def:'Media de las facturas de fábrica del año, sin IVA, con envases y recargos. Cesta fija de 2026, para medir precio y no mezcla de ventas. Faltan Calma y Reset. Menos es mejor.',columnas:['coste_medio','base_2026','variacion_pct']}
+ {id:'coste_producto',vista:'okr_coste_producto',nombre:'Coste por producto',responsable:'Producto',campo:'coste_medio',unidad:'€',trimestral:true,def:'Media de las facturas de fábrica del año, sin IVA, con envases y recargos. Cesta fija de 2026, para medir precio y no mezcla de ventas. Faltan Calma y Reset. Menos es mejor.',columnas:['coste_medio','base_2026','variacion_pct']}
 ];
 
 const LABELS_EMPRESA={ym:'Mes',shopify:'Shopify',b2b:'B2B',total:'Total',organicas:'Orgánicas',total_primeros:'Primeros pedidos',pct:'%',sin_dato:'Sin dato',altas:'Altas',contratos:'Contratos',renovadas:'Renovadas',altas_total:'Altas totales',altas_nuevas:'Nuevas',compra_unica_convertida:'Compra única convertida',ex_suscriptora_vuelve:'Ex suscriptora que vuelve',segundo_contrato:'Segundo contrato',altas_base:'Desde la base (KR7)',mrr_fin:'MRR fin',subs_fin:'Contratos fin',precio_contrato_con_iva:'€/contrato con IVA',precio_contrato_sin_iva:'€/contrato sin IVA',billing_interval:'Intervalo',billing_interval_count:'Cada',status:'Estado',precio_por_ciclo:'Precio medio/ciclo',mrr_medio:'MRR medio',trimestre:'Trimestre',coste:'Coste (€)',envios:'Envíos',ventas:'Ventas (€)',coste_envio:'€/envío',pct_ventas:'% de ventas',trimestre_coste_envio:'€/envío',trimestre_pct_ventas:'% de ventas',trimestre_meses:'Meses con factura (de 3)',coste_medio:'Coste medio (€)',base_2026:'Base 2026 (€)',variacion_pct:'Variación frente a 2026 (%)',producto:'Producto',coste_anio:'Coste del año (€)',coste_2026:'Coste 2026 (€)',meta_2027:'Meta fin 2027 (€)'};
@@ -98,30 +114,24 @@ function pintarEmpresa(){
  sec.setAttribute('aria-busy',String(empresaEstado==='cargando'));
  if(empresaEstado==='error'){const p=nodo('p','No se pudo cargar. '),b=nodo('button','Reintentar');b.onclick=()=>cargarEmpresa();p.append(b);sec.append(p);return;}
  if(empresaEstado!=='listo'){sec.append(nodo('p','Cargando…'));return;}
- sec.append(nodo('p','Fuentes actualizadas cada día. El mes en curso es parcial; las metas trimestrales y anuales no son metas mensuales.','small'));
- const grid=nodo('div',null,'grid');sec.append(grid);
+ const orden=rows=>[...rows].sort((a,b)=>String(a.ym||'').localeCompare(String(b.ym||''))),valido=v=>typeof v==='number'&&Number.isFinite(v);
  for(const k of resultadosEmpresa){
- const rows=empresaDatos.vistas[k.vista]||[],conDato=k.trimestral?rows.filter(r=>r[k.campo]!=null):rows,ultimo=conDato.at(-1),anterior=conDato.at(-2),valor=ultimo?.[k.campo];
- const a=nodo('article'),titulo=k.nombre.replace(/^(KR4|KR6b|Operaciones|Producto) · /,'');
- a.append(nodo('h3',titulo),nodo('strong',fmtEmpresa(valor)+(valor!=null&&Number.isFinite(Number(valor))&&k.unidad?' '+k.unidad:''),'cifra'),nodo('p',metaEmpresa(k),'meta'));
- a.append(nodo('p',valor==null||!Number.isFinite(Number(valor))?'Falta el dato':k.trimestral?'Se mide por trimestre':k.id==='kr6b'?'Medir · sin meta numérica':'Último mes (en curso)','estado'));
- if(['facturacion','kr4'].includes(k.id)){
- const sum=rs=>rs.some(r=>r[k.campo]==null||!Number.isFinite(Number(r[k.campo])))?null:rs.reduce((s,r)=>s+Number(r[k.campo]||0),0),anual=rows.filter(r=>r.ym.startsWith('2027-')),q1=anual.filter(r=>r.ym<='2027-03');
- if(!anual.length)a.append(nodo('p','Seguimiento de metas desde enero de 2027.','small'));
- else a.append(nodo('p','Acumulado Q1: '+fmtEmpresa(q1.length?sum(q1):null)+' / '+fmtEmpresa(METAS_2027[k.id].q1)+' · Año: '+fmtEmpresa(sum(anual))+' / '+fmtEmpresa(METAS_2027[k.id].anual),'small'));
+ const rows=orden(empresaDatos.vistas[k.vista]||[]);
+ if(k.id==='coste_producto'){
+ const bloque=nodo('div');bloque.append(nodo('h3','Coste por producto'));
+ const clave=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),metas=METAS_2027.coste_producto.productos,productos=new Map();
+ for(const nombre of Object.keys(metas))productos.set(clave(nombre),{nombre:nombre==='Bienestar Intimo'?'Bienestar Íntimo':nombre,meta:metas[nombre]});
+ for(const r of rows)for(const p of r.productos||[]){const id=clave(p.producto),actual=productos.get(id)||{nombre:p.producto};if(valido(p.coste_anio)){actual.valor=p.coste_anio;actual.mes=r.ym;}productos.set(id,actual);}
+ for(const p of productos.values()){const a=filaObjetivo({nombre:p.nombre,unidad:'€',sentido:'max'},{valor:p.meta==null?null:p.valor,objetivo:p.meta});const d=nodo('details');d.append(nodo('summary','Ver detalle'),nodo('p','Media de las facturas de fábrica del año, sin IVA, con envases y recargos.'),nodo('p','Coste del año sin IVA. Última fila con dato: '+(p.mes||'Falta el dato')));a.append(d);bloque.append(a);}sec.append(bloque);continue;
  }
- const d=nodo('details');d.append(nodo('summary','Cómo se mide'),nodo('p',k.def));if(k.responsable)d.append(nodo('p','Responsable: '+k.responsable));
- if(k.id==='kr4'||k.id==='kr6b')d.append(nodo('small',k.id==='kr4'?'KR4':'KR6b'));
- d.append(nodo('p','Último mes · '+(ultimo?.ym??'Falta el dato')+': '+fmtEmpresa(valor)),nodo('p','Mes anterior · '+(anterior?.ym??'Falta el dato')+': '+fmtEmpresa(anterior?.[k.campo])));
- // Desgloses originales, creados como texto para todos los campos de la API.
- const tabla=(filas,cols)=>{const t=nodo('table'),head=nodo('tr');cols.forEach(c=>head.append(nodo('th',LABELS_EMPRESA[c]||c)));t.append(head);for(const r of filas){const tr=nodo('tr');cols.forEach(c=>tr.append(nodo('td',r[c]??'Falta el dato')));t.append(tr);}return t;};
- d.append(nodo('p','Serie mensual y desglose'),tabla(rows,['ym',...k.columnas]));
- if(k.id==='kr6b')d.append(nodo('p','Desglose de cohortes por plan'),tabla(rows.flatMap(r=>(r.planes||[]).map(p=>({ym:r.ym,...p}))),['ym','billing_interval','billing_interval_count','altas','contratos','renovadas','pct']));
- if(k.trimestral){const trimestres=new Map();rows.forEach(r=>{if(k.id==='coste_envio'&&!(r.trimestre_meses>0))return;trimestres.set(r.trimestre,r);});d.append(nodo('p','Por trimestre'),tabla([...trimestres.values()],k.id==='coste_envio'?['trimestre','trimestre_coste_envio','trimestre_pct_ventas','trimestre_meses']:['trimestre','coste_medio','variacion_pct']));
- if(k.id==='coste_producto')d.append(nodo('p','Meta de cada producto'),tabla((rows.at(-1)?.productos||[]).map(p=>({...p,meta_2027:METAS_2027.coste_producto.productos[p.producto],producto:p.producto==='Bienestar Intimo'?'Bienestar Íntimo':p.producto})),['producto','coste_2026','coste_anio','meta_2027']));}
- a.append(d);grid.append(a);
+ const ultimo=rows.filter(r=>valido(r[k.campo])).at(-1),q1=rows.filter(r=>r.ym>='2027-01'&&r.ym<='2027-03'),ref=rows.filter(r=>r.ym>='2026-10'&&r.ym<='2026-12'&&valido(r.total)),esRef=k.id==='facturacion'&&!q1.length&&ref.length>0,valor=k.id==='facturacion'?(q1.length&&q1.every(r=>valido(r.total))?q1.reduce((n,r)=>n+r.total,0):esRef?Math.round(ref.reduce((n,r)=>n+Number(r.total),0)):null):ultimo?.[k.campo],meta=k.id==='facturacion'?METAS_2027.facturacion.q1:METAS_2027.coste_envio.anual;
+ const a=filaObjetivo({...k,nombre:esRef?'Facturación neta del trimestre':k.nombre,sentido:k.id==='coste_envio'?'max':'min'},{valor,objetivo:meta}),d=nodo('details');if(esRef)a.append(nodo('p','Octubre a diciembre de 2026, con diciembre sin cerrar. La meta es de enero a marzo.','small'));d.append(nodo('summary','Ver detalle'),nodo('p',k.def),nodo('p','Fuentes actualizadas cada día. El mes en curso es parcial.'),nodo('p',metaEmpresa(k)));
+ if(k.responsable)d.append(nodo('p','Responsable: '+k.responsable));
+ if(k.id==='facturacion')d.append(nodo('p','Acumulado Q1: '+fmtEmpresa(valor)));
+ const tabla=nodo('table'),head=nodo('tr');for(const c of ['ym',...k.columnas])head.append(nodo('th',LABELS_EMPRESA[c]||c));tabla.append(head);for(const r of rows){const tr=nodo('tr');for(const c of ['ym',...k.columnas])tr.append(nodo('td',r[c]??'Falta el dato'));tabla.append(tr);}d.append(tabla);if(k.id==='coste_envio'){const trimestral=nodo('table'),head=nodo('tr'),cols=['trimestre','trimestre_coste_envio','trimestre_pct_ventas','trimestre_meses'];for(const c of cols)head.append(nodo('th',LABELS_EMPRESA[c]||c));trimestral.append(head);const trimestres=new Map();for(const r of rows)if(r.trimestre_meses>0)trimestres.set(r.trimestre,r);for(const r of trimestres.values()){const tr=nodo('tr');for(const c of cols)tr.append(nodo('td',r[c]??'Falta el dato'));trimestral.append(tr);}d.append(nodo('p','Por trimestre'),trimestral);}a.append(d);sec.append(a);
  }
 }
+
 async function cargarEmpresa(){
  if(empresaEstado==='cargando'||empresaEstado==='listo')return;
  empresaEstado='cargando';pintarEmpresa();
@@ -146,11 +156,11 @@ function pintar(d){
  limpiar($('selector'));limpiar($('resumen'));
  if(d.todo||d.personas)for(const p of [...(d.todo?['']:[]),...(d.personas||[])]){const b=nodo('button',nombres[p]||'Negocio');b.type='button';b.setAttribute('aria-pressed',String((seleccion||d.persona||'')===p));b.onclick=()=>{seleccion=p;cargar();};$('selector').append(b);}
  if(negocio){
- const n=d.north_star;if(n){const sec=nodo('section');sec.append(nodo('h2',n.nombre),nodo('strong',numero(n.valor),'cifra'),nodo('p','Meta 2027: '+numero(n.meta)),nodo('p',n.valor==null?'Falta el dato':'Faltan '+numero(Math.max(0,n.meta-n.valor))));for(const k of (d.desgloses||[]).filter(k=>k.objetivo===0))sec.append(indicador(k));$('resumen').append(sec);}
+ const n=d.north_star;if(n){const sec=nodo('section');sec.append(filaObjetivo({nombre:n.nombre,unidad:'',sentido:'min'},{valor:n.valor,objetivo:n.meta}));const extras=(d.desgloses||[]).filter(k=>k.objetivo===0);if(extras.length){const detalle=nodo('details');detalle.append(nodo('summary','Ver detalle'),nodo('h4','Lo que lo mueve'));for(const k of extras)detalle.append(indicador(k));sec.children[0].append(detalle);}$('resumen').append(sec);}
  empresaSeccion=nodo('section');empresaSeccion.setAttribute('aria-live','polite');$('resumen').append(empresaSeccion);pintarEmpresa();if(empresaEstado==='inicial')cargarEmpresa();
  const grupos={1:'Crecimiento digital',2:'Experiencia de clienta',3:'Nuevos canales digitales',4:'Innovación'};
- for(const [id,nombre] of Object.entries(grupos)){const sec=nodo('section');sec.append(nodo('h2',id+'. '+nombre));for(const k of d.kpis.filter(k=>(k.objetivo||1)===+id)){const q=k.progreso||{},fila=nodo('div',null,'fila'),link=nodo('button',k.nombre);link.onclick=()=>{seleccion=k.personas[0];foco=k.id;cargar();};fila.className='fila neg';fila.append(link,nodo('span',k.personas.map(p=>nombres[p]).join(' · '),'small'),nodo('b',q.valor==null?'—':formato(q.valor,k)),nodo('span',typeof k.q1==='number'?'Meta Q1: '+(k.sentido==='max'&&k.q1>0?'máx. ':'')+formato(k.q1,k):'','small'),pastilla(q));sec.append(fila);}
- for(const k of (d.desgloses||[]).filter(k=>k.objetivo===+id))sec.append(indicador(k));
+ for(const [id,nombre] of Object.entries(grupos)){const sec=nodo('section');sec.append(nodo('h2',id+'. '+nombre));for(const k of d.kpis.filter(k=>(k.objetivo||1)===+id)){const link=nodo('button',k.nombre);link.onclick=()=>{seleccion=k.personas?.[0];foco=k.id;cargar();};sec.append(tarjeta({...k,responsables:(k.personas||[]).map(p=>nombres[p]||p).join(' · ')},link));}
+ const extras=(d.desgloses||[]).filter(k=>k.objetivo===+id);if(extras.length){const detalle=nodo('details');detalle.append(nodo('summary','Ver detalle'),nodo('h4','Lo que lo mueve'));for(const k of extras)detalle.append(indicador(k));sec.append(detalle);}
  if(+id===4)sec.append(nodo('p','Sin responsable todavía.'));
  $('resumen').append(sec);}
  }
