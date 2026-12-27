@@ -22,8 +22,6 @@
   .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
   html.embed .wrap{padding-top:20px}
   .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-  .hi{font-family:var(--font-body);font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.05}
-  .hi span{color:var(--indigo)}
   .who{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted);font-weight:400;flex-wrap:wrap;justify-content:flex-end}
   .soy{display:flex;align-items:center;gap:6px}
   .who select{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;color:var(--indigo);background:var(--card);font-weight:500}
@@ -184,7 +182,7 @@
 
   .overlay{position:fixed;inset:0;background:var(--indigo);display:flex;align-items:center;justify-content:center;z-index:100}
   .login{background:var(--card);border-radius:16px;padding:32px 28px;width:340px;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.25)}
-  .login h1{font-size:20px;margin:0 0 4px;color:var(--indigo)} .login p{font-size:14px;color:var(--muted);margin:0 0 18px}
+  .login h2{font-size:20px;margin:0 0 4px;color:var(--indigo)} .login p{font-size:14px;color:var(--muted);margin:0 0 18px}
   .login input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px;font-size:14px;font-family:inherit;outline:none}
   .login .b{width:100%;background:var(--indigo);color:var(--card)}
   .err{color:var(--red);font-size:14px;margin-top:8px;min-height:15px}
@@ -196,18 +194,14 @@
   body{font-size:16px;line-height:1.5}
   .wrap{width:100%;max-width:none}
   b,strong{font-weight:500}
-  .hub-hero{display:block;margin-bottom:18px}
-  .hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;color:var(--domma-cream);margin:0}
-  .hub-hero .tag{font-size:16px;color:var(--domma-cream);margin-top:12px}
-  .hub-hero .hi span{color:inherit}
   .card,.kpi,.login{border-radius:var(--radius-card);box-shadow:none}
   :where(button,select,input,textarea){font-family:var(--font-body)}
   :where(button,select,input:not([type=checkbox]),textarea){min-height:44px;max-width:100%;border-radius:var(--radius-pill)}
   :where(button,select,input):focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
   .login{max-width:100%}
-  @media(max-width:759px){.wrap{padding:16px 12px 40px}.hub-hero h1{font-size:36px}}
+  @media(max-width:759px){.wrap{padding:16px 12px 40px}}
 
-  .head{margin-bottom:18px}.hi{margin:0}
+  .head{margin-bottom:18px}
   .who{justify-content:flex-start;margin:0 0 18px}
   .who a,.dispo-close{display:inline-flex;align-items:center;min-width:44px;justify-content:center}
   .who a,.histlink,.hedit{display:inline-flex;align-items:center;min-height:44px}
@@ -233,7 +227,7 @@
 
 <div class="overlay" id="overlay">
   <div class="login">
-    <h1>A quién llamo</h1>
+    <h2>A quién llamo</h2>
     <p>Entra con tu cuenta DOMMA</p>
     <input id="le" type="email" placeholder="email" autocomplete="username">
     <input id="lp" type="password" placeholder="contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
@@ -243,9 +237,7 @@
 </div>
 
 <div class="wrap hub-content" id="app" style="display:none">
-  <header class="hub-hero">
-    <h1 class="hi">Hola, <span id="agName">Carme</span> 👋</h1>
-  </header>
+  <header class="hub-hero"><h1>A quién llamo</h1><p class="hi hub-hero-sub">Hola, <span id="agName">Carme</span>. Estas son tus llamadas de hoy.</p></header>
   <div class="head">
     <div class="who">
       <span id="today"></span><span id="frescura" style="margin-left:10px"></span>

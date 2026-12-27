@@ -11,11 +11,6 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:var(--domma-bg);--card:#fff;--navy:#1a2340;--navy-light:#2d3a5c;--green:#2ecc71;--red:#e74c3c;--orange:#f39c12;--blue:#3498db;--purple:#9b59b6;--teal:#00897b;--text:var(--domma-ink);--text-light:#62667a;--border:var(--line);--shadow:none}
 body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh}
-.header{background:var(--domma-ink);color:#fff;padding:20px 32px;display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:22px;font-weight:500;letter-spacing:1px}
-.header .subtitle{font-size:14px;opacity:.7;margin-top:2px}
-.header .actions{display:flex;gap:10px;align-items:center}
-.header .sync-info{font-size:14px;opacity:.6}
 .btn{padding:8px 18px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
 .btn-outline{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
 .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.1)}
@@ -176,7 +171,6 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:14px}
 /* Responsive */
 @media(max-width:900px){
   .kpis{grid-template-columns:repeat(2,1fr)}
-  .header{flex-direction:column;gap:12px;text-align:center}
   .container{padding:16px}
 }
 @media(max-width:500px){
@@ -288,9 +282,6 @@ body :is(b,strong){font-weight:500}
 body [style*="font-size"]{font-size:14px!important}
 body :is([style*="font-weight:6"],[style*="font-weight:7"]){font-weight:500!important}
 body [style*="text-transform"]{text-transform:none!important;letter-spacing:normal!important}
-.header.hub-hero{display:block;background:var(--domma-blue);color:var(--domma-cream);text-align:left}
-.header.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;letter-spacing:-.02em}
-.header.hub-hero .subtitle{font-size:16px;opacity:1;margin-top:12px}
 .hub-metrics-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
 .hub-metrics-actions .sync-info{font-size:14px;color:#62667a}
 .btn,.login-box button{background:var(--domma-ink);color:#fff;font-weight:500}
@@ -319,8 +310,6 @@ body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline
 .login-box{max-width:calc(100vw - 32px);box-shadow:none}
 @media(max-width:759px){
  body{padding:16px 12px 32px}
- .header.hub-hero h1{font-size:36px}
- .header.hub-hero .subtitle{font-size:14px}
  .container{padding:0}
  .charts-row,.plan-grid{grid-template-columns:1fr}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -351,12 +340,7 @@ body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline
 </div>
 
 <!-- HEADER -->
-<header class="header hub-hero">
-  <div>
-    <h1>DOMMA Analytics</h1>
-    <div class="subtitle">Suscripciones B2C — WooCommerce + Shopify/Appstle unificado</div>
-  </div>
-</header>
+<header class="header hub-hero"><h1>Métricas de negocio</h1><p class="hub-hero-sub">Ventas, pedidos y clientas de la tienda y de las suscripciones.</p></header><div class="hub-content hub-header-context"><div class="subtitle hub-note">Suscripciones B2C — WooCommerce + Shopify/Appstle unificado</div></div>
   <div class="actions hub-metrics-actions">
     <a class="btn btn-outline btn-sm embed-hide" href="/" style="text-decoration:none;">← Datos Quiz</a>
     <span class="sync-info" id="syncInfo"></span>

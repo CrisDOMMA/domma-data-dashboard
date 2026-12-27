@@ -19,9 +19,6 @@
     -webkit-font-smoothing:antialiased}
   a{color:var(--navy)}
   .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
-  .brand h1{font-size:20px;font-weight:500;margin:0}
-  .brand .tag{font-size:14px;color:var(--muted);margin-top:2px}
   .muted{color:var(--muted)}
   
 
@@ -154,20 +151,14 @@ textarea{border-radius:var(--radius-card)}
 .card,.sec,.login,.modal,.kpi,.controls,.tablewrap{border-radius:var(--radius-card);box-shadow:none}
 .card,.sec,.login,.modal{background:#fff}
 :focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
-header.hub-hero{display:flex;width:100%;max-width:none;gap:16px;flex-wrap:wrap;margin:0 0 20px;align-items:center}
-header.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05;white-space:normal;margin:0}
-header.hub-hero .tag,header.hub-hero .sub{color:inherit;font-size:16px;margin:12px 0 0}
-header.hub-hero a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
-header.hub-hero button{background:var(--domma-cream);color:var(--domma-ink);border:1px solid var(--domma-cream)}
-header.hub-hero button[aria-pressed=true]{background:var(--domma-ink);color:#fff}
-@media(max-width:759px){header.hub-hero h1{font-size:36px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
+@media(max-width:759px){.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}}
 
-:root{--border:var(--line);--muted:#535970}.wrap{max-width:none}.brand{flex:1}.tabs{gap:8px;border:0}.tab{border:1px solid var(--control-border);border-radius:var(--radius-pill);margin:0;min-height:44px}.tab.on{background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}.btn{background:var(--domma-ink);border-radius:var(--radius-pill)}.btn.ghost{border:1px solid var(--control-border)}.kpi.hero{background:#fff;color:var(--domma-ink);border-color:var(--line)}.kpi.hero .l,.kpi.hero .s{color:var(--muted)}.field label,.kpi .l,.sect,th{letter-spacing:normal}.modal-foot{flex-wrap:wrap}.field{min-width:0}.field input,.field select{max-width:100%}.pill,.quien,.badge{border-radius:var(--radius-pill)}
+:root{--border:var(--line);--muted:#535970}.wrap{max-width:none}.tabs{gap:8px;border:0}.tab{border:1px solid var(--control-border);border-radius:var(--radius-pill);margin:0;min-height:44px}.tab.on{background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}.btn{background:var(--domma-ink);border-radius:var(--radius-pill)}.btn.ghost{border:1px solid var(--control-border)}.kpi.hero{background:#fff;color:var(--domma-ink);border-color:var(--line)}.kpi.hero .l,.kpi.hero .s{color:var(--muted)}.field label,.kpi .l,.sect,th{letter-spacing:normal}.modal-foot{flex-wrap:wrap}.field{min-width:0}.field input,.field select{max-width:100%}.pill,.quien,.badge{border-radius:var(--radius-pill)}
 .login input,.field input,.field select{border-radius:var(--radius-pill);min-height:44px;border:1px solid var(--control-border)}.controls{margin-top:18px}.fgrid textarea{border:1px solid var(--control-border);border-radius:var(--radius-card)}.login input:focus-visible,.field input:focus-visible,.field select:focus-visible,.fgrid textarea:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}th{border-bottom-width:1px}.btn.danger{border-width:1px}
 h3{font-weight:500}
 #frescura>span{background:#fff;border-radius:var(--radius-pill);padding:4px 12px;font-size:14px!important}
-html.embed header.hub-hero .btn{display:none}
 .aviso-reloj{border-radius:var(--radius-card)}
+html.embed .hub-header-context .btn{display:none}
 </style>
 </head>
 <body class="hub-layout">
@@ -185,13 +176,7 @@ html.embed header.hub-hero .btn{display:none}
 </div>
 
 <div class="wrap hub-content" id="app" style="display:none">
-  <header class="hub-hero">
-    <div class="brand">
-      <h1>📦 Incidencias de pedido</h1>
-      <div class="tag">Transporte + almacén · fuente propia para contrastar a Amphora y transportistas</div>
-    </div>
-    <button class="btn ghost" onclick="logout()">Salir</button>
-  </header>
+  <header class="hub-hero"><h1>Incidencias</h1><p class="hub-hero-sub">Incidencias de transporte y almacén, con registro propio.</p></header><div class="hub-header-context"><div class="tag hub-note">Transporte + almacén · fuente propia para contrastar a Amphora y transportistas</div><div class="hub-controls"><button class="btn ghost" onclick="logout()">Salir</button></div></div>
   <div id="frescura" style="margin-top:4px"></div>
 
   <div class="controls">

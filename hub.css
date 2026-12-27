@@ -12,9 +12,9 @@
 body{font:400 16px/1.5 var(--font-body);color:var(--domma-ink);background:var(--domma-bg)}
 h1,h2{font-family:var(--font-display);font-weight:300;letter-spacing:-.02em;text-transform:none}
 h1{font-size:44px;line-height:1.05}h2{font-size:28px;line-height:1.2}
-.hub-hero{box-sizing:border-box;width:100%;max-width:none;background:var(--domma-blue);color:var(--domma-cream);border-radius:var(--radius-card);padding:28px 32px;min-height:150px}
-.hub-hero h1{font-size:44px;line-height:1.05;margin:0;font-weight:300}
-.hub-hero p,.hub-hero .hub-note{margin:12px 0 0;max-width:760px;color:inherit}
+.hub-hero{box-sizing:border-box;width:100%;max-width:none;background:var(--domma-blue);color:var(--domma-cream);border-radius:var(--radius-card);padding:32px;min-height:150px;display:block;text-align:left}
+.hub-hero h1{font-family:var(--font-display);font-size:44px;line-height:1.05;margin:0;font-weight:300;white-space:normal;width:auto;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hub-hero .hub-hero-sub{font:400 16px/1.4 var(--font-body);margin:12px 0 0;max-width:760px;color:var(--domma-cream)}
 .hub-page{box-sizing:border-box;width:100%;max-width:none;padding:28px 30px 60px}
 .hub-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px;margin:18px 0}
 .hub-kpi{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05;letter-spacing:-.02em}
@@ -35,7 +35,7 @@ html.hub-embedded .hub-hero,.hub-sr-only{position:absolute;width:1px;height:1px;
 .hub-note{font:400 14px/1.5 var(--font-body);color:rgba(16,22,55,.7)}
 :focus-visible{outline:2px solid var(--domma-blue);outline-offset:2px}
 .hub-hero :focus-visible,header.hub-hero :focus-visible{outline-color:var(--domma-cream)}
-@media(max-width:759px){.hub-page{padding:16px}.hub-hero{padding:24px;min-height:145px}.hub-hero h1{font-size:36px}.hub-hero p{font-size:14px}.hub-card{padding:20px}.hub-tabs{gap:6px}}
+@media(max-width:759px){.hub-page{padding:16px}.hub-hero{padding:24px;min-height:145px}.hub-hero h1{font-size:36px}.hub-card{padding:20px}.hub-tabs{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Geometría común, opt-in de las 15 pantallas del hub (27-dic).
@@ -55,17 +55,16 @@ html.hub-embedded body.hub-subscriptions header.hub-hero{
  box-sizing:border-box;width:calc(100% + 2 * var(--hub-gutter));max-width:none;
  height:auto;position:static;flex-shrink:0;
  margin:0 calc(-1 * var(--hub-gutter)) 20px!important;
- padding:28px 32px!important;
+ padding:32px!important;
 }
 @media(max-width:759px){
  html:not(.hub-embedded) body.hub-layout header.hub-hero,
  html.hub-embedded body.hub-subscriptions header.hub-hero{padding:24px!important}
 }
-/* Retención reparte cabecera y contenido entre dos contenedores hermanos. */
-html.hub-embedded body.hub-layout .hub-ret-heading{height:0}
 /* El aviso previo de Quiz se presenta debajo de la cabecera sin cambiar el DOM. */
 body.hub-quiz-layout{display:flex;flex-direction:column}
-body.hub-quiz-layout>header.hub-hero{order:-1}
+body.hub-quiz-layout>header.hub-hero,
+body.hub-quiz-layout>.hub-header-context{order:-1}
 body.hub-quiz-layout>.container{flex-shrink:0}
 /* ATC conserva el enlace de vuelta y sitúa su cabecera a 16px del documento. */
 body.hub-layout .hub-header-first{display:flex;flex-direction:column}
@@ -93,3 +92,23 @@ html.hub-embedded body.hub-layout .hub-content>.hub-controls{margin-top:0}
 /* Publi ya recibe el gutter del contenedor de Quiz. */
 body.hub-layout.hub-publi-layout.embedded{padding:0!important}
 body.hub-publi-layout.embedded .hub-content{display:flow-root}
+
+/* Notas, datos y controles que acompañan a la cabecera, sobre fondo claro. */
+.hub-header-context{margin:0 0 20px;color:var(--domma-ink)}
+body.hub-layout .hub-content.hub-header-context{margin:0 0 20px!important}
+.hub-header-context .hub-note{font:400 14px/1.5 var(--font-body);color:#535970;margin:0 0 12px}
+.hub-context-logo{display:block;width:auto;height:26px;max-width:160px;margin-bottom:12px}
+.hub-header-context .hub-controls{margin:0;align-items:center}
+.hub-header-context a{color:var(--domma-blue)}
+.hub-quiz-stats{display:flex;flex-wrap:wrap;gap:16px 32px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);color:var(--domma-ink);font:400 14px/1.5 var(--font-body)}
+.hub-quiz-stats span{display:block;font-size:22px;font-weight:500;color:var(--domma-ink)}
+/* El contenedor de suscripciones muestra la cabecera en embed=1. */
+html.hub-embedded body.hub-subscriptions header.hub-hero{height:auto;min-height:150px;overflow:visible;clip:auto;white-space:normal;border:0}
+@media(max-width:759px){html.hub-embedded body.hub-subscriptions header.hub-hero{min-height:145px}}
+
+/* Las notas de las hijas ya las presenta Suscripciones; Publi oculta su aviso en Quiz. */
+html.hub-embedded .hub-sub-context,
+body.embedded.hub-publi-layout .hub-header-context,
+.hub-header-context[hidden],.hub-context-logo[hidden]{display:none}
+html.hub-embedded body.hub-layout .hub-ret-heading{height:0}
+.hub-header-context .hub-controls a{display:inline-flex;align-items:center;min-height:44px}

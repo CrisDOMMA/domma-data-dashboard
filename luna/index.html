@@ -11,7 +11,6 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:var(--font-body);background:var(--crema);color:var(--azul);padding:26px 30px 60px;}
 .head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;}
-h1{font-size:22px;font-weight:500;}
 .sub{font-size:14px;color:var(--gris);margin-bottom:20px;}
 .rango{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
 .rango button{border:1px solid var(--linea);background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--gris);font-weight:500;}
@@ -56,18 +55,11 @@ textarea{border-radius:var(--radius-card)}
 .card,.sec,.login,.modal,.kpi,.controls,.tablewrap{border-radius:var(--radius-card);box-shadow:none}
 .card,.sec,.login,.modal{background:#fff}
 :focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
-header.hub-hero{display:flex;width:100%;max-width:none;gap:16px;flex-wrap:wrap;margin:0 0 20px;align-items:center}
-header.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05;white-space:normal;margin:0}
-header.hub-hero .tag,header.hub-hero .sub{color:inherit;font-size:16px;margin:12px 0 0}
-header.hub-hero a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
-header.hub-hero button{background:var(--domma-cream);color:var(--domma-ink);border:1px solid var(--domma-cream)}
-header.hub-hero button[aria-pressed=true]{background:var(--domma-ink);color:#fff}
-@media(max-width:759px){header.hub-hero h1{font-size:36px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
+@media(max-width:759px){.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}}
 
 :root{--linea:var(--line);--gris:#535970}body{padding:28px 30px 60px}.head{margin:18px 0}.custom.visible{flex-wrap:wrap}.rango button,.custom button{border-radius:var(--radius-pill)}.custom button{background:var(--domma-ink)}.card .hint,.foot{color:#535970}.card .lbl{letter-spacing:normal}.card .big{font-family:var(--font-display);font-weight:300}.sec{overflow-x:auto}.note{border-style:solid;border-radius:var(--radius-card)}
 @media(max-width:759px){body{padding:16px}.bar-row{flex-wrap:wrap}.bar-row .nm{width:80px}.bar-row .vl{width:90px}}
 .custom input{border-radius:var(--radius-pill);min-height:44px}.rango button{min-height:44px;border-color:var(--control-border)}
-header.hub-hero{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
 table.sem th{font-weight:500}
 table.sem td[style*="font-weight"]{font-weight:500!important}
 .note span[style*="9a9aa3"],table.sem td[style*="9a9aa3"]{color:#535970!important}
@@ -75,7 +67,7 @@ table.sem td[style*="font-weight"]{font-weight:500!important}
 </style>
 </head>
 <body class="hub-layout">
-<header class="hub-hero"><h1>🌙 Dashboard LUNA</h1><p class="sub">Métricas reales del agente LUNA (WhatsApp). Datos en vivo desde la base de LUNA + estado de suscripción Appstle. Sin datos inventados.</p></header>
+<header class="hub-hero"><h1>LUNA</h1><p class="hub-hero-sub">Uso y resultados del agente LUNA en WhatsApp.</p></header><div class="hub-content hub-header-context"><p class="sub hub-note">Métricas reales del agente LUNA (WhatsApp). Datos en vivo desde la base de LUNA + estado de suscripción Appstle. Sin datos inventados.</p></div>
 <div class="head">
   <div>
     

@@ -17,7 +17,6 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
   .wrap{width:100%;max-width:none;margin:0 auto;padding:24px 20px 80px}
-  .tag{font-size:16px;margin-top:12px;max-width:760px}
   .controls{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:18px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);padding:14px 16px}
   .field{display:flex;flex-direction:column;gap:5px}
   .field label{font-size:14px;font-weight:500;color:var(--muted)}
@@ -74,10 +73,7 @@
 </head>
 <body class="hub-layout">
 <div class="wrap hub-content">
-  <header class="hub-hero">
-  <h1>Diario de suscripciones</h1>
-  <p class="tag">Lo que le pasa a la base cada día, acumulado del 1 al 31, comparado con el mes pasado a la misma altura.</p>
-  </header>
+  <header class="hub-hero"><h1>Día a día</h1><p class="hub-hero-sub">Lo que le pasa a la base cada día, comparado con el mes pasado.</p></header><div class="hub-header-context hub-sub-context"><p class="tag hub-note">Lo que le pasa a la base cada día, acumulado del 1 al 31, comparado con el mes pasado a la misma altura.</p></div>
 
   <div class="controls">
     <div class="field"><label for="mes">Mes</label><select class="hub-select" id="mes"></select></div>

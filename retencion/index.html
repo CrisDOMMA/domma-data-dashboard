@@ -16,10 +16,6 @@
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:var(--font-body);background:var(--bg);color:var(--navy);font-size:14px}
   .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-  .brand{display:flex;align-items:center;gap:12px}
-  .brand img{height:26px}
-  h1{font-size:20px;font-weight:500}
   .tag{font-size:14px;color:var(--muted)}
   .btn{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
   .btn:hover{background:var(--navy-2)}
@@ -258,12 +254,8 @@
 /* Adaptaciones locales DOMMA: controles, tarjetas y composición responsive. */
 :root{--bg:var(--domma-bg);--text:var(--domma-ink);--border:var(--line);--muted:rgba(16,22,55,.72);--soft:var(--domma-bg)}
 body{font:400 16px/1.5 var(--font-body);color:var(--domma-ink)}
-.wrap,.bj{width:100%;max-width:none;margin:0;padding:28px 30px 60px;min-width:0}
-h1,h2{font-family:var(--font-display);font-weight:300;text-transform:none;letter-spacing:-.02em}h2,.card h2{font-size:28px}
+.wrap,.bj{width:100%;max-width:none;margin:0;padding:28px 30px 60px;min-width:0}h2{font-family:var(--font-display);font-weight:300;text-transform:none;letter-spacing:-.02em}h2,.card h2{font-size:28px}
 h3,h4,b,strong,th{font-weight:500}
-.hub-hero{display:block;margin:0 0 20px;max-width:none}
-.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05}
-.hub-hero .tag,.hub-hero .dim{color:inherit;font-size:16px;margin-top:12px}
 .card,.tile,.kpi,.act,.controls,.login,.gm-box{border-radius:var(--radius-card);box-shadow:none}
 .card,.tile,.kpi,.act{background:#fff;border:1px solid var(--line);min-width:0}
 .controls{margin:18px 0;min-width:0}
@@ -278,10 +270,8 @@ body :is(.tab.on,.seg button.on){background:var(--domma-ink);color:#fff;border-c
 body :is(.pill,.chip,.badge,.lg-badge,.dispo-pill,.fp-pill){border-radius:var(--radius-pill)}
 body :is(summary,.cmp-check,.acts a,.tel a,.embed-hide){min-height:44px}
 body :is(.acts a,.tel a,.embed-hide){display:inline-flex;align-items:center}
-:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}.hub-hero :focus-visible{outline-color:var(--domma-cream)}
-@media(max-width:759px){.wrap,.bj{padding:16px}.hub-hero h1{font-size:36px}.hub-hero .tag,.hub-hero .dim{font-size:14px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
-
-.hub-hero .brand{align-items:flex-start}.hub-hero .brand img{display:none}
+:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
+@media(max-width:759px){.wrap,.bj{padding:16px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
 .hub-ret-controls{display:flex;justify-content:flex-end;margin-bottom:18px}
 html.embed .hub-ret-controls,html.hub-embedded .hub-ret-controls{display:none}
 .fp-risk,.fp-win,.fp-agecard,.fp-ra,.gm{border-radius:var(--radius-card);box-shadow:none}
@@ -291,7 +281,6 @@ html.embed .hub-ret-controls,html.hub-embedded .hub-ret-controls{display:none}
 html.hub-embedded .wrap.hub-ret-heading{padding:0}
 
 body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
-.hub-hero :is(button,a):focus-visible{outline-color:var(--domma-cream)}
 
 .fp-hero,.fp-card,.fp-ract{border-radius:var(--radius-card);box-shadow:none}.fp-ract:hover,.act:hover{box-shadow:none}
 .gm-x{min-width:44px;min-height:44px}.act{min-height:44px}
@@ -313,15 +302,7 @@ body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid
   </div>
 </div>
 
-<div class="wrap hub-ret-heading hub-content">  <header class="hub-hero">
-    <div class="brand">
-      <img src="https://wearedomma.com/cdn/shop/files/Vector_06860792-3ad3-4c55-896f-7e93d3a52205.png?v=1771481473&width=400" alt="DOMMA">
-      <div>
-        <h1>Fallos de pago</h1>
-        <div class="tag">Rescate y seguimiento de cobros fallidos · <span id="gen"></span></div>
-      </div>
-    </div>
-  </header></div>
+<div class="wrap hub-ret-heading hub-content">  <header class="hub-hero"><h1>Fallos de pago</h1><p class="hub-hero-sub">Cobros que han fallado: dinero en riesgo y a quién llamar.</p></header><div class="hub-header-context hub-sub-context"><img src="https://wearedomma.com/cdn/shop/files/Vector_06860792-3ad3-4c55-896f-7e93d3a52205.png?v=1771481473&width=400" alt="DOMMA" class="hub-context-logo" hidden><div class="tag hub-note">Rescate y seguimiento de cobros fallidos · <span id="gen"></span></div></div></div>
 <div class="wrap hub-content" id="app" style="display:none">
   <div class="hub-ret-controls"><button class="btn ghost" onclick="logout()">Salir</button></div>
 

@@ -16,6 +16,23 @@ for(const page of pages){
   const links=html.match(/<link\b[^>]*>/gi)||[];
   assert(links.some(link=>/\brel=["']stylesheet["']/.test(link)&&/\bhref=["']\/hub\.css["']/.test(link)),`${page}: falta /hub.css`);
   if(page!=='index.html')assert.match(html,/<header\b[^>]*\bclass=["'][^"']*\bhub-hero\b[^"']*["']/i,`${page}: falta header.hub-hero`);
+  if(page!=='index.html'){
+    const headers=[...html.matchAll(/<header\b[^>]*class=["'][^"']*\bhub-hero\b[^"']*["'][^>]*>([\s\S]*?)<\/header>/gi)];
+    assert.equal(headers.length,1,`${page}: una sola cabecera`);
+    const content=headers[0][1],children=[],stack=[];
+    for(const token of content.matchAll(/<\/?([a-z][\w-]*)\b[^>]*>/gi)){
+      const tag=token[1].toLowerCase();
+      if(token[0].startsWith('</')){assert.equal(stack.pop(),tag,`${page}: etiquetas equilibradas`);continue;}
+      if(!stack.length)children.push({tag,html:token[0]});
+      if(!/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag))stack.push(tag);
+    }
+    assert.equal(stack.length,0,`${page}: cabecera equilibrada`);
+    assert.deepEqual(children.map(c=>c.tag),['h1','p'],`${page}: exactamente h1 y p`);
+    assert.match(children[1].html,/class=["'][^"']*\bhub-hero-sub\b[^"']*["']/,`${page}: subtítulo común`);
+    assert.doesNotMatch(content,/<(?:img|button|a)\b|\p{Extended_Pictographic}|&#(?:x(?:1f[0-9a-f]+|2[67][0-9a-f]{2})|1[12][0-9]{4});/iu,`${page}: sin imágenes, botones, enlaces ni emoji`);
+    const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    assert.equal((markup.match(/<h1\b/gi)||[]).length,1,`${page}: un solo h1`);
+  }
   assert.doesNotMatch(html,/font-weight\s*:\s*[678]00\b/,`${page}: peso fuera de marca`);
   const css=(html.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi)||[]).join('\n');
   assert(!css.includes('-apple-system'),`${page}: fuente de sistema`);

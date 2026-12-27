@@ -17,7 +17,6 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
   .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
-  h1{font-size:21px;font-weight:500;margin:0;letter-spacing:-.01em}
   .tag{font-size:14px;color:var(--muted);margin-top:3px}
   .controls{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:18px 0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
   .field{display:flex;flex-direction:column;gap:5px}
@@ -68,12 +67,8 @@
 /* Adaptaciones locales DOMMA: controles, tarjetas y composición responsive. */
 :root{--bg:var(--domma-bg);--text:var(--domma-ink);--border:var(--line);--muted:rgba(16,22,55,.72);--soft:var(--domma-bg)}
 body{font:400 16px/1.5 var(--font-body);color:var(--domma-ink)}
-.wrap,.bj{width:100%;max-width:none;margin:0;padding:28px 30px 60px;min-width:0}
-h1,h2{font-family:var(--font-display);font-weight:300;text-transform:none;letter-spacing:-.02em}h2,.card h2{font-size:28px}
+.wrap,.bj{width:100%;max-width:none;margin:0;padding:28px 30px 60px;min-width:0}h2{font-family:var(--font-display);font-weight:300;text-transform:none;letter-spacing:-.02em}h2,.card h2{font-size:28px}
 h3,h4,b,strong,th{font-weight:500}
-.hub-hero{display:block;margin:0 0 20px;max-width:none}
-.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05}
-.hub-hero .tag,.hub-hero .dim{color:inherit;font-size:16px;margin-top:12px}
 .card,.tile,.kpi,.act,.controls,.login,.gm-box{border-radius:var(--radius-card);box-shadow:none}
 .card,.tile,.kpi,.act{background:#fff;border:1px solid var(--line);min-width:0}
 .controls{margin:18px 0;min-width:0}
@@ -88,20 +83,18 @@ body :is(.tab.on,.seg button.on){background:var(--domma-ink);color:#fff;border-c
 body :is(.pill,.chip,.badge,.lg-badge,.dispo-pill,.fp-pill){border-radius:var(--radius-pill)}
 body :is(summary,.cmp-check,.acts a,.tel a,.embed-hide){min-height:44px}
 body :is(.acts a,.tel a,.embed-hide){display:inline-flex;align-items:center}
-:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}.hub-hero :focus-visible{outline-color:var(--domma-cream)}
-@media(max-width:759px){.wrap,.bj{padding:16px}.hub-hero h1{font-size:36px}.hub-hero .tag,.hub-hero .dim{font-size:14px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
+:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
+@media(max-width:759px){.wrap,.bj{padding:16px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
 
 .grid2>*{min-width:0}.hub-impact-table{max-width:100%;overflow-x:auto}.tile{overflow-wrap:anywhere}
 
 body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
-.hub-hero :is(button,a):focus-visible{outline-color:var(--domma-cream)}
 </style>
 <script>if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');</script>
 </head>
 <body class="hub-layout">
 <div class="wrap hub-content">
-  <header class="hub-hero"><h1>Impacto de la baja nueva</h1>
-  <div class="tag">Desde el 12-nov-2026 cualquier clienta puede darse de baja sin llamada. Aquí se ve si eso mueve el negocio.</div></header>
+  <header class="hub-hero"><h1>Impacto de la baja nueva</h1><p class="hub-hero-sub">Si la baja sin llamada mueve el negocio.</p></header><div class="hub-header-context hub-sub-context"><div class="tag hub-note">Desde el 12-nov-2026 cualquier clienta puede darse de baja sin llamada. Aquí se ve si eso mueve el negocio.</div></div>
 
   <div class="controls">
     <div class="field"><label>Agrupar por</label>
