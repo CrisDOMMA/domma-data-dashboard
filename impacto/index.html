@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>DOMMA · Impacto de la baja nueva</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/hub.css">
 <style>
   :root{
     --navy:#1C296A; --bg:#F8F7F5; --card:#FFFFFF; --text:#141a34; --muted:#6A6E85; --border:#ECE8E0;
@@ -13,61 +15,93 @@
     --s1:#4A63D0; --s2:#C0820A; --s3:#8A6FD0;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
   .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
-  h1{font-size:21px;font-weight:600;margin:0;letter-spacing:-.01em}
-  .tag{font-size:13px;color:var(--muted);margin-top:3px}
+  h1{font-size:21px;font-weight:500;margin:0;letter-spacing:-.01em}
+  .tag{font-size:14px;color:var(--muted);margin-top:3px}
   .controls{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:18px 0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
   .field{display:flex;flex-direction:column;gap:5px}
-  .field label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-  .field select,.field input{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);font:inherit;font-size:13px;outline:none;min-width:150px}
+  .field label{font-size:14px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:.04em}
+  .field select,.field input{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);font:inherit;font-size:14px;outline:none;min-width:150px}
   .field input:focus,.field select:focus{border-color:var(--navy)}
   .seg{display:inline-flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
-  .seg button{border:0;background:var(--card);padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
-  .seg button.on{background:var(--navy);color:#fff;font-weight:600}
+  .seg button{border:0;background:var(--card);padding:9px 16px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--navy);color:#fff;font-weight:500}
   .spacer{flex:1}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:16px}
-  .card h2{font-size:15px;font-weight:600;margin:0 0 2px}
-  .card .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+  .card h2{font-size:15px;font-weight:500;margin:0 0 2px}
+  .card .sub{font-size:14px;color:var(--muted);margin:0 0 14px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:860px){.grid2{grid-template-columns:1fr}}
   /* Veredicto */
   .hero{display:grid;grid-template-columns:1.2fr 2fr;gap:22px;align-items:center}
   @media(max-width:860px){.hero{grid-template-columns:1fr}}
-  .hero .big{font-size:42px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--navy)}
+  .hero .big{font-size:42px;font-weight:500;letter-spacing:-.02em;line-height:1.1;color:var(--navy)}
   .hero .big small{font-size:15px;font-weight:400;color:var(--muted)}
-  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:20px;padding:4px 11px;margin-bottom:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;border-radius:20px;padding:4px 11px;margin-bottom:10px}
   .pill.ok{background:var(--green-bg);color:#0F6B47}.pill.warn{background:var(--amber-bg);color:#7A5A12}.pill.bad{background:var(--red-bg);color:#8E2F27}
   .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
   @media(max-width:860px){.tiles{grid-template-columns:1fr 1fr}}
   .tile{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-  .tile .l{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-  .tile .v{font-size:24px;font-weight:600;margin-top:4px}
-  .tile .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .tile .l{font-size:14px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:.03em}
+  .tile .v{font-size:24px;font-weight:500;margin-top:4px}
+  .tile .d{font-size:14px;color:var(--muted);margin-top:2px}
   /* Gráficos */
   .chart{position:relative}
   .chart svg{display:block;width:100%;height:auto;overflow:visible}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 8px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-  .tip{position:absolute;pointer-events:none;background:#141a34;color:#fff;font-size:12px;border-radius:8px;padding:8px 10px;white-space:nowrap;z-index:5;display:none;line-height:1.5}
-  details{margin-top:10px;font-size:12.5px}
+  .tip{position:absolute;pointer-events:none;background:#141a34;color:#fff;font-size:14px;border-radius:8px;padding:8px 10px;white-space:nowrap;z-index:5;display:none;line-height:1.5}
+  details{margin-top:10px;font-size:14px}
   details summary{cursor:pointer;color:var(--muted)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:14px;text-transform:none;letter-spacing:.04em;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--border)}
   td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .bar{height:8px;border-radius:4px;background:var(--s1);display:inline-block;vertical-align:middle;margin-right:8px}
   .dim{color:var(--muted)}
-  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
-  .chip{display:inline-block;font-size:11.5px;font-weight:600;border-radius:12px;padding:2px 9px;background:var(--soft);border:1px solid var(--border)}
+  .note{font-size:14px;color:var(--muted);margin-top:10px}
+  .chip{display:inline-block;font-size:14px;font-weight:500;border-radius:12px;padding:2px 9px;background:var(--soft);border:1px solid var(--border)}
   .err{background:var(--red-bg);color:#8E2F27;border-radius:10px;padding:14px 16px}
   a{color:var(--navy)}
+
+/* Adaptaciones locales DOMMA: controles, tarjetas y composición responsive. */
+:root{--bg:var(--domma-bg);--text:var(--domma-ink);--border:var(--line);--muted:rgba(16,22,55,.72);--soft:var(--domma-bg)}
+body{font:400 16px/1.5 var(--font-body);color:var(--domma-ink)}
+.wrap,.bj{width:100%;max-width:none;margin:0;padding:28px 30px 60px;min-width:0}
+h1,h2{font-family:var(--font-display);font-weight:300;text-transform:none;letter-spacing:-.02em}h2,.card h2{font-size:28px}
+h3,h4,b,strong,th{font-weight:500}
+.hub-hero{display:block;margin:0 0 20px;max-width:none}
+.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;line-height:1.05}
+.hub-hero .tag,.hub-hero .dim{color:inherit;font-size:16px;margin-top:12px}
+.card,.tile,.kpi,.act,.controls,.login,.gm-box{border-radius:var(--radius-card);box-shadow:none}
+.card,.tile,.kpi,.act{background:#fff;border:1px solid var(--line);min-width:0}
+.controls{margin:18px 0;min-width:0}
+.field{min-width:0;max-width:100%}
+body :is(select,input:not([type="checkbox"]):not([type="radio"])){font-family:var(--font-body);font-size:16px;max-width:100%;min-height:44px;border:1px solid var(--control-border);border-radius:var(--radius-pill);padding:10px 16px;color:var(--domma-ink);background:#fff}
+body textarea{font-family:var(--font-body);font-size:16px;max-width:100%;min-height:44px;border:1px solid var(--control-border);border-radius:var(--radius-card);padding:10px 16px;color:var(--domma-ink);background:#fff}
+body :is(.btn,.tab,.seg button,.copy,.dispo-chip,.gest-save,.gm-seg-b,.gm-openlink,.fp-rcta){font-family:var(--font-body);font-weight:500;min-height:44px;border-radius:var(--radius-pill);border:1px solid var(--control-border);box-sizing:border-box}
+body :is(.btn,.copy,.fp-rcta){background:var(--domma-ink);color:#fff}
+body .btn.ghost{background:#fff;color:var(--domma-ink);border:1px solid var(--control-border)}
+body :is(.tab.on,.seg button.on){background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}
+.tabs,.seg{gap:6px;border:0;flex-wrap:wrap;overflow:visible}.tab{margin:0;background:#fff}.seg{display:flex}
+body :is(.pill,.chip,.badge,.lg-badge,.dispo-pill,.fp-pill){border-radius:var(--radius-pill)}
+body :is(summary,.cmp-check,.acts a,.tel a,.embed-hide){min-height:44px}
+body :is(.acts a,.tel a,.embed-hide){display:inline-flex;align-items:center}
+:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}.hub-hero :focus-visible{outline-color:var(--domma-cream)}
+@media(max-width:759px){.wrap,.bj{padding:16px}.hub-hero{padding:24px}.hub-hero h1{font-size:36px}.hub-hero .tag,.hub-hero .dim{font-size:14px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
+
+.grid2>*{min-width:0}.hub-impact-table{max-width:100%;overflow-x:auto}.tile{overflow-wrap:anywhere}
+
+body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}
+.hub-hero :is(button,a):focus-visible{outline-color:var(--domma-cream)}
 </style>
+<script>if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');</script>
 </head>
 <body>
 <div class="wrap">
-  <h1>Impacto de la baja nueva</h1>
-  <div class="tag">Desde el 12-nov-2026 cualquier clienta puede darse de baja sin llamada. Aquí se ve si eso mueve el negocio.</div>
+  <header class="hub-hero"><h1>Impacto de la baja nueva</h1>
+  <div class="tag">Desde el 12-nov-2026 cualquier clienta puede darse de baja sin llamada. Aquí se ve si eso mueve el negocio.</div></header>
 
   <div class="controls">
     <div class="field"><label>Agrupar por</label>
@@ -76,7 +110,7 @@
       <select id="rango"><option value="56">Últimas 8 semanas</option><option value="84" selected>Últimas 12 semanas</option><option value="0">Todo (desde agosto)</option></select></div>
     <div class="field"><label for="q">Persona</label><input id="q" type="search" placeholder="Nombre o email"></div>
     <div class="spacer"></div>
-    <div class="dim" id="fresco" style="font-size:12px"></div>
+    <div class="dim" id="fresco" style="font-size:14px"></div>
   </div>
 
   <div id="app"><div class="card dim">Cargando datos…</div></div>
@@ -143,7 +177,7 @@ function barras(id, ps, series, {unidad='mujeres'}={}){
     g += `<rect data-i="${i}" x="${L+i*(iw/ps.length)}" y="${T}" width="${iw/ps.length}" height="${ih}" fill="transparent"/>`;
   });
   const leyenda = series.length>1 ? `<div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>` : '';
-  const tabla = `<details><summary>Ver datos</summary><table><tr><th>${G==='mes'?'Mes':'Semana del'}</th>${series.map(s=>`<th class="num">${esc(s.n)}</th>`).join('')}</tr>${ps.map((p,i)=>`<tr><td>${etiqueta(p)}${finPeriodo(p)>D.hoy?' <span class="dim">(en curso)</span>':''}</td>${series.map(s=>`<td class="num">${s.v[i]}</td>`).join('')}</tr>`).join('')}</table></details>`;
+  const tabla = `<details><summary>Ver datos</summary><div class="hub-impact-table"><table><tr><th>${G==='mes'?'Mes':'Semana del'}</th>${series.map(s=>`<th class="num">${esc(s.n)}</th>`).join('')}</tr>${ps.map((p,i)=>`<tr><td>${etiqueta(p)}${finPeriodo(p)>D.hoy?' <span class="dim">(en curso)</span>':''}</td>${series.map(s=>`<td class="num">${s.v[i]}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
   el.innerHTML = `${leyenda}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg><div class="tip"></div></div>${tabla}`;
   const tip = el.querySelector('.tip'), ch = el.querySelector('.chart');
   el.querySelectorAll('rect[data-i]').forEach(rc=>{
@@ -168,7 +202,7 @@ const contarEv = tipos => (ini,fin) => D.eventos.filter(e => tipos.includes(e.t)
 const contarBajasReales = (ini,fin) => Object.entries(D.bajas_dia).reduce((a,[d,n]) => a + (d>=ini && d<=fin ? n : 0), 0);
 const f1 = n => (Math.round(n*10)/10).toLocaleString('es-ES');
 const signo = p => p==null ? '' : ' · '+(p>0?'+':'')+Math.round(p)+'%';
-const valor = r => r.corto ? `${r.nDesp}<span class="dim" style="font-size:13px;font-weight:400"> en ${r.dDesp} día${r.dDesp===1?'':'s'}</span>` : `${f1(r.b)}<span class="dim" style="font-size:13px;font-weight:400"> /sem</span>`;
+const valor = r => r.corto ? `${r.nDesp}<span class="dim" style="font-size:14px;font-weight:400"> en ${r.dDesp} día${r.dDesp===1?'':'s'}</span>` : `${f1(r.b)}<span class="dim" style="font-size:14px;font-weight:400"> /sem</span>`;
 
 function pinta(){
   const ps = periodos();
@@ -228,17 +262,17 @@ function pinta(){
 
   <div class="card"><h2>¿Renuevan igual las altas nuevas?</h2><p class="sub">De cada grupo de altas, cuántas siguen activas a los 14, 35 y 63 días. El día 35 ya ha pasado el primer cobro.</p>
     <p style="margin:0 0 14px">${fraseCoh}</p>
-    <table><tr><th>Altas ${G==='mes'?'del mes':'de la semana del'}</th><th class="num">Altas</th><th class="num">Activas a 14 días</th><th class="num">Activas a 35 días</th><th class="num">Activas a 63 días</th></tr>
-    ${cohortes.map(c=>`<tr><td>${etiqueta(c.p)}${c.p<=D.cambio && finPeriodo(c.p)>=D.cambio?' <span class="chip">cambio</span>':''}</td><td class="num">${c.altas}</td>${celda(c.d14)}${celda(c.d35)}${celda(c.d63)}</tr>`).join('')}</table>
+    <div class="hub-impact-table"><table><tr><th>Altas ${G==='mes'?'del mes':'de la semana del'}</th><th class="num">Altas</th><th class="num">Activas a 14 días</th><th class="num">Activas a 35 días</th><th class="num">Activas a 63 días</th></tr>
+    ${cohortes.map(c=>`<tr><td>${etiqueta(c.p)}${c.p<=D.cambio && finPeriodo(c.p)>=D.cambio?' <span class="chip">cambio</span>':''}</td><td class="num">${c.altas}</td>${celda(c.d14)}${celda(c.d35)}${celda(c.d63)}</tr>`).join('')}</table></div>
     <div class="note">Cada porcentaje usa solo las altas que ya han cumplido esos días. «Activa» = sin baja en Appstle; una pausa cuenta como activa.</div></div>
 
   <div class="card"><h2>Reseñas de Trustpilot sobre la baja</h2><p class="sub">Reseñas de 1 y 2 estrellas que hablan de la baja o la suscripción.</p>
-    ${res.length ? `<div id="c7"></div><table style="margin-top:14px"><tr><th>Fecha</th><th>Estrellas</th><th>Tema</th><th>Qué dice (resumen)</th></tr>${res.filter(r=>r.estrellas<=2).slice(0,12).map(r=>`<tr><td>${etiquetaDia(r.fecha)}</td><td>${'★'.repeat(r.estrellas)}</td><td>${r.sobre_baja?'<span class="chip">baja / suscripción</span>':esc(r.tema||'')}</td><td>${esc(r.resumen||'')}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">ver</a>`:''}</td></tr>`).join('')}</table>
+    ${res.length ? `<div id="c7"></div><div class="hub-impact-table"><table style="margin-top:14px"><tr><th>Fecha</th><th>Estrellas</th><th>Tema</th><th>Qué dice (resumen)</th></tr>${res.filter(r=>r.estrellas<=2).slice(0,12).map(r=>`<tr><td>${etiquetaDia(r.fecha)}</td><td>${'★'.repeat(r.estrellas)}</td><td>${r.sobre_baja?'<span class="chip">baja / suscripción</span>':esc(r.tema||'')}</td><td>${esc(r.resumen||'')}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">ver</a>`:''}</td></tr>`).join('')}</table></div>
     <div class="note">Trustpilot no deja leerse de forma automática: estas reseñas se cargan a mano. Última carga: ${ultCarga?etiquetaDia(ultCarga.slice(0,10)):'—'}.</div>` : '<div class="dim">Todavía no hay reseñas cargadas.</div>'}</div>
 
   <div class="card"><h2>Personas</h2><p class="sub">Qué hizo cada clienta en el formulario${Q?', filtrado por «'+esc(Q)+'»':''}. ${filas.length>300?'Se muestran las 300 más recientes de '+filas.length+'.':filas.length+' en el periodo.'}</p>
-    <table><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Qué hizo</th><th>Motivo</th></tr>
-    ${filas.slice(0,300).map(e=>`<tr><td>${etiquetaDia(e.d)}</td><td>${esc(e.n)||'<span class="dim">—</span>'}</td><td>${esc(e.e)}</td><td>${TIPOS[e.t]||e.t}</td><td>${esc(MOTIVOS[e.m]||e.m)}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">Nadie con ese filtro.</td></tr>'}</table></div>`;
+    <div class="hub-impact-table"><table><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Qué hizo</th><th>Motivo</th></tr>
+    ${filas.slice(0,300).map(e=>`<tr><td>${etiquetaDia(e.d)}</td><td>${esc(e.n)||'<span class="dim">—</span>'}</td><td>${esc(e.e)}</td><td>${TIPOS[e.t]||e.t}</td><td>${esc(MOTIVOS[e.m]||e.m)}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">Nadie con ese filtro.</td></tr>'}</table></div></div>`;
 
   barras('c1', ps, [{n:'Bajas reales', c:'var(--s1)', v:reales}], {unidad:'contratos'});
   barras('c2', ps, [{n:'Baja directa', c:'var(--s1)', v:serie(['baja_form'])},{n:'Pidió la baja al equipo', c:'var(--s2)', v:serie(['solicitud_baja'])}]);
@@ -276,7 +310,7 @@ async function cargarBienvenidas(){
     if(!r.ok) return;
     const B = await r.json(); if(!B || B.sin_datos || !B.grupos) return;
     const g = B.grupos, pct = (a,b) => b ? Math.round(a/b*100)+' %' : '—';
-    const fila = (nombre, x, fuerte) => `<tr${fuerte?' style="font-weight:600"':''}><td style="padding:7px 10px 7px 0">${nombre}</td>
+    const fila = (nombre, x, fuerte) => `<tr${fuerte?' style="font-weight:500"':''}><td style="padding:7px 10px 7px 0">${nombre}</td>
       <td style="text-align:right;padding:7px 10px">${x.n}</td>
       <td style="text-align:right;padding:7px 10px">${pct(x.d35.activas,x.d35.n)} <span class="dim">(${x.d35.n})</span></td>
       <td style="text-align:right;padding:7px 0 7px 10px">${pct(x.d63.activas,x.d63.n)} <span class="dim">(${x.d63.n})</span></td></tr>`;
@@ -287,14 +321,14 @@ async function cargarBienvenidas(){
     const pocas = g.control.d35.n < 30 || g.llamar.d35.n < 30;
     el.innerHTML = `<div class="card"><h2>Llamada de bienvenida: ¿reduce las bajas?</h2>
       <p class="sub">Nuevas suscriptoras desde el ${B.desde?new Date(B.desde+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'inicio'}. 1 de cada 4 se queda sin llamar para poder comparar. Entre paréntesis, cuántas han llegado ya a ese día.</p>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">
-        <tr class="dim" style="font-size:12px"><td></td><td style="text-align:right;padding:0 10px">Clientas</td><td style="text-align:right;padding:0 10px">Activas a 35 días</td><td style="text-align:right;padding-left:10px">Activas a 63 días</td></tr>
+      <div class="hub-impact-table"><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">
+        <tr class="dim" style="font-size:14px"><td></td><td style="text-align:right;padding:0 10px">Clientas</td><td style="text-align:right;padding:0 10px">Activas a 35 días</td><td style="text-align:right;padding-left:10px">Activas a 63 días</td></tr>
         ${fila('Asignadas a llamar', g.llamar, true)}
         ${fila('Grupo sin llamar', g.control, true)}
         ${fila('· Hablamos con ella', g.habladas)}
         ${fila('· No localizada', g.no_localizadas)}
         ${fila('· Aún sin intentar', g.sin_intentar)}
-      </table>
+      </table></div>
       ${pocas?'<p class="sub" style="margin-top:10px">Todavía hay menos de 30 clientas por grupo a 35 días: no saques conclusiones aún.</p>':''}
       <p class="sub" style="margin-top:10px">Localizadas: <b>${pct(g.habladas.n, loc)}</b> de las ${loc} intentadas · al 1er intento ${ih[1]||0}, al 2º ${ih[2]||0}.</p>
       <p class="sub">Cómo estaban: ${Object.keys(LBL).map(k => `${LBL[k]} <b>${et[k]||0}</b>`).join(' · ')}.</p>

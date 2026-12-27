@@ -4,28 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DOMMA Analytics — Suscripciones B2C</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/hub.css">
 <style>
+:root{--line-2:#d8d4cd}
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#F8F7F5;--card:#fff;--navy:#1a2340;--navy-light:#2d3a5c;--green:#2ecc71;--red:#e74c3c;--orange:#f39c12;--blue:#3498db;--purple:#9b59b6;--teal:#00897b;--text:#333;--text-light:#888;--border:#e8e5df;--shadow:0 2px 12px rgba(0,0,0,0.06)}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.header{background:var(--navy);color:#fff;padding:20px 32px;display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:22px;font-weight:700;letter-spacing:1px}
-.header .subtitle{font-size:13px;opacity:.7;margin-top:2px}
+:root{--bg:var(--domma-bg);--card:#fff;--navy:#1a2340;--navy-light:#2d3a5c;--green:#2ecc71;--red:#e74c3c;--orange:#f39c12;--blue:#3498db;--purple:#9b59b6;--teal:#00897b;--text:var(--domma-ink);--text-light:#62667a;--border:var(--line);--shadow:none}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:var(--domma-ink);color:#fff;padding:20px 32px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:22px;font-weight:500;letter-spacing:1px}
+.header .subtitle{font-size:14px;opacity:.7;margin-top:2px}
 .header .actions{display:flex;gap:10px;align-items:center}
-.header .sync-info{font-size:12px;opacity:.6}
-.btn{padding:8px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.header .sync-info{font-size:14px;opacity:.6}
+.btn{padding:8px 18px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
 .btn-outline{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
 .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.1)}
-.btn-sm{padding:6px 14px;font-size:12px}
+.btn-sm{padding:6px 14px;font-size:14px}
 
 .container{max-width:1400px;margin:0 auto;padding:24px}
 
 /* KPI Cards — 2 rows */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
 .kpi{background:var(--card);border-radius:12px;padding:20px;box-shadow:var(--shadow);text-align:center;position:relative}
-.kpi .value{font-size:32px;font-weight:700;margin:4px 0}
-.kpi .label{font-size:12px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px}
-.kpi .sub{font-size:11px;color:var(--text-light);margin-top:4px}
+.kpi .value{font-size:32px;font-weight:500;margin:4px 0}
+.kpi .label{font-size:14px;color:#62667a;text-transform:none;letter-spacing:.5px}
+.kpi .sub{font-size:14px;color:#62667a;margin-top:4px}
 .kpi.green .value{color:var(--green)}
 .kpi.red .value{color:var(--red)}
 .kpi.orange .value{color:var(--orange)}
@@ -34,27 +37,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .kpi.teal .value{color:var(--teal)}
 
 /* Section title */
-.section-title{font-size:14px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;margin-top:8px}
+.section-title{font-size:14px;font-weight:500;color:#62667a;text-transform:none;letter-spacing:1px;margin-bottom:12px;margin-top:8px}
 
 /* Tabs */
 .tabs-row{display:flex;gap:8px;margin-bottom:20px;align-items:center;flex-wrap:wrap}
-.tab{padding:8px 20px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-light);transition:all .2s}
-.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tab:hover:not(.active){border-color:var(--navy);color:var(--navy)}
+.tab{padding:8px 20px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);font-size:14px;font-weight:500;cursor:pointer;color:#62667a;transition:all .2s}
+.tab.active{background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}
+.tab:hover:not(.active){border-color:var(--domma-ink);color:var(--domma-ink)}
 .tabs-spacer{flex:1}
-.source-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px}
+.source-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:14px;font-weight:500;margin-left:6px}
 .source-badge.ap{background:#e8f5e9;color:#2e7d32}
 .source-badge.mk{background:#e3f2fd;color:#1565c0}
-.migration-line{background:#fff3e0;color:#e65100;font-size:12px;padding:6px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px}
-.filter-select{padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);font-size:12px;font-weight:600;background:var(--card);cursor:pointer}
+.migration-line{background:#fff3e0;color:#e65100;font-size:14px;padding:6px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px}
+.filter-select{padding:6px 12px;border-radius:6px;border:1.5px solid var(--border);font-size:14px;font-weight:500;background:var(--card);cursor:pointer}
 
 /* Cohort Table */
 .card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.card-header h2{font-size:16px;font-weight:600}
+.card-header h2{font-size:16px;font-weight:500}
 .card-body{padding:0;overflow-x:auto;max-height:600px;overflow-y:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
-th{background:#f8f7f5;padding:10px 14px;text-align:center;font-weight:600;color:var(--text-light);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th{background:#f8f7f5;padding:10px 14px;text-align:center;font-weight:500;color:#62667a;font-size:14px;text-transform:none;letter-spacing:.5px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
 th:first-child,td:first-child{text-align:left;padding-left:20px;position:sticky;left:0;z-index:3;min-width:130px}
 th:first-child{z-index:4;background:#f8f7f5}
 th:nth-child(2),td:nth-child(2){text-align:center;position:sticky;left:130px;z-index:1}
@@ -64,111 +67,111 @@ td:nth-child(2){background:#fff}
 tr:hover td{background:#faf9f7}
 tr:hover td:first-child,tr:hover td:nth-child(2){background:#f5f4f0}
 tr.migration-row{border-top:3px solid var(--orange)}
-tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
-.cell-retention{border-radius:4px;padding:4px 8px;display:inline-block;min-width:50px;font-size:12px;font-weight:600}
-.cell-ltv{font-weight:600;font-size:12px}
+tr.migration-row td:first-child::after{content:" ⚡";font-size:14px}
+.cell-retention{border-radius:4px;padding:4px 8px;display:inline-block;min-width:50px;font-size:14px;font-weight:500}
+.cell-ltv{font-weight:500;font-size:14px}
 
 /* Top-level view tabs */
 .top-tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--border)}
-.top-tab{padding:14px 28px;background:none;border:none;border-bottom:3px solid transparent;font-size:14px;font-weight:600;cursor:pointer;color:var(--text-light);margin-bottom:-2px;transition:all .15s}
-.top-tab.active{color:var(--navy);border-bottom-color:var(--navy)}
-.top-tab:hover:not(.active){color:var(--navy)}
+.top-tab{padding:14px 28px;background:none;border:none;border-bottom:3px solid transparent;font-size:14px;font-weight:500;cursor:pointer;color:#62667a;margin-bottom:-2px;transition:all .15s}
+.top-tab.active{color:var(--domma-ink);border-bottom-color:var(--domma-ink)}
+.top-tab:hover:not(.active){color:var(--domma-ink)}
 
 /* Charts (SVG line + bars) */
 .chart-card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
-.chart-card h3{font-size:13px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.chart-card .big{font-size:24px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.chart-card h3{font-size:14px;font-weight:500;color:#62667a;text-transform:none;letter-spacing:.5px;margin-bottom:4px}
+.chart-card .big{font-size:24px;font-weight:500;color:var(--domma-ink);margin-bottom:8px}
 .chart-svg{width:100%;height:160px;display:block}
 .chart-svg .line{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
 .chart-svg .area{fill:var(--blue);fill-opacity:.10}
 .chart-svg .axis{stroke:#e8e5df;stroke-width:1}
-.chart-svg .axlabel{font-size:10px;fill:var(--text-light)}
+.chart-svg .axlabel{font-size:12px;fill:var(--text-light)}
 .chart-svg .point{fill:var(--blue)}
 .charts-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
 .bars-card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:24px}
-.bars-card h3{font-size:14px;font-weight:600;margin-bottom:14px}
-.bar-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
-.bar-row .blabel{width:60px;font-weight:600;color:var(--navy)}
+.bars-card h3{font-size:14px;font-weight:500;margin-bottom:14px}
+.bar-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.bar-row .blabel{width:60px;font-weight:500;color:var(--domma-ink)}
 .bar-row .bbar{flex:1;height:22px;background:#f3f1ed;border-radius:4px;overflow:hidden;position:relative}
 .bar-row .bbar-fill{height:100%;background:var(--navy);border-radius:4px;transition:width .5s}
-.bar-row .bcount{width:90px;text-align:right;color:var(--text-light);font-size:12px}
-.bar-row .brev{width:110px;text-align:right;font-weight:600;color:var(--blue);font-size:12px}
-.product-row{display:grid;grid-template-columns:1fr 80px 110px 90px;gap:10px;padding:8px 0;font-size:13px;border-bottom:1px solid #f3f1ed}
+.bar-row .bcount{width:90px;text-align:right;color:#62667a;font-size:14px}
+.bar-row .brev{width:110px;text-align:right;font-weight:500;color:var(--blue);font-size:14px}
+.product-row{display:grid;grid-template-columns:1fr 80px 110px 90px;gap:10px;padding:8px 0;font-size:14px;border-bottom:1px solid #f3f1ed}
 .product-row:last-child{border-bottom:none}
-.product-row .pname{font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.product-row .pval{text-align:right;color:var(--text-light)}
-.product-row .pval.primary{color:var(--blue);font-weight:600}
+.product-row .pname{font-weight:500;color:var(--domma-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.product-row .pval{text-align:right;color:#62667a}
+.product-row .pval.primary{color:var(--blue);font-weight:500}
 
 /* Filter preset buttons (Metorik-style chips) */
-.preset-btn{background:white;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text-light);transition:all .15s}
-.preset-btn:hover{background:var(--navy);color:white;border-color:var(--navy)}
+.preset-btn{background:white;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:14px;font-weight:500;cursor:pointer;color:#62667a;transition:all .15s}
+.preset-btn:hover{background:var(--domma-ink);color:white;border-color:var(--domma-ink)}
 
 /* Performance metrics table */
 #oMetricsTable td,#pMetricsTable td{padding:6px 8px;border-bottom:1px solid #f3f1ed;text-align:right}
-#oMetricsTable td:first-child,#pMetricsTable td:first-child{text-align:left;font-weight:600;color:var(--navy)}
+#oMetricsTable td:first-child,#pMetricsTable td:first-child{text-align:left;font-weight:500;color:var(--domma-ink)}
 #oMetricsTable td.bdry,#pMetricsTable td.bdry{border-left:1px solid var(--border)}
 #oMetricsTable tbody tr:hover,#pMetricsTable tbody tr:hover{background:#fafafa}
 
 /* Fila TOTAL (resumen Excel-like) */
-.metrics-total-row td{background:#eef1f8 !important;font-weight:700 !important;color:var(--navy) !important;border-bottom:2px solid var(--navy) !important;font-size:13px !important}
+.metrics-total-row td{background:#eef1f8 !important;font-weight:500 !important;color:var(--domma-ink) !important;border-bottom:2px solid var(--domma-ink) !important;font-size:14px !important}
 .metrics-total-row:hover td{background:#e3e8f3 !important}
 
 /* Overview KPIs (5 columnas para fila 1) */
-.kpi-delta{font-size:13px;font-weight:600;margin:4px 0}
-.kpi-sub{font-size:11px;color:var(--text-light);margin-top:4px}
+.kpi-delta{font-size:14px;font-weight:500;margin:4px 0}
+.kpi-sub{font-size:14px;color:#62667a;margin-top:4px}
 .delta-up{color:#2e7d32}
 .delta-down{color:#c62828}
 
 /* Plan 2026 progress cards */
 .plan-cat{margin-bottom:24px}
-.plan-cat-title{font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.plan-cat-title{font-size:14px;font-weight:500;color:#62667a;text-transform:none;letter-spacing:.5px;margin-bottom:10px}
 .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .plan-card{background:var(--card);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
-.plan-card .pname{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px}
-.plan-card .pcurr{font-size:18px;font-weight:700;color:var(--navy)}
-.plan-card .ptgt{color:var(--text-light);font-size:13px}
+.plan-card .pname{font-size:14px;font-weight:500;color:var(--domma-ink);margin-bottom:8px}
+.plan-card .pcurr{font-size:18px;font-weight:500;color:var(--domma-ink)}
+.plan-card .ptgt{color:#62667a;font-size:14px}
 .plan-bar{height:8px;background:#f3f1ed;border-radius:4px;overflow:hidden;margin-bottom:6px}
 .plan-bar-fill{height:100%;border-radius:4px;transition:width .5s}
 .plan-bar-fill.ok{background:#2e7d32}
 .plan-bar-fill.warn{background:#f57c00}
 .plan-bar-fill.bad{background:#c62828}
 .plan-bar-fill.na{background:#bbb;background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.4) 4px,rgba(255,255,255,.4) 8px)}
-.plan-motor{font-size:11px;color:var(--text-light);font-style:italic;line-height:1.35}
-.plan-progress-label{font-size:11px;font-weight:700}
+.plan-motor{font-size:14px;color:#62667a;font-style:italic;line-height:1.35}
+.plan-progress-label{font-size:14px;font-weight:500}
 .plan-progress-label.ok{color:#2e7d32}
 .plan-progress-label.warn{color:#f57c00}
 .plan-progress-label.bad{color:#c62828}
 .plan-progress-label.na{color:#999}
 
 /* Status bar */
-.status-bar{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;gap:16px;font-size:13px}
+.status-bar{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;gap:16px;font-size:14px}
 .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
 /* Upload section */
 .upload-section{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:24px;display:none}
 .upload-section.show{display:block}
-.upload-area{border:2px dashed var(--border);border-radius:8px;padding:30px;text-align:center;cursor:pointer;transition:all .2s}
-.upload-area:hover{border-color:var(--navy);background:#faf9f7}
+.upload-area{border:1px solid var(--line);border-radius:var(--radius-card);padding:30px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-area:hover{border-color:var(--domma-ink);background:#faf9f7}
 .upload-area input{display:none}
 .upload-progress{margin-top:12px;display:none}
 .progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
 .progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width .3s}
 
 /* Insight box */
-.insight-box{background:linear-gradient(135deg,#f0f4ff,#faf9f7);border:1px solid #e0e6f0;border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:13px;line-height:1.6;color:#444}
-.insight-box strong{color:var(--navy)}
+.insight-box{background:linear-gradient(135deg,#f0f4ff,#faf9f7);border:1px solid #e0e6f0;border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:14px;line-height:1.6;color:#444}
+.insight-box strong{color:var(--domma-ink)}
 
 /* Login */
 .login-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100}
 .login-box{background:var(--card);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.1);padding:40px;width:380px;text-align:center}
-.login-box h2{font-size:24px;font-weight:700;margin-bottom:4px}
-.login-box .sub{color:var(--text-light);font-size:14px;margin-bottom:24px}
+.login-box h2{font-size:24px;font-weight:500;margin-bottom:4px}
+.login-box .sub{color:#62667a;font-size:14px;margin-bottom:24px}
 .login-box input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;margin-bottom:12px;outline:none;transition:border .2s}
-.login-box input:focus{border-color:var(--navy)}
-.login-box button{width:100%;padding:14px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.login-box input:focus{border-color:var(--domma-ink)}
+.login-box button{width:100%;padding:14px;background:var(--domma-ink);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer}
 .login-box button:hover{background:var(--navy-light)}
-.login-box .error{color:var(--red);font-size:13px;margin-top:8px;display:none}
+.login-box .error{color:var(--red);font-size:14px;margin-top:8px;display:none}
 
 /* Responsive */
 @media(max-width:900px){
@@ -185,7 +188,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
    estilos de 2024 con nombres genéricos (.card, .kpi, .bar, table) y un
    trasplante sin prefijo los pisaría en las otras cinco pestañas. */
 #viewOverview{--o2up:#0ca30c;--o2down:#d03b3b;--o2bar:#2a78d6;--o2bar2:#c3d7ef;--o2comp:#c2410c;
-  --o2ink2:#5a5f73;--o2ink3:#8d92a3;--o2line:#e3e0da;--o2surf2:#f1efeb}
+  --o2ink2:#5a5f73;--o2ink3:#62667a;--o2line:#e3e0da;--o2surf2:#f1efeb}
 #viewOverview .o2num{font-variant-numeric:tabular-nums}
 #viewOverview .o2up{color:var(--o2up)}
 #viewOverview .o2down{color:var(--o2down)}
@@ -194,72 +197,72 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
   background:var(--card);border:1px solid var(--border);border-radius:12px;
   padding:11px 14px;box-shadow:var(--shadow);margin-bottom:16px}
 #viewOverview .o2seg{display:flex;background:var(--o2surf2);border-radius:8px;padding:2px;gap:1px}
-#viewOverview .o2seg button{border:0;background:none;color:var(--o2ink2);font:inherit;font-size:12.5px;
+#viewOverview .o2seg button{border:0;background:none;color:var(--o2ink2);font:inherit;font-size:14px;
   padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
-#viewOverview .o2seg button[aria-pressed="true"]{background:var(--card);color:var(--navy);font-weight:700;
+#viewOverview .o2seg button[aria-pressed="true"]{background:var(--card);color:var(--domma-ink);font-weight:500;
   box-shadow:0 1px 2px rgba(0,0,0,.08)}
-#viewOverview .o2cmp{font-size:12.5px;color:var(--o2ink2);display:flex;align-items:center;gap:7px;margin-left:auto}
-#viewOverview .o2bar-ctl select,#viewOverview .o2bar-ctl input[type=date]{font:inherit;font-size:12.5px;
+#viewOverview .o2cmp{font-size:14px;color:var(--o2ink2);display:flex;align-items:center;gap:7px;margin-left:auto}
+#viewOverview .o2bar-ctl select,#viewOverview .o2bar-ctl input[type=date]{font:inherit;font-size:14px;
   padding:6px 9px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text)}
-#viewOverview .o2rango{font-size:12px;color:var(--o2ink3);flex-basis:100%;margin-top:-2px}
-#viewOverview .o2rango b{color:var(--o2ink2);font-weight:600}
-#viewOverview .o2avisos{flex-basis:100%;font-size:12px;color:var(--orange);margin-top:2px}
+#viewOverview .o2rango{font-size:14px;color:var(--o2ink3);flex-basis:100%;margin-top:-2px}
+#viewOverview .o2rango b{color:var(--o2ink2);font-weight:500}
+#viewOverview .o2avisos{flex-basis:100%;font-size:14px;color:var(--orange);margin-top:2px}
 #viewOverview .o2kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:11px;margin-bottom:16px}
 @media (max-width:1180px){#viewOverview .o2kpis{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:720px){#viewOverview .o2kpis{grid-template-columns:repeat(2,1fr)}}
 #viewOverview .o2kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;
   padding:13px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:5px;min-width:0}
-#viewOverview .o2kpi .k{font-size:10.5px;letter-spacing:.075em;text-transform:uppercase;color:var(--o2ink3)}
-#viewOverview .o2kpi .v{font-size:22px;overflow-wrap:anywhere;line-height:1.08;letter-spacing:-.02em;font-weight:600;color:var(--navy)}
-#viewOverview .o2kpi .d{font-size:12px;display:flex;align-items:center;gap:5px}
+#viewOverview .o2kpi .k{font-size:14px;letter-spacing:.075em;text-transform:none;color:var(--o2ink3)}
+#viewOverview .o2kpi .v{font-size:22px;overflow-wrap:anywhere;line-height:1.08;letter-spacing:-.02em;font-weight:500;color:var(--domma-ink)}
+#viewOverview .o2kpi .d{font-size:14px;display:flex;align-items:center;gap:5px}
 #viewOverview .o2kpi .d .prev{color:var(--o2ink3)}
 #viewOverview .o2spark{height:26px}
 #viewOverview .o2card{background:var(--card);border:1px solid var(--border);border-radius:12px;
   padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
-#viewOverview .o2card h2{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--navy)}
+#viewOverview .o2card h2{margin:0 0 12px;font-size:14px;font-weight:500;color:var(--domma-ink)}
 #viewOverview .o2split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media (max-width:820px){#viewOverview .o2split{grid-template-columns:1fr}}
 #viewOverview .o2mod{border:1px solid var(--border);border-radius:9px;padding:13px 14px}
 #viewOverview .o2mod.tot{background:var(--o2surf2)}
 #viewOverview .o2mod .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-#viewOverview .o2mod .h span:first-child{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--o2ink3)}
-#viewOverview .o2mod .share{font-size:11.5px;color:var(--o2ink2);font-variant-numeric:tabular-nums}
-#viewOverview .o2mod dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:13px}
+#viewOverview .o2mod .h span:first-child{font-size:14px;letter-spacing:.06em;text-transform:none;color:var(--o2ink3)}
+#viewOverview .o2mod .share{font-size:14px;color:var(--o2ink2);font-variant-numeric:tabular-nums}
+#viewOverview .o2mod dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:14px}
 #viewOverview .o2mod dt{color:var(--o2ink2)}
 #viewOverview .o2mod dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-#viewOverview .o2mod dd b{font-weight:600}
-#viewOverview .o2mod .dd{font-size:11.5px;margin-left:6px}
+#viewOverview .o2mod dd b{font-weight:500}
+#viewOverview .o2mod .dd{font-size:14px;margin-left:6px}
 #viewOverview .o2barra{height:7px;border-radius:4px;background:var(--o2surf2);overflow:hidden;margin-top:11px}
 #viewOverview .o2barra i{display:block;height:100%}
 #viewOverview .o2grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
 @media (max-width:920px){#viewOverview .o2grid{grid-template-columns:1fr}}
 #viewOverview .o2grid .o2card{margin-bottom:0}
-#viewOverview .o2leg{font-size:12px;color:var(--o2ink2);display:flex;gap:16px;margin-top:8px}
+#viewOverview .o2leg{font-size:14px;color:var(--o2ink2);display:flex;gap:16px;margin-top:8px}
 #viewOverview .o2leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-#viewOverview table.o2t{border-collapse:collapse;width:100%;font-size:12.5px}
+#viewOverview table.o2t{border-collapse:collapse;width:100%;font-size:14px}
 #viewOverview table.o2t th,#viewOverview table.o2t td{padding:7px 8px;text-align:right;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-#viewOverview table.o2t th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--o2ink3);font-weight:600;border-bottom:1px solid var(--border)}
+#viewOverview table.o2t th{font-size:14px;letter-spacing:.06em;text-transform:none;
+  color:var(--o2ink3);font-weight:500;border-bottom:1px solid var(--border)}
 #viewOverview table.o2t td:first-child,#viewOverview table.o2t th:first-child{text-align:left}
 #viewOverview table.o2t tbody tr{border-bottom:1px solid var(--o2surf2)}
-#viewOverview table.o2t tr.sec td{padding-top:13px;font-size:10.5px;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--o2ink3);font-weight:600;border-bottom:0}
+#viewOverview table.o2t tr.sec td{padding-top:13px;font-size:14px;letter-spacing:.06em;
+  text-transform:none;color:var(--o2ink3);font-weight:500;border-bottom:0}
 #viewOverview .o2scroll{overflow-x:auto}
-#viewOverview text.o2lbl{font-size:10px;fill:var(--o2ink3)}
+#viewOverview text.o2lbl{font-size:14px;fill:var(--o2ink3)}
 
 /* Detalle: la versión anterior era un volcado de 24 filas iguales. Ahora las
    secciones tienen banda propia y las sub-filas cuelgan de una guía vertical,
    que es lo que permite leer "ingresos" y saber de qué son. */
 #viewOverview table.o2t td,#viewOverview table.o2t th{padding:9px 10px}
 #viewOverview table.o2t tr.sec td{padding:16px 10px 7px;background:var(--o2surf2);
-  border-radius:4px;color:var(--navy);font-weight:700}
+  border-radius:4px;color:var(--domma-ink);font-weight:500}
 #viewOverview table.o2t tr.sub td:first-child{padding-left:26px;position:relative;color:var(--o2ink2)}
 #viewOverview table.o2t tr.sub td:first-child::before{content:'';position:absolute;
   left:13px;top:-9px;bottom:50%;border-left:1px solid var(--line-2,#d8d4cd);
   border-bottom:1px solid var(--line-2,#d8d4cd);width:8px}
-#viewOverview table.o2t tr.tot td{font-weight:700;border-top:1.5px solid var(--border)}
-#viewOverview table.o2t td:nth-child(2){font-weight:600;color:var(--navy)}
+#viewOverview table.o2t tr.tot td{font-weight:500;border-top:1.5px solid var(--border)}
+#viewOverview table.o2t td:nth-child(2){font-weight:500;color:var(--domma-ink)}
 #viewOverview table.o2t td:last-child{width:74px}
 #viewOverview table.o2t tbody tr:hover:not(.sec){background:rgba(42,120,214,.04)}
 /* Suscripciones: mismas tarjetas que los KPIs para que el comparable se lea igual */
@@ -269,12 +272,69 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 #viewOverview .o2snap .et{grid-column:1/-1;margin:0 0 2px}
 #viewOverview .o2snap .full{grid-column:1/-1}
 #viewOverview .o2snap{display:flex;gap:22px;flex-wrap:wrap;padding:12px 14px;
-  background:var(--o2surf2);border-radius:9px;font-size:12.5px;color:var(--o2ink2);align-items:baseline}
-#viewOverview .o2snap b{color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
-#viewOverview .o2snap .et{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--o2surf2);border-radius:9px;font-size:14px;color:var(--o2ink2);align-items:baseline}
+#viewOverview .o2snap b{color:var(--domma-ink);font-weight:500;font-variant-numeric:tabular-nums}
+#viewOverview .o2snap .et{font-size:14px;letter-spacing:.06em;text-transform:none;
   color:var(--o2ink3);margin-right:auto;align-self:center}
 #o2tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;z-index:60;
-  background:var(--navy);color:#fff;font-size:11.5px;padding:6px 9px;border-radius:6px;max-width:230px}
+  background:var(--domma-ink);color:#fff;font-size:14px;padding:6px 9px;border-radius:6px;max-width:230px}
+/* DOMMA: utilidades locales para las vistas históricas; hub.css permanece intacto. */
+body{padding:24px 24px 48px;line-height:1.5}
+body :is(button,input,select){font-family:var(--font-body);font-size:14px!important;min-height:44px;border-radius:var(--radius-pill)!important;max-width:100%}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:var(--radius-pill)}
+body :is(.tab.active,.top-tab.active,.btn){font-weight:500}
+body :is(button,select,input:not([type=file])){border:1px solid var(--control-border)}
+body :is(b,strong){font-weight:500}
+body [style*="font-size"]{font-size:14px!important}
+body :is([style*="font-weight:6"],[style*="font-weight:7"]){font-weight:500!important}
+body [style*="text-transform"]{text-transform:none!important;letter-spacing:normal!important}
+.header.hub-hero{display:block;background:var(--domma-blue);color:var(--domma-cream);padding:28px 32px;text-align:left}
+.header.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;letter-spacing:-.02em}
+.header.hub-hero .subtitle{font-size:16px;opacity:1;margin-top:12px}
+.hub-metrics-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.hub-metrics-actions .sync-info{font-size:14px;color:#62667a}
+.btn,.login-box button{background:var(--domma-ink);color:#fff;font-weight:500}
+.btn-outline{background:#fff;color:var(--domma-ink);border:1px solid var(--control-border)}
+.btn-outline:hover{background:var(--domma-cream);border-color:var(--domma-ink)}
+.container{width:100%;max-width:none;padding:0;margin:0}
+.top-tabs{border:0;gap:8px;flex-wrap:wrap}
+.top-tab{margin:0;border:1px solid var(--control-border);background:#fff;padding:10px 18px;color:var(--domma-ink)}
+.top-tab.active{background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}
+body :is(.tab,.preset-btn,.filter-select){border-width:1px;border-radius:var(--radius-pill);min-height:44px}
+body :is(.source-badge,.migration-line,.cell-retention){border-radius:var(--radius-pill)}
+body :is(.kpi,.card,.chart-card,.bars-card,.plan-card,.status-bar,.upload-section,.insight-box,.login-box),
+#viewOverview :is(.o2bar-ctl,.o2kpi,.o2card,.o2mod){border-radius:var(--radius-card);box-shadow:none;border:1px solid var(--line)}
+body :is(h1,h2){font-family:var(--font-display);font-weight:300}
+.card-header h2,#viewOverview .o2card h2{font-size:28px;font-weight:300}
+body :is(.section-title,.plan-cat-title,.chart-card h3){letter-spacing:normal;text-transform:none}
+#viewOverview .o2seg{flex-wrap:wrap;border-radius:var(--radius-card);gap:4px}
+#viewOverview .o2seg button[aria-pressed="true"]{background:var(--domma-ink);color:#fff;box-shadow:none}
+#viewOverview :is(.o2rango,.o2flat,.o2kpi .k,.o2kpi .prev,.o2t th,.o2snap .et){color:#62667a}
+#mrrDetail{overflow-x:auto;border-radius:var(--radius-card)!important}
+#viewOverview .o2cmp{flex-wrap:wrap;max-width:100%}
+body :is(.kpis,.charts-row,.plan-grid,.o2grid,.o2split,.o2subs)>*{min-width:0}
+body :is(.card,.bars-card,.chart-card){overflow-x:auto}
+body :is(.status-bar,.tabs-row){flex-wrap:wrap}
+body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline-offset:2px}
+.login-box{max-width:calc(100vw - 32px);box-shadow:none}
+@media(max-width:759px){
+ body{padding:16px 12px 32px}
+ .header.hub-hero{padding:24px}
+ .header.hub-hero h1{font-size:36px}
+ .header.hub-hero .subtitle{font-size:14px}
+ .container{padding:0}
+ .charts-row,.plan-grid{grid-template-columns:1fr}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .kpi{padding:14px 10px;overflow-wrap:anywhere}
+ .top-tab{padding:10px 14px}
+ #viewOverview .o2leg{flex-wrap:wrap;gap:8px}
+ #viewOverview .o2snap{grid-template-columns:1fr}
+ #viewOverview .o2bar-ctl{padding:12px}
+ #viewSubs [style*="minmax(320px"]{grid-template-columns:1fr!important}
+ .product-row{min-width:460px}
+ .login-box{padding:24px}
+}
+
 </style>
 </head>
 <body>
@@ -292,19 +352,19 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 </div>
 
 <!-- HEADER -->
-<div class="header">
+<header class="header hub-hero">
   <div>
     <h1>DOMMA Analytics</h1>
     <div class="subtitle">Suscripciones B2C — WooCommerce + Shopify/Appstle unificado</div>
   </div>
-  <div class="actions">
+</header>
+  <div class="actions hub-metrics-actions">
     <a class="btn btn-outline btn-sm embed-hide" href="/" style="text-decoration:none;">← Datos Quiz</a>
     <span class="sync-info" id="syncInfo"></span>
     <button class="btn btn-outline btn-sm" id="btnSync" onclick="syncAppstle()">↻ Sync Appstle</button>
     <button class="btn btn-outline btn-sm" onclick="toggleUpload()">↑ Importar CSV</button>
     <button class="btn btn-outline btn-sm embed-hide" onclick="logout()">Salir</button>
   </div>
-</div>
 
 <div class="container">
 
@@ -327,17 +387,17 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
            almacén y el D2C se desviaba entre −540 € y +5.260 €. Ahora sí los lee
            (`excel_maestro_mensual`) y el pie lo dice con el recuento real de
            filas, no de memoria. -->
-      <div style="font-size:12px;color:#888;margin-bottom:10px" id="hFuente">
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px" id="hFuente">
         Fuente: Excel maestro «DOMMA Performance Metrics» · AOV = total ÷ pedidos.</div>
       <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead><tr style="text-align:right;color:#888;border-bottom:2px solid #ddd">
+        <thead><tr style="text-align:right;color:var(--text-light);border-bottom:2px solid #ddd">
           <th style="text-align:left;padding:6px 8px">Mes</th>
           <th style="padding:6px 8px">Total</th><th style="padding:6px 8px">B2C</th><th style="padding:6px 8px">B2B</th>
           <th style="padding:6px 8px" title="Sin integración: se teclea del Seller Central en el inputs_manual del deck y se publica desde ahí, así que es la misma cifra que sale en la slide.">Amazon</th>
           <th style="padding:6px 8px">Pedidos</th><th style="padding:6px 8px">AOV</th>
           <th style="padding:6px 8px" title="Pedidos con selling plan de Shopify sobre el total del mes. Los meses en los que el recuento de Shopify no se parece al del maestro salen en blanco: en enero-2026 el volcado de Woo metió 4.265 pedidos de más y la tasa caía al 14,3%.">% Sub</th>
           <th style="padding:6px 8px" title="Activas a CIERRE de mes, columna AK del maestro (panel de Appstle). No es el recuento de hoy que enseña la pestaña de Suscripciones.">Subs activas <span style="opacity:.55;font-weight:400">ⓘ</span></th></tr></thead>
-        <tbody id="histBody"><tr><td colspan="9" style="padding:10px;color:#888">Cargando histórico…</td></tr></tbody>
+        <tbody id="histBody"><tr><td colspan="9" style="padding:10px;color:var(--text-light)">Cargando histórico…</td></tr></tbody>
       </table>
       <div id="histNotaPausas" style="margin-top:10px;font-size:12px;color:var(--text-light);line-height:1.5"></div>
     </div>
@@ -440,7 +500,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
     <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">Sube el CSV exportado de Metorik. Se procesará por lotes.</p>
     <div class="upload-area" onclick="document.getElementById('csvFile').click()">
       <input type="file" id="csvFile" accept=".csv" onchange="uploadMetorik(this)">
-      <p style="font-size:14px;font-weight:600">Haz clic para seleccionar el CSV</p>
+      <p style="font-size:14px;font-weight:500">Haz clic para seleccionar el CSV</p>
       <p style="font-size:12px;color:var(--text-light);margin-top:4px">o arrastra el archivo aquí</p>
     </div>
     <div class="upload-progress" id="uploadProgress">
@@ -482,7 +542,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 
   <!-- MRR Breakdown detail -->
   <div id="mrrDetail" style="display:none;background:var(--card);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:24px">
-    <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--navy)">Desglose MRR por ciclo de facturación</div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:12px;color:var(--navy)">Desglose MRR por ciclo de facturación</div>
     <table id="mrrTable" style="width:100%;border-collapse:collapse;font-size:13px">
       <thead>
         <tr style="border-bottom:2px solid var(--border);text-align:left">
@@ -508,7 +568,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
         <option value="nuevas">Solo clientas nuevas</option>
       </select>
     </div>
-    <div id="pmAviso" style="display:none;background:#fff8e6;border:1px solid #f2d48a;color:#7a5a00;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px"></div>
+    <div id="pmAviso" style="display:none;background:#fff8e6;border:1px solid #f2d48a;color:#7a5a00;border-radius:var(--radius-card);padding:10px 14px;font-size:13px;margin-bottom:12px"></div>
     <div id="pmPeriodos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px"></div>
     <div class="chart-card" style="margin-bottom:16px">
       <h3>Altas por semana y plan</h3>
@@ -594,7 +654,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
     <span class="migration-line">⚡ Migración: 8 Ene 2026</span>
   </div>
   <div class="tabs-row" style="margin-top:6px">
-    <span style="font-size:11px;color:var(--text-light);align-self:center;font-weight:600">PAGOS REALES (pedidos, ex-IVA):</span>
+    <span style="font-size:11px;color:var(--text-light);align-self:center;font-weight:500">PAGOS REALES (pedidos, ex-IVA):</span>
     <button class="tab" id="tabPago" onclick="loadCohorts('pago',this)">Retención pago %</button>
     <button class="tab" id="tabPedidos" onclick="loadCohorts('pedidos',this)">Pedidos</button>
     <button class="tab" id="tabRevReal" onclick="loadCohorts('revenue_real',this)">Revenue €</button>
@@ -612,7 +672,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
       <h2 id="cohortTitle">Cohortes de Retención</h2>
       <div style="display:flex;gap:8px;align-items:center">
         <span id="cohortInfo" style="font-size:12px;color:var(--text-light)"></span>
-        <button class="btn btn-sm" style="background:var(--bg);border:1px solid var(--border)" onclick="exportCSV()">↓ Exportar CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">↓ Exportar CSV</button>
       </div>
     </div>
     <div class="card-body">
@@ -646,17 +706,17 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
       <span id="pStatusText">Cargando datos…</span>
     </div>
 
-    <div class="filters-bar" style="background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
+    <div class="filters-bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Desde</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Desde</span>
         <input type="date" id="pFrom" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Hasta</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Hasta</span>
         <input type="date" id="pTo" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Granularidad</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Granularidad</span>
         <select id="pGranularity" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;background:white">
           <option value="day">Día</option>
           <option value="week">Semana</option>
@@ -672,7 +732,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
         <button onclick="setPedidosPreset('ytd')" class="preset-btn">YTD</button>
         <button onclick="setPedidosPreset('all')" class="preset-btn">Todo</button>
       </div>
-      <button onclick="loadPedidosView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer">Aplicar</button>
+      <button onclick="loadPedidosView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer">Aplicar</button>
     </div>
 
     <div class="section-title">Resumen del rango seleccionado</div>
@@ -704,7 +764,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 
     <div class="bars-card">
       <h3>Top familias (Planes Dúo desglosados)</h3>
-      <div style="display:grid;grid-template-columns:1fr 90px 120px 90px 70px;gap:10px;padding:8px 0;font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700;border-bottom:2px solid var(--border)">
+      <div style="display:grid;grid-template-columns:1fr 90px 120px 90px 70px;gap:10px;padding:8px 0;font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500;border-bottom:2px solid var(--border)">
         <div>Familia</div>
         <div style="text-align:right">Unidades</div>
         <div style="text-align:right">Revenue</div>
@@ -720,7 +780,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
       <div style="overflow-x:auto">
         <table id="pMetricsTable" style="width:100%;border-collapse:collapse;font-size:12px;min-width:900px">
           <thead>
-            <tr style="text-align:left;color:var(--text-light);text-transform:uppercase;font-size:10px;font-weight:700;border-bottom:2px solid var(--border)">
+            <tr style="text-align:left;color:var(--text-light);text-transform:uppercase;font-size:10px;font-weight:500;border-bottom:2px solid var(--border)">
               <th rowspan="2" style="padding:8px 6px">Periodo</th>
               <th colspan="4" style="padding:8px 6px;text-align:center;border-left:1px solid var(--border)">TOTAL</th>
               <th colspan="2" style="padding:8px 6px;text-align:center;border-left:1px solid var(--border)">NEW</th>
@@ -756,13 +816,13 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
       <span id="cStatusText">Cargando datos…</span>
     </div>
 
-    <div class="filters-bar" style="background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
+    <div class="filters-bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Desde</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Desde</span>
         <input type="date" id="cFrom" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Hasta</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Hasta</span>
         <input type="date" id="cTo" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <div style="display:flex;gap:4px;align-items:flex-end">
@@ -772,7 +832,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
         <button onclick="setClientesPreset('ytd')" class="preset-btn">YTD</button>
         <button onclick="setClientesPreset('all')" class="preset-btn">Todo</button>
       </div>
-      <button onclick="loadClientesView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer">Aplicar</button>
+      <button onclick="loadClientesView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer">Aplicar</button>
     </div>
 
     <div class="section-title">Clientela en el rango</div>
@@ -801,13 +861,13 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
       <button onclick="loadB2BView()" class="preset-btn" style="margin-left:auto">↻ Refrescar</button>
     </div>
 
-    <div class="filters-bar" style="background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
+    <div class="filters-bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:14px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px">
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Desde</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Desde</span>
         <input type="date" id="bFrom" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <label style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700">Hasta</span>
+        <span style="font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500">Hasta</span>
         <input type="date" id="bTo" style="border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px">
       </label>
       <div style="display:flex;gap:4px;align-items:flex-end">
@@ -817,7 +877,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
         <button onclick="setB2BPreset('ytd')" class="preset-btn">YTD</button>
         <button onclick="setB2BPreset('all')" class="preset-btn">Todo</button>
       </div>
-      <button onclick="loadB2BView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer">Aplicar</button>
+      <button onclick="loadB2BView()" style="margin-left:auto;background:var(--navy);color:white;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer">Aplicar</button>
     </div>
 
     <div class="section-title">Cuentas B2B</div>
@@ -847,7 +907,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 
     <div class="bars-card">
       <h3>Top cuentas (por revenue en rango)</h3>
-      <div style="display:grid;grid-template-columns:1fr 120px 140px 140px;gap:10px;padding:8px 0;font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:700;border-bottom:2px solid var(--border)">
+      <div style="display:grid;grid-template-columns:1fr 120px 140px 140px;gap:10px;padding:8px 0;font-size:11px;color:var(--text-light);text-transform:uppercase;font-weight:500;border-bottom:2px solid var(--border)">
         <div>Razón social</div>
         <div style="text-align:right">Tipo</div>
         <div style="text-align:right">Revenue rango</div>
@@ -895,6 +955,7 @@ tr.migration-row td:first-child::after{content:" ⚡";font-size:11px}
 </div>
 
 <script>
+if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');
 // Embebido dentro del shell (data.wearedomma.com): ocultar nav redundante con el sidebar
 if(/[?&]embed=1/.test(location.search)){
   document.querySelectorAll('.embed-hide').forEach(el=>el.style.display='none');
@@ -995,7 +1056,7 @@ function renderPlanMix(){
   document.getElementById('pmPeriodos').innerHTML=d.periodos.map(p=>{
     const o=p[modo],tot=pmTot(o);
     return '<div class="kpi" style="text-align:left">'+
-      '<div class="label" style="text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--navy)">'+p.label+'</div>'+
+      '<div class="label" style="text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--navy)">'+p.label+'</div>'+
       '<div class="sub" style="margin-top:2px">'+pmDia(p.desde)+' – '+pmDia(p.hasta)+' · '+p.dias+' días'+(p.en_curso?' · en curso':'')+'</div>'+
       '<div class="value" style="color:var(--blue)">'+pmPct(o.trimestral,tot)+'</div>'+
       '<div style="font-size:13px"><b>'+fmt(o.trimestral)+'</b> trimestrales de '+fmt(tot)+' altas</div>'+
@@ -1037,7 +1098,7 @@ function renderPlanMix(){
   const ta=d.trimestral_activas||{};
   document.getElementById('pmActivas').innerHTML=d.activas.map(a=>
     '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px">'+
-      '<span style="font-weight:600">'+NOM[a.plan]+'</span><span><b>'+fmt(a.n)+'</b> · '+pmNum(a.pct,1)+'%</span></div>'+
+      '<span style="font-weight:500">'+NOM[a.plan]+'</span><span><b>'+fmt(a.n)+'</b> · '+pmNum(a.pct,1)+'%</span></div>'+
       '<div style="height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:4px"><div style="width:'+a.pct+'%;height:100%;background:'+(a.plan==='trimestral'?'#3498db':'#9aa3b8')+'"></div></div>'+
       (a.plan==='trimestral'?'<div style="font-size:11px;color:var(--text-light);margin-top:3px">'+fmt(ta.antiguo_3meses||0)+' antiguas (−20 %) + '+fmt(ta.nuevo_12sem||0)+' nuevas (−25 %) · '+pmNum(a.pct_mrr,1)+'% del MRR</div>':'')+
     '</div>').join('')+
@@ -1054,7 +1115,7 @@ function renderPlanMix(){
       const m=c.planes.mensual,t=c.planes.trimestral,joven=c.mes>limYM;
       const celda=(x,col)=>x?'<b'+(col&&!joven?' style="color:var(--blue)"':'')+'>'+pmNum(x.meses_pagados,1)+'</b> <span style="font-size:11px;color:#aaa">· '+fmt(x.n)+' altas</span>':'—';
       return '<tr style="border-bottom:1px solid var(--border)'+(joven?';color:#aaa':'')+'">'+
-        '<td style="padding:6px 8px;font-weight:600;white-space:nowrap">'+PM_MES[parseInt(c.mes.slice(5,7),10)-1]+' '+c.mes.slice(0,4)+'</td>'+
+        '<td style="padding:6px 8px;font-weight:500;white-space:nowrap">'+PM_MES[parseInt(c.mes.slice(5,7),10)-1]+' '+c.mes.slice(0,4)+'</td>'+
         '<td style="'+td+';white-space:nowrap">'+celda(m,false)+'</td>'+
         '<td style="'+td+';white-space:nowrap">'+celda(t,true)+'</td>'+
         '<td style="'+td+'">'+(t?pmNum(t.pct_vivas,0)+'%':'—')+'</td></tr>';
@@ -1091,16 +1152,16 @@ async function loadStats(){
         const pct=totalMrr>0?(r.mrr/totalMrr*100).toFixed(1):'0';
         const barW=totalMrr>0?Math.round(r.mrr/totalMrr*100):0;
         return '<tr style="border-bottom:1px solid var(--border)">'+
-          '<td style="padding:8px 12px;font-weight:600">'+r.cycle_label+'</td>'+
+          '<td style="padding:8px 12px;font-weight:500">'+r.cycle_label+'</td>'+
           '<td style="padding:8px 12px;text-align:right">'+fmt(r.subs)+'</td>'+
           '<td style="padding:8px 12px;text-align:right;color:var(--text-light)">€'+fmt(Math.round(r.total_cycle))+'</td>'+
-          '<td style="padding:8px 12px;text-align:right;font-weight:700;color:var(--blue)">€'+fmt(Math.round(r.mrr))+'</td>'+
+          '<td style="padding:8px 12px;text-align:right;font-weight:500;color:var(--blue)">€'+fmt(Math.round(r.mrr))+'</td>'+
           '<td style="padding:8px 12px;text-align:right"><div style="display:inline-flex;align-items:center;gap:6px">'+
             '<div style="width:60px;height:8px;background:#eee;border-radius:4px;overflow:hidden">'+
             '<div style="width:'+barW+'%;height:100%;background:var(--blue);border-radius:4px"></div></div>'+
             pct+'%</div></td></tr>';
       }).join('')+
-      '<tr style="border-top:2px solid var(--navy);font-weight:700">'+
+      '<tr style="border-top:2px solid var(--navy);font-weight:500">'+
         '<td style="padding:8px 12px">Total</td>'+
         '<td style="padding:8px 12px;text-align:right">'+fmt(d.active||0)+'</td>'+
         '<td style="padding:8px 12px;text-align:right">€'+fmt(Math.round(d.mrr_breakdown.reduce((s,r)=>s+r.total_cycle,0)))+'</td>'+
@@ -1256,10 +1317,10 @@ function renderCohortTable(data){
   // Body
   let bhtml='';
   function renderRow(c,isMigRow,isAvgRow){
-    const cls=isMigRow?' class="migration-row"':isAvgRow?' style="background:#f0f4ff;font-weight:600;border-top:2px solid var(--navy)"':'';
+    const cls=isMigRow?' class="migration-row"':isAvgRow?' style="background:#f0f4ff;font-weight:500;border-top:2px solid var(--navy)"':'';
     bhtml+='<tr'+cls+'>';
     const bg=isAvgRow?'#f0f4ff':'#fff';
-    bhtml+='<td style="font-weight:600;background:'+bg+'">'+cohortLabel(c.cohort)+' '+sourceBadge(c.source)+'</td>';
+    bhtml+='<td style="font-weight:500;background:'+bg+'">'+cohortLabel(c.cohort)+' '+sourceBadge(c.source)+'</td>';
     bhtml+='<td style="background:'+bg+';text-align:center"><strong>'+fmt(c.customers)+'</strong></td>';
     const months=c.months||[];
     for(let i=0;i<maxMonths;i++){
@@ -1869,7 +1930,7 @@ function o2spark(svg, serie, k){
   const ns='http://www.w3.org/2000/svg';
   const p=document.createElementNS(ns,'path');
   p.setAttribute('d',pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '));
-  p.setAttribute('fill','none'); p.setAttribute('stroke','var(--o2ink3)'); p.setAttribute('stroke-width','1.5');
+  p.setAttribute('fill','none'); p.setAttribute('stroke','#8d92a3'); p.setAttribute('stroke-width','1.5');
   svg.appendChild(p);
   const c=document.createElementNS(ns,'circle');
   c.setAttribute('cx',pts[pts.length-1][0]); c.setAttribute('cy',pts[pts.length-1][1]);
@@ -2079,7 +2140,7 @@ async function loadHistorico(){
     const d=await r.json();
     const months=(d.months||[]).slice().sort((a,b)=>a.ym<b.ym?1:-1); // recientes arriba
     let html='', curYear=null, acc=null;
-    const subtotal=(y,a)=>`<tr style="font-weight:700;background:#f6f6f8;border-top:1px solid #ddd;border-bottom:1px solid #ddd;text-align:right">
+    const subtotal=(y,a)=>`<tr style="font-weight:500;background:#f6f6f8;border-top:1px solid #ddd;border-bottom:1px solid #ddd;text-align:right">
       <td style="text-align:left;padding:6px 8px">TOTAL ${y}</td>
       <td style="padding:6px 8px">${fmtEUR(a.total)}</td><td style="padding:6px 8px">${fmtEUR(a.b2c)}</td>
       <td style="padding:6px 8px">${fmtEUR(a.b2b)}</td><td style="padding:6px 8px">${a.amazon?fmtEUR(a.amazon):'—'}</td>
@@ -2104,7 +2165,7 @@ async function loadHistorico(){
         <td style="padding:6px 8px">${m.active_subs!=null?fmt(m.active_subs):'—'}</td></tr>`;
     }
     if(acc!==null) html+=subtotal(curYear,acc);
-    body.innerHTML=html||'<tr><td colspan="9" style="padding:10px;color:#888">Sin datos</td></tr>';
+    body.innerHTML=html||'<tr><td colspan="9" style="padding:10px;color:var(--text-light)">Sin datos</td></tr>';
     // El pie dice cuántas filas salen del maestro de verdad, en vez de afirmarlo.
     const pie=document.getElementById('hFuente');
     if(pie){
