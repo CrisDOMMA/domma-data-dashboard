@@ -57,7 +57,7 @@ function unidad(k){return ['nº','×','hito'].includes(k.unidad)?'':k.unidad||''
 function formato(v,k){if(typeof v==='number'&&k.unidad==='€'&&Math.abs(v)>=1000)return numero(Math.round(v))+' €';if(typeof v==='number'&&k.unidad==='€'&&!Number.isInteger(v))return v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';if(typeof v==='number'&&k.id==='nc_roas')return v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';return (typeof v==='number'&&k.unidad==='%'&&k.id!=='conversion'?v.toLocaleString('es-ES',{maximumFractionDigits:1}):numero(v))+(unidad(k)&&v!=null?(unidad(k).startsWith('/')?' de cada 100':' '+unidad(k)):'');}
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function pastilla(p){return nodo('span',p.estado==='por_debajo'&&p.ritmo!=null?'! Por debajo del ritmo':estados[p.estado]||'○ Falta el dato','estado '+(buenos.has(p.estado)?'bien':p.estado==='cerca'?'cerca':['por_debajo','por_encima_ritmo'].includes(p.estado)?'mal':''));}
-function textoMeta(k,p){if(p.objetivo==null)return 'Sin meta fijada';if(typeof p.objetivo!=='number')return p.objetivo;return (k.sentido==='max'&&p.objetivo>0?'máx. ':'')+formato(p.objetivo,k);}
+function textoMeta(k,p){if(p.objetivo==null)return 'Sin meta fijada';if(typeof p.objetivo!=='number')return p.objetivo;return (k.sentido==='max'?'Meta ':'')+formato(p.objetivo,k)+(k.sentido==='max'&&p.objetivo!==0?' o menos':'');}
 function svgEl(tag,attrs={},text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [a,v] of Object.entries(attrs))e.setAttribute(a,v);if(text!=null)e.textContent=String(text);return e;}
 function grafica(k){
  const p=k.progreso||{},daily=(k.diario||[]).filter(v=>v.dia<=p.hoy).sort((a,b)=>a.dia.localeCompare(b.dia));
@@ -84,7 +84,7 @@ function fraseObjetivo(k,p){
  if(cumple)return 'En meta';
  if(k.sentido!=='max'&&v>0&&m>=1.8*v&&m<=2.3*v)return 'Hay que hacer el doble';if(k.sentido!=='max'&&v>0&&m>2.3*v)return 'Hay que multiplicar por '+Math.round(m/v);
  const diferencia=Math.abs(m-v),cantidad=k.unidad==='%'?diferencia.toLocaleString('es-ES',{maximumFractionDigits:1})+' puntos':formato(Math.round(diferencia*100)/100,k);
- return (k.sentido==='max'?'Sobran ':'Faltan ')+cantidad;
+ return (k.sentido==='max'?'Hay que bajar ':'Faltan ')+cantidad;
 }
 function lecturaHoy(valor,k,tag='span',clase='dato-hoy'){
  const el=nodo(tag,null,clase);el.append(nodo('span','Hoy ','hoy'),nodo('span',formato(valor,k),'cifra-valor'));return el;
@@ -97,22 +97,22 @@ function filaObjetivo(k,p,{mini=false,titulo=null,frase=true,neutro=false,color=
  a.className+=' sin-barra';
  if(Number.isFinite(p.valor)){
  const suelto=p.d!=null&&p.d<10?nodo('p','Todavía hay pocos casos ('+numero(p.d)+')','suelto texto-suelto'):lecturaHoy(p.valor,k,'p','suelto dato-hoy');
- if(!(p.d!=null&&p.d<10)){if(p.objetivo===0)suelto.append(nodo('small',' · Máximo 0','periodo-dato'));else if(k.mes_dato)suelto.append(nodo('small',' · '+MES[+k.mes_dato.slice(5,7)-1]+(p.d!=null?' ('+numero(p.n)+' de '+numero(p.d)+')':''),'periodo-dato'));}
+ if(!(p.d!=null&&p.d<10)){if(p.objetivo===0)suelto.append(nodo('small',' · Meta 0','periodo-dato'));else if(k.mes_dato)suelto.append(nodo('small',' · '+MES[+k.mes_dato.slice(5,7)-1]+(p.d!=null?' ('+numero(p.n)+' de '+numero(p.d)+')':''),'periodo-dato'));}
  a.append(suelto);
  }return a;}
- const posicion=k.sentido==='max'?70:90,cumple=k.sentido==='max'?p.valor<=p.objetivo:p.valor>=p.objetivo;
+ const posicion=90,cumple=k.sentido==='max'?p.valor<=p.objetivo:p.valor>=p.objetivo;
  const barra=nodo('div',null,'medidor'),relleno=nodo('div',null,neutro?'relleno neutro':'relleno'),raya=nodo('span',null,'raya-meta');
- barra.setAttribute('role','img');barra.setAttribute('aria-label',k.nombre+': hoy '+formato(p.valor,k)+', meta '+formato(p.objetivo,k));
- relleno.style.width=Math.max(0,Math.min(100,p.valor/p.objetivo*posicion))+'%';relleno.style.background=color||(cumple?'#027775':k.sentido==='max'?'#EC504E':'#1C296A');raya.style.left=posicion+'%';barra.append(relleno,raya);
- if(!p.arranque&&k.agregacion==='suma'&&Number.isFinite(p.transcurridos)&&p.total>0){const ritmo=nodo('span',null,'marca-ritmo');ritmo.style.left=Math.max(0,Math.min(1,p.transcurridos/p.total))*posicion+'%';const etiqueta=nodo('span','aquí deberías ir hoy','etiqueta-ritmo');etiqueta.style.left='clamp(0px, '+ritmo.style.left+', calc(100% - 170px))';barra.append(ritmo,etiqueta);barra.className+=' con-ritmo';}
- const lecturas=nodo('div',null,'lecturas'),hoy=lecturaHoy(p.valor,k),meta=nodo('span',(!mini&&k.sentido==='max'?'Máximo ':'Meta ')+formato(p.objetivo,k),'lectura-meta');meta.style.left=posicion+'%';
+ barra.setAttribute('role','img');barra.setAttribute('aria-label',k.nombre+': hoy '+formato(p.valor,k)+', meta '+formato(p.objetivo,k)+(k.sentido==='max'?', menos es mejor':''));
+ relleno.style.width=(k.sentido==='max'?(p.valor<=0?100:Math.min(100,p.objetivo/p.valor*posicion)):Math.max(0,Math.min(100,p.valor/p.objetivo*posicion)))+'%';relleno.style.background=color||(cumple?'#027775':'#1C296A');raya.style.left=posicion+'%';barra.append(relleno,raya);
+ if(k.sentido!=='max'&&!p.arranque&&k.agregacion==='suma'&&Number.isFinite(p.transcurridos)&&p.total>0){const ritmo=nodo('span',null,'marca-ritmo');ritmo.style.left=Math.max(0,Math.min(1,p.transcurridos/p.total))*posicion+'%';const etiqueta=nodo('span','aquí deberías ir hoy','etiqueta-ritmo');etiqueta.style.left='clamp(0px, '+ritmo.style.left+', calc(100% - 170px))';barra.append(ritmo,etiqueta);barra.className+=' con-ritmo';}
+ const lecturas=nodo('div',null,'lecturas'),hoy=lecturaHoy(p.valor,k),meta=nodo('span','Meta '+formato(p.objetivo,k)+(k.sentido==='max'?' o menos':''),'lectura-meta');meta.style.left=posicion+'%';
  if(k.periodo_dato)hoy.append(nodo('small',k.periodo_dato,'periodo-dato'));
  if(p.arranque&&!k.periodo_dato){const periodo=k.agregacion==='suma'&&vista==='trimestre'?'oct–dic':k.mes_dato?MES[+k.mes_dato.slice(5,7)-1]:null;if(periodo)hoy.append(nodo('small',periodo,'periodo-dato'));}
  lecturas.append(hoy,meta);a.append(barra,lecturas);return a;
 }
 function tarjeta(k,titulo=null){
  const p=k.progreso||{},a=filaObjetivo(k,p,{titulo});a.id='objetivo-'+k.id;
- const d=nodo('details');d.append(nodo('summary','Ver detalle'));
+ const d=nodo('details');d.append(nodo('summary','Ver detalle'));if(k.sentido==='max'&&!a.className.includes('sin-barra'))d.append(nodo('p','Aquí, menos es mejor: la barra se llena cuando el dato baja.'));
  if(k.ayuda)d.append(nodo('p',k.ayuda));
  if(p.referencia_mensual)d.append(nodo('p','Referencia mensual (Q1 / 3).'));
  if(p.arranque&&k.agregacion==='suma')d.append(nodo('p','Meta enero a marzo: '+formato(k.q1??p.objetivo,k)));
@@ -141,8 +141,8 @@ function indicador(k){
  const v=datoIndicador(k),meta=k.meta??{valor:k.q1??(k.id==='coste_envio'?k.meta_2027:null),sentido:k.sentido},link=nodo('h3',k.nombre);
  const row=filaObjetivo({...k,sentido:meta.sentido},{valor:v.valor,objetivo:meta.valor,arranque:arranqueGlobal},{mini:true,titulo:link,frase:!(k.sin_meta_silenciosa&&meta.valor==null)});
  if(v.n!=null&&v.d!=null&&k.unidad!=='€')row.append(nodo('small',numero(v.n)+' de '+numero(v.d)));
- if(k.meta_2027!=null)row.append(nodo('small','Meta de 2027: '+(k.sentido==='max'?'máx. ':'')+formato(k.meta_2027,k)));
- const d=nodo('details');d.append(nodo('summary','Ver detalle'),grafica(k));
+ if(k.meta_2027!=null)row.append(nodo('small','Meta de 2027: '+formato(k.meta_2027,k)+(k.sentido==='max'&&k.meta_2027!==0?' o menos':'')));
+ const d=nodo('details');d.append(nodo('summary','Ver detalle'),grafica(k));if(meta.sentido==='max'&&!row.className.includes('sin-barra'))d.append(nodo('p','Aquí, menos es mejor: la barra se llena cuando el dato baja.'));
  if(k.como_se_mide)d.append(nodo('h4','Cómo se mide'),nodo('p',k.como_se_mide));
  if(k.fuente)d.append(nodo('p','Fuente: '+k.fuente));
  if(k.actualizado)d.append(nodo('p','Actualizado '+k.actualizado));
@@ -151,12 +151,13 @@ function indicador(k){
 function tarjetaSalud(k,responsable=false){
  const a=filaObjetivo({...k,responsables:responsable?k.responsable:null},{valor:k.valor,objetivo:k.umbral},{frase:false,neutro:k.estado==='parcial',color:k.estado==='fuera'?'#EC504E':k.estado==='en_rango'?'#027775':'#E7C6B9'});
  const texto={en_rango:'En rango',fuera:'Fuera de rango',sin_dato:'Falta dato',parcial:'Dato parcial'};
- if(!Number.isFinite(k.valor))a.append(nodo('p',(k.sentido==='max'?'Máximo ':'Mínimo ')+formato(k.umbral,k),'suelto sin-dato'));
+ if(!Number.isFinite(k.valor))a.append(nodo('p','Meta '+formato(k.umbral,k)+(k.umbral===0?'':k.sentido==='max'?' o menos':' o más'),'suelto sin-dato'));
  a.append(nodo('span',texto[k.estado]||'Falta dato','estado '+(k.estado==='en_rango'?'bien':k.estado==='fuera'?'mal':'')));
  if(k.periodo_dato&&(!Number.isFinite(k.valor)||!k.umbral))a.append(nodo('small',k.periodo_dato,'periodo-dato'));
  if(k.estado==='fuera')a.append(nodo('p','Qué hacer: '+k.que_hacer,'nota'));
  if(k.aviso)a.append(nodo('p',k.aviso,'nota'));
  const d=nodo('details');d.append(nodo('summary','Ver detalle'),nodo('h4','Cómo se mide'),nodo('p',k.como_se_mide),nodo('p','Fuente: '+(k.fuente||'Falta el dato')),nodo('p','Actualizado '+(k.actualizado||'sin dato')));
+ if(k.sentido==='max'&&!a.className.includes('sin-barra'))d.append(nodo('p','Aquí, menos es mejor: la barra se llena cuando el dato baja.'));
  if(k.ultima_opinion)d.append(nodo('p','Última opinión: '+k.ultima_opinion));
  d.append(grafica(k));a.append(d);return a;
 }
@@ -189,7 +190,7 @@ function pintarEmpresa(){
  const clave=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),metas=METAS_2027.coste_producto.productos,productos=new Map();
  for(const nombre of Object.keys(metas))productos.set(clave(nombre),{nombre:nombre==='Bienestar Intimo'?'Bienestar Íntimo':nombre,meta:metas[nombre]});
  for(const r of rows)for(const p of r.productos||[]){const id=clave(p.producto),actual=productos.get(id)||{nombre:p.producto};if(valido(p.coste_anio)){actual.valor=p.coste_anio;actual.mes=r.ym;}productos.set(id,actual);}
- for(const p of productos.values()){const a=filaObjetivo({nombre:p.nombre,unidad:'€',sentido:'max'},{valor:p.meta==null?null:p.valor,objetivo:p.meta});const d=nodo('details');d.append(nodo('summary','Ver detalle'),nodo('p','Media de las facturas de fábrica del año, sin IVA, con envases y recargos.'),nodo('p','Coste del año sin IVA. Última fila con dato: '+(p.mes||'Falta el dato')));a.append(d);bloque.append(a);}continue;
+ for(const p of productos.values()){const a=filaObjetivo({nombre:p.nombre,unidad:'€',sentido:'max'},{valor:p.meta==null?null:p.valor,objetivo:p.meta});const d=nodo('details');d.append(nodo('summary','Ver detalle'),nodo('p','Aquí, menos es mejor: la barra se llena cuando el dato baja.'),nodo('p','Media de las facturas de fábrica del año, sin IVA, con envases y recargos.'),nodo('p','Coste del año sin IVA. Última fila con dato: '+(p.mes||'Falta el dato')));a.append(d);bloque.append(a);}continue;
  }
  const ultimo=rows.filter(r=>valido(r[k.campo])).at(-1),q1=rows.filter(r=>r.ym>='2027-01'&&r.ym<='2027-03'),ref=rows.filter(r=>r.ym>='2026-10'&&r.ym<='2026-12'&&valido(r.total)),esRef=k.id==='facturacion'&&!q1.length&&ref.length>0,valor=k.id==='facturacion'?(q1.length&&q1.every(r=>valido(r.total))?q1.reduce((n,r)=>n+r.total,0):esRef?Math.round(ref.reduce((n,r)=>n+Number(r.total),0)):null):ultimo?.[k.campo],meta=METAS_2027.facturacion.q1;
  const a=filaObjetivo({...k,nombre:esRef?'Facturación neta del trimestre':k.nombre,sentido:'min'},{valor,objetivo:meta}),d=nodo('details');if(esRef)a.append(nodo('p','Octubre a diciembre de 2026, con diciembre sin cerrar. La meta es de enero a marzo.','small'));d.append(nodo('summary','Ver detalle'),nodo('p',k.def),nodo('p','Fuentes actualizadas cada día. El mes en curso es parcial.'),nodo('p',metaEmpresa(k)));
