@@ -261,7 +261,7 @@ function responsableID(){const r=nodo('small',null,'responsables'),b=nodo('butto
 function vacantes(d,destino){for(const v of d.vacantes||[])for(const objetivo of v.objetivos){
  const k=typeof objetivo==='string'?{nombre:objetivo}:objetivo,a=nodo('article',null,'objetivo vacante sin-barra');
  const nombre=nodo('div',null,'nombre-objetivo');nombre.append(nodo('h3',k.nombre));if(!vistaPersona)nombre.append(responsableID());a.append(nombre,nodo('p',k.texto_meta,'frase-meta'));
- if(k.id!=='id_clientas')a.append(nodo('p','Falta el dato','suelto sin-dato'));
+ a.append(nodo('p','Falta el dato','suelto sin-dato'));
  const detalle=nodo('details');detalle.append(nodo('summary','Ver detalle'),nodo('p',k.texto_meta));a.append(detalle);destino.append(a);
 }}
 function agruparSalud(salud,destino){
