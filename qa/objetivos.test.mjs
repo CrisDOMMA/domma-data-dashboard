@@ -11,8 +11,8 @@ class El {
  get text(){return this.textContent+this.children.map(v=>v.text??String(v)).join(' ');}
 }
 const k={id:'nuevas',nombre:'Clientas <img onerror=x>',unidad:'nº',personas:['julia'],q1:2190,q2:2910,q3:3630,q4:4350,anio:13100,como_se_mide:'<script>evil()</script>',fuente:'BI',hoy_inicial:'1.236',actualizado:'2026-12-27T06:30Z',progreso:{valor:1236,objetivo:2190,estado:'arranque'},anual:{valor:null}};
-async function render({status=200,data={ok:true,arranque:true,persona:'julia',kpis:[k],dia_a_dia:[]},reject=false,search='?embed=1',hash='',rango='trimestre'}={}) {
- const elements=new Map(),storage=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El('div'));return elements.get(id);};const context={document:{getElementById:get,createElement:tag=>new El(tag),createElementNS:(ns,tag)=>new El(tag)},location:{hash,search,pathname:'/objetivos/'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||'fixture',setItem:(k,v)=>storage.set(k,v)},AbortSignal,URLSearchParams,Intl,Date,fetch:async()=>{if(reject)throw Error('offline');return {status,ok:status===200,json:async()=>data};}};
+async function render({status=200,data={ok:true,arranque:true,persona:'julia',kpis:[k],dia_a_dia:[]},reject=false,search='?embed=1',hash='',rango='trimestre',okrs=async()=>({ok:true,json:async()=>({vistas:{}})}),signals=AbortSignal}={}) {
+ const elements=new Map(),storage=new Map();const get=id=>{if(!elements.has(id))elements.set(id,new El('div'));return elements.get(id);};const context={document:{getElementById:get,createElement:tag=>new El(tag),createElementNS:(ns,tag)=>new El(tag)},location:{hash,search,pathname:'/objetivos/'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||'fixture',setItem:(k,v)=>storage.set(k,v)},AbortSignal:signals,URLSearchParams,Intl,Date,fetch:async(url,options)=>{if(url.endsWith('/api/okrs'))return okrs(url,options);if(reject)throw Error('offline');return {status,ok:status===200,json:async()=>data};}};
  runInNewContext(script.replace("vista='trimestre'",'vista='+JSON.stringify(rango)),context);await new Promise(r=>setImmediate(r));return {get,context,storage};
 }
 test('arranque, saludo y texto de API tratado como texto',async()=>{const {get}=await render();assert.equal(get('saludo').text,'Hola, Julia');assert.match(get('frase').text,/1 de enero/);assert.match(get('tarjetas').text,/Clientas <img/);assert.ok(!('innerHTML' in get('tarjetas')));assert.match(get('tarjetas').text,/Q1 en firme/);assert.match(get('tarjetas').text,/Punto de partida/);});
@@ -46,7 +46,7 @@ test('Tu día a día muestra tarjetas pequeñas',async()=>{const {get}=await ren
 test('hub marketing y pestaña inicial condicionada por acceso',async()=>{
  const hub=readFileSync(new URL('../index.html',import.meta.url),'utf8');const roleViews=hub.match(/const ROLE_VIEWS = (.*);/)[1];assert.deepEqual(JSON.parse(JSON.stringify(runInNewContext('('+roleViews+')'))).marketing,['objetivos','metrics']);
  const fn=hub.slice(hub.indexOf('async function showApp()'),hub.indexOf('// Menú lateral plegable'));
- for(const role of ['admin','marketing','retencion','operaciones','equipo'])for(const abierto of [true,false]){let loaded;const button={classList:{add(){},remove(){}}},ctx={renovarSesion:async()=>{},comprobarObjetivos:async()=>abierto,document:{getElementById:()=>({style:{},classList:{add(){}}}),querySelectorAll:()=>[],querySelector:()=>button},localStorage:{getItem:key=>key==='domma_role'?role:null},location:{search:'',hash:''},URLSearchParams,ROLE_VIEWS:runInNewContext('('+roleViews+')'),VIEWS:{metrics:'',objetivos:''},aplicarPermisos:()=>role==='admin'||role==='marketing'?'metrics':role==='equipo'?'objetivos':'incidencias',load:v=>{loaded=v;}};runInNewContext(fn+';this.result=showApp()',ctx);await ctx.result;assert.equal(loaded,abierto&&['retencion','operaciones','equipo'].includes(role)?'objetivos':ctx.aplicarPermisos());}
+ for(const role of ['admin','marketing','retencion','operaciones','equipo'])for(const abierto of [true,false]){let loaded;const button={classList:{add(){},remove(){}}},ctx={renovarSesion:async()=>{},comprobarObjetivos:async()=>abierto,document:{getElementById:()=>({style:{},classList:{add(){}}}),querySelectorAll:()=>[],querySelector:()=>button},localStorage:{getItem:key=>key==='domma_role'?role:null},location:{search:'',hash:''},URLSearchParams,EN_SUSCRIPCIONES:runInNewContext('('+hub.match(/const EN_SUSCRIPCIONES=(.*);/)[1]+')'),ROLE_VIEWS:runInNewContext('('+roleViews+')'),VIEWS:{metrics:'',objetivos:''},aplicarPermisos:()=>role==='admin'||role==='marketing'?'metrics':role==='equipo'?'objetivos':'incidencias',load:v=>{loaded=v;}};runInNewContext(fn+';this.result=showApp()',ctx);await ctx.result;assert.equal(loaded,abierto&&['retencion','operaciones','equipo'].includes(role)?'objetivos':ctx.aplicarPermisos());}
 });
 test('unidades y separador español, sin nº ni multiplicador',async()=>{
  const {context}=await render();assert.equal(runInNewContext('formato(1.21,{id:"conversion",unidad:"%"})',context),'1,21 %');assert.equal(runInNewContext('formato(.62,{unidad:"€"})',context),'0,62 €');assert.equal(runInNewContext('formato(19000,{unidad:"€"})',context),'19.000 €');assert.equal(runInNewContext('formato(2190,{unidad:""})',context),'2.190');
@@ -70,4 +70,37 @@ test('Trimestre de referencia usa meses y no finge cobertura diaria de octubre y
 });
 test('Avisos en Negocio muestra solo salud fuera de rango',async()=>{
  const {get}=await render({data:{todo:true,personas:['carme'],kpis:[],salud:[{id:'bien',nombre:'Salud en meta',serie:[{valor:4.7}],meta:{valor:4.5,sentido:'min'}},{id:'mal',nombre:'Salud fuera',serie:[{valor:4.3}],meta:{valor:4.5,sentido:'min'}}]}});assert.match(get('salud').text,/Avisos.*Salud fuera/);assert.doesNotMatch(get('salud').text,/Salud en meta/);
+});
+
+const negocio={todo:true,personas:['julia'],kpis:[{...k,id:'altas_base',nombre:'Altas de suscripción desde la base'},{...k,id:'ingreso_suscripcion',nombre:'Ingreso mensual por contrato'}],north_star:{nombre:'North star',valor:1,meta:2}};
+const empresa=el=>descendants(el).find(e=>e.tag==='section'&&e.text.includes('Resultados de empresa'));
+test('empresa solo Negocio admin, petición independiente y caché al volver de persona',async()=>{
+ let calls=0,resolve;const pending=new Promise(r=>resolve=r);
+ const {get,context}=await render({data:negocio,okrs:()=>{calls++;return pending;}});
+ assert.equal(calls,1);assert.match(empresa(get('resumen')).text,/Cargando…/);assert.match(get('resumen').text,/Crecimiento digital/);assert.equal(get('estado').text,'');
+ runInNewContext("seleccion='julia';pintar({todo:true,persona:'julia',personas:['julia'],kpis:[]})",context);assert.equal(empresa(get('resumen')),undefined);
+ resolve({ok:true,json:async()=>({vistas:{}})});await new Promise(r=>setImmediate(r));assert.equal(empresa(get('resumen')),undefined);
+ context.fixture=negocio;runInNewContext("seleccion='';pintar(fixture)",context);assert.equal(calls,1);
+ const sec=empresa(get('resumen')),cards=descendants(sec).filter(e=>e.tag==='article');assert.equal(cards.length,3);
+ assert.doesNotMatch(sec.text,/Altas de suscripción desde la base|Ingreso mensual por contrato|KR7|KR11/);
+ assert.equal(get('resumen').children[0].text.includes('North star'),true);assert.equal(get('resumen').children[1],sec);
+ for(const data of [{persona:'julia',kpis:[]},{todo:false,personas:['julia'],kpis:[]}]){const r=await render({data,okrs:()=>{throw Error('No debe llamarse');}});assert.equal(empresa(r.get('resumen')),undefined);}
+});
+test('empresa error y reintento sin recargar objetivos',async()=>{
+ let calls=0;const {get}=await render({data:negocio,okrs:async()=>{calls++;if(calls===1)throw Error('offline');return {ok:true,json:async()=>({vistas:{}})};}});
+ assert.match(empresa(get('resumen')).text,/No se pudo cargar. Reintentar/);
+ descendants(empresa(get('resumen'))).find(e=>e.tag==='button').onclick();await new Promise(r=>setImmediate(r));assert.equal(calls,2);assert.equal(descendants(empresa(get('resumen'))).filter(e=>e.tag==='article').length,3);
+});
+test('empresa timeout a 25 segundos incluso si fetch no responde',async()=>{
+ const controllers=[];const signals={timeout(ms){assert.equal(ms,25000);const c=new AbortController();controllers.push(c);return c.signal;}};
+ const {get}=await render({data:negocio,signals,okrs:()=>new Promise(()=>{})});assert.match(empresa(get('resumen')).text,/Cargando/);controllers.at(-1).abort();await new Promise(r=>setImmediate(r));assert.match(empresa(get('resumen')).text,/No se pudo cargar. Reintentar/);
+});
+test('empresa copia cifras, metas, últimos datos de costes y pinta API como texto',async()=>{
+ const evil='<img src=x onerror=evil()>',vistas={okr_facturacion_neta:[{ym:'2027-01',total:100},{ym:'2027-02',total:200}],okr_kr4_organicas:[{ym:'2027-01',organicas:20,sin_dato:evil}],okr_kr6b_trimestral:[{ym:evil,pct:45,planes:[{billing_interval:evil}]}],okr_coste_envio:[{ym:'2027-01',coste_envio:3.5,trimestre:'Q1',trimestre_meses:1},{ym:'2027-02',coste_envio:null}],okr_coste_producto:[{ym:'2027-01',coste_medio:8,productos:[{producto:evil,coste_anio:8}]}]};
+ const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas})})});const sec=empresa(get('resumen')),cards=descendants(sec).filter(e=>e.tag==='article');
+ assert.match(cards[0].text,/200 €.*408.000.*2.870.000.*Acumulado Q1: 300/);assert.match(cards[1].text,/3,5 €.*2,99/);assert.match(cards[2].text,/8 €.*7 €/);assert.doesNotMatch(sec.text,/KR4|KR6b|renovación trimestral/);
+ assert.ok(sec.text.includes(evil));assert.ok(descendants(sec).every(e=>!('innerHTML' in e)));assert.equal(descendants(sec).some(e=>e.tag==='img'),false);assert.equal(descendants(sec).filter(e=>e.tag==='summary'&&e.text==='Cómo se mide').length,3);
+});
+test('empresa datos ausentes no se convierten en cero',async()=>{
+ const {get}=await render({data:negocio,okrs:async()=>({ok:true,json:async()=>({vistas:{okr_facturacion_neta:[{ym:'2027-01',total:null}]}})})});const sec=empresa(get('resumen'));assert.equal(descendants(sec).filter(e=>e.tag==='strong'&&e.text==='Falta el dato').length,3);assert.match(sec.text,/Acumulado Q1: Falta el dato/);
 });
