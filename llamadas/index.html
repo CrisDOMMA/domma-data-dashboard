@@ -53,7 +53,7 @@
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
   .kpi span{display:block;font-size:14px;color:var(--muted)} .kpi b{font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}
   .kpi.alerta b{color:var(--red)} .kpi.bien b{color:var(--green)}
-  .filbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 14px}
+  .filbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
   .subchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:12px;border-left:2px solid var(--line)}   /* historial: botones secundarios */
   .chipf{font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:pointer;color:var(--muted);font-weight:500}
   .chipf.on{border-color:var(--indigo);color:var(--indigo);background:var(--indigo-bg)}
@@ -227,7 +227,7 @@
   @media(max-width:600px){.ctop{flex-wrap:wrap}.ctr{flex-wrap:wrap}.body{padding:14px 12px}.seg{flex-wrap:wrap}.segb{flex-basis:100%}.b-manage{margin-left:0}.login{width:calc(100% - 24px)}}
 </style>
 </head>
-<body>
+<body class="hub-layout">
 
 <canvas id="confetti"></canvas>
 
@@ -242,7 +242,7 @@
   </div>
 </div>
 
-<div class="wrap" id="app" style="display:none">
+<div class="wrap hub-content" id="app" style="display:none">
   <header class="hub-hero">
     <h1 class="hi">Hola, <span id="agName">Carme</span> 👋</h1>
   </header>

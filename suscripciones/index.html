@@ -12,7 +12,7 @@
 body{margin:0;background:var(--fondo);color:var(--azul);font:400 16px/1.5 var(--font-body)}
 main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 header.hub-hero{flex-shrink:0;margin:20px 0 12px}
-html.hub-embedded header.hub-hero{position:static;width:100%;max-width:none;height:auto;min-height:96px;padding:20px 32px;margin:12px 0;overflow:visible;clip:auto;white-space:normal}
+html.hub-embedded header.hub-hero{position:static;width:100%;max-width:none;height:auto;min-height:96px;margin:12px 0;overflow:visible;clip:auto;white-space:normal}
 [role="tablist"]{display:flex;flex-shrink:0;overflow-x:auto;gap:8px;padding:4px 20px 6px;background:var(--domma-bg)}
 [role="tab"]{flex-shrink:0;min-height:44px;padding:10px 16px;border:1px solid var(--control-border);border-radius:var(--radius-pill);background:#fff;color:var(--azul);font:inherit;white-space:nowrap;cursor:pointer}
 [role="tab"]::after{content:attr(data-texto);font-weight:500;height:0;visibility:hidden;display:block}
@@ -27,8 +27,8 @@ a{color:inherit}
 @media(max-width:639px){[role="tablist"]{padding-left:8px;padding-right:8px}#ayuda{padding:8px 12px}}
 </style>
 </head>
-<body>
-<main>
+<body class="hub-layout hub-subscriptions">
+<main class="hub-subscription-shell">
 <header class="hub-hero"><h1 id="titulo">Suscripciones</h1></header>
 <div role="tablist" aria-label="Suscripciones" id="pestanas" class="hub-tabs"></div>
 <p class="hub-note" id="ayuda" aria-live="polite"></p>

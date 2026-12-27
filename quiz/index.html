@@ -94,7 +94,7 @@ tr[style*="font-size:1"],tr[style*="font-size: 1"]{font-size:14px!important;text
 @media(max-width:759px){.hub-hero h1{font-size:36px}.hub-hero p{font-size:14px}}
 
 body{padding:24px}
-.header.hub-hero{padding:28px 32px;margin:0 0 18px;z-index:auto}
+.header.hub-hero{margin:0 0 18px;z-index:auto}
 .header .stats{margin-top:20px;flex-wrap:wrap;font-size:14px;opacity:1;color:var(--domma-cream)}
 .header .stats span{font-weight:500;color:inherit}
 .update-banner{border-radius:var(--radius-card);margin-bottom:16px;background:var(--domma-cream);padding:12px 20px}
@@ -118,14 +118,14 @@ body{padding:24px}
 .quiz-options-body input{min-height:44px;border:1px solid var(--control-border);padding:10px}
 #quiz-together button{border-color:var(--control-border)}
 .quiz-box th,.quiz-box td{border-bottom-color:var(--line)}
-@media(max-width:759px){body{padding:16px}.header.hub-hero{padding:24px}.container{padding:0}.grid{grid-template-columns:minmax(0,1fr)}.data-origin-row{flex-wrap:wrap}.quiz-controls{min-width:0}.quiz-seg button{white-space:normal}.quiz-rates{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:759px){body{padding:16px}.container{padding:0}.grid{grid-template-columns:minmax(0,1fr)}.data-origin-row{flex-wrap:wrap}.quiz-controls{min-width:0}.quiz-seg button{white-space:normal}.quiz-rates{grid-template-columns:minmax(0,1fr)}}
 html.hub-embedded header.hub-hero{position:absolute;width:1px;height:1px;min-height:0;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 <script>
 if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');
 </script>
 </head>
-<body>
+<body class="hub-layout hub-quiz-layout">
 
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
@@ -189,7 +189,7 @@ document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='
     <button onclick="showSection('luna')" style="border-color:#ea504e;color:#ea504e;font-weight:500;">Quiz en vivo</button>
 </div>
 
-<div class="container">
+<div class="container hub-content">
 
 <div id="dataOriginRow" class="data-origin-row">
  <div class="quiz-seg" role="group" aria-label="Origen de los datos">

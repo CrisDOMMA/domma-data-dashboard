@@ -25,10 +25,10 @@ header.hub-hero .tag,header.hub-hero .sub{color:inherit;font-size:16px;margin:12
 header.hub-hero a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
 header.hub-hero button{background:var(--domma-cream);color:var(--domma-ink);border:1px solid var(--domma-cream)}
 header.hub-hero button[aria-pressed=true]{background:var(--domma-ink);color:#fff}
-@media(max-width:759px){header.hub-hero h1{font-size:36px}header.hub-hero{padding:24px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
+@media(max-width:759px){header.hub-hero h1{font-size:36px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
 
 main{max-width:none}body{background:var(--domma-bg);color:var(--domma-ink);font:400 16px/1.5 var(--font-body)}.card{border:1px solid var(--line)}button{border-radius:var(--radius-pill);min-height:44px}button[aria-pressed=true],#refresh,#retry{background:var(--domma-ink);color:#fff}.row{border-radius:var(--radius-card)}.row[aria-pressed=true]{background:var(--domma-cream);color:var(--domma-ink);border:1px solid var(--domma-ink);padding:8px 12px}.badge{border-radius:var(--radius-pill)}summary{min-height:44px}.detail h2{overflow-wrap:anywhere}.pills{flex-wrap:wrap}.notice{margin-bottom:14px}.stats,details,td,th{border-color:var(--line)}
-</style></head><body><main><header class="hub-hero"><h1>OKRs 2027</h1><a href="/">Data Hub</a><button id="refresh">Actualizar</button></header>
+</style></head><body class="hub-layout"><main class="hub-content"><header class="hub-hero"><h1>OKRs 2027</h1><a href="/">Data Hub</a><button id="refresh">Actualizar</button></header>
 <p id="status" class="notice" role="status" aria-live="polite">Cargando datos…</p>
 <p class="notice">Fuentes actualizadas cada día. El mes en curso es parcial; las metas trimestrales y anuales no son metas mensuales.</p><div id="app" aria-busy="true"></div></main>
 <script>

@@ -288,7 +288,7 @@ body :is(b,strong){font-weight:500}
 body [style*="font-size"]{font-size:14px!important}
 body :is([style*="font-weight:6"],[style*="font-weight:7"]){font-weight:500!important}
 body [style*="text-transform"]{text-transform:none!important;letter-spacing:normal!important}
-.header.hub-hero{display:block;background:var(--domma-blue);color:var(--domma-cream);padding:28px 32px;text-align:left}
+.header.hub-hero{display:block;background:var(--domma-blue);color:var(--domma-cream);text-align:left}
 .header.hub-hero h1{font-family:var(--font-display);font-size:44px;font-weight:300;letter-spacing:-.02em}
 .header.hub-hero .subtitle{font-size:16px;opacity:1;margin-top:12px}
 .hub-metrics-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
@@ -319,7 +319,6 @@ body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline
 .login-box{max-width:calc(100vw - 32px);box-shadow:none}
 @media(max-width:759px){
  body{padding:16px 12px 32px}
- .header.hub-hero{padding:24px}
  .header.hub-hero h1{font-size:36px}
  .header.hub-hero .subtitle{font-size:14px}
  .container{padding:0}
@@ -337,7 +336,7 @@ body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline
 
 </style>
 </head>
-<body>
+<body class="hub-layout">
 
 <!-- LOGIN -->
 <div class="login-overlay" id="loginOverlay">
@@ -366,7 +365,7 @@ body :is(input,select):focus-visible{outline:2px solid var(--domma-blue);outline
     <button class="btn btn-outline btn-sm embed-hide" onclick="logout()">Salir</button>
   </div>
 
-<div class="container">
+<div class="container hub-content">
 
   <!-- TOP-LEVEL VIEW TABS -->
   <div class="top-tabs">

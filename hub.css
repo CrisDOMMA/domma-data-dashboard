@@ -3,6 +3,7 @@
 @font-face{font-family:"Contax Sans";src:url('/objetivos/fonts/contax-light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:"Contax Sans";src:url('/objetivos/fonts/contax-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
 :root{
+ --hub-gutter:24px;
  --domma-blue:#1C296A;--domma-ink:#101637;--domma-cream:#F7E6D3;--domma-nude:#E7C6B9;
  --domma-coral:#EC504E;--domma-teal:#027775;--domma-lime:#E4DF6D;--domma-bg:#F8F7F5;
  --line:rgba(16,22,55,.12);--control-border:rgba(16,22,55,.55);--radius-card:20px;--radius-pill:999px;
@@ -36,3 +37,59 @@ html.hub-embedded .hub-hero,.hub-sr-only{position:absolute;width:1px;height:1px;
 .hub-hero :focus-visible,header.hub-hero :focus-visible{outline-color:var(--domma-cream)}
 @media(max-width:759px){.hub-page{padding:16px}.hub-hero{padding:24px;min-height:145px}.hub-hero h1{font-size:36px}.hub-hero p{font-size:14px}.hub-card{padding:20px}.hub-tabs{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Geometría común, opt-in de las 15 pantallas del hub (27-dic).
+   La alta especificidad y !important aíslan los antiguos ajustes locales/embed. */
+@media(max-width:759px){:root{--hub-gutter:16px}}
+body.hub-layout{
+ box-sizing:border-box;display:flow-root;width:100%;min-width:0;max-width:none;
+ margin:0!important;padding:16px var(--hub-gutter) 60px!important;
+}
+body.hub-layout .hub-content{
+ box-sizing:border-box;width:100%;min-width:0;max-width:none!important;
+ margin:0!important;padding:0!important;
+}
+/* El ancho se calcula sobre el documento: también respeta la barra vertical. */
+html:not(.hub-embedded) body.hub-layout header.hub-hero,
+html.hub-embedded body.hub-subscriptions header.hub-hero{
+ box-sizing:border-box;width:calc(100% + 2 * var(--hub-gutter));max-width:none;
+ height:auto;position:static;flex-shrink:0;
+ margin:0 calc(-1 * var(--hub-gutter)) 20px!important;
+ padding:28px 32px!important;
+}
+@media(max-width:759px){
+ html:not(.hub-embedded) body.hub-layout header.hub-hero,
+ html.hub-embedded body.hub-subscriptions header.hub-hero{padding:24px!important}
+}
+/* Retención reparte cabecera y contenido entre dos contenedores hermanos. */
+html.hub-embedded body.hub-layout .hub-ret-heading{height:0}
+/* El aviso previo de Quiz se presenta debajo de la cabecera sin cambiar el DOM. */
+body.hub-quiz-layout{display:flex;flex-direction:column}
+body.hub-quiz-layout>header.hub-hero{order:-1}
+body.hub-quiz-layout>.container{flex-shrink:0}
+/* ATC conserva el enlace de vuelta y sitúa su cabecera a 16px del documento. */
+body.hub-layout .hub-header-first{display:flex;flex-direction:column}
+body.hub-layout .hub-header-first>header.hub-hero{order:-1}
+/* Suscripciones da todo el ancho al iframe; solo pestañas/ayuda llevan gutter. */
+body.hub-subscriptions{padding:0!important}
+body.hub-subscriptions .hub-subscription-shell{
+ box-sizing:border-box;width:100%;max-width:none;margin:0;padding:16px 0 0;
+}
+html body.hub-layout.hub-subscriptions header.hub-hero{
+ width:100%!important;max-width:none;margin:0 0 20px!important;
+}
+body.hub-subscriptions :is(#pestanas,#ayuda){
+ box-sizing:border-box;padding-left:var(--hub-gutter)!important;padding-right:var(--hub-gutter)!important;
+}
+body.hub-subscriptions :is(#paneles,[role="tabpanel"],iframe){min-width:0;width:100%;margin:0;padding:0}
+body.hub-subscriptions #sesion{margin-left:var(--hub-gutter);margin-right:var(--hub-gutter)}
+/* La lista de llamadas es una columna de página, no una tarjeta interna. */
+body.hub-layout #list{max-width:none}
+
+/* Las hijas empiezan a 16px, sin margen superior de los controles colapsado. */
+html.hub-embedded body.hub-layout .hub-content{display:flow-root}
+html.hub-embedded body.hub-layout .hub-content>.controls,
+html.hub-embedded body.hub-layout .hub-content>.hub-controls{margin-top:0}
+/* Publi ya recibe el gutter del contenedor de Quiz. */
+body.hub-layout.hub-publi-layout.embedded{padding:0!important}
+body.hub-publi-layout.embedded .hub-content{display:flow-root}

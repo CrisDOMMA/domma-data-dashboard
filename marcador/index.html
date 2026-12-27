@@ -38,7 +38,7 @@ body :is(.pill,.chip,.badge,.lg-badge,.dispo-pill,.fp-pill){border-radius:var(--
 body :is(summary,.cmp-check,.acts a,.tel a,.embed-hide){min-height:44px}
 body :is(.acts a,.tel a,.embed-hide){display:inline-flex;align-items:center}
 :focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}.hub-hero :focus-visible{outline-color:var(--domma-cream)}
-@media(max-width:759px){.wrap,.bj{padding:16px}.hub-hero{padding:24px}.hub-hero h1{font-size:36px}.hub-hero .tag,.hub-hero .dim{font-size:14px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
+@media(max-width:759px){.wrap,.bj{padding:16px}.hub-hero h1{font-size:36px}.hub-hero .tag,.hub-hero .dim{font-size:14px}.controls{padding:14px}.card{padding:20px}.grid2>*{min-width:0}}
 
 .copy{padding:10px 20px}.tile{overflow-wrap:anywhere}
 
@@ -46,8 +46,8 @@ body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid
 .hub-hero :is(button,a):focus-visible{outline-color:var(--domma-cream)}
 </style>
 </head>
-<body>
-<main class="wrap">
+<body class="hub-layout">
+<main class="wrap hub-content">
 <header class="hub-hero"><h1>Marcador semanal</h1>
 <p class="dim">Resultados registrados en CUPIDO</p></header>
 <div class="controls"><label for="semana">Semana</label><select id="semana" disabled></select><span id="fresco" class="dim"></span></div>

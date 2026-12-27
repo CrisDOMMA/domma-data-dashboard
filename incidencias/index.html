@@ -160,7 +160,7 @@ header.hub-hero .tag,header.hub-hero .sub{color:inherit;font-size:16px;margin:12
 header.hub-hero a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
 header.hub-hero button{background:var(--domma-cream);color:var(--domma-ink);border:1px solid var(--domma-cream)}
 header.hub-hero button[aria-pressed=true]{background:var(--domma-ink);color:#fff}
-@media(max-width:759px){header.hub-hero h1{font-size:36px}header.hub-hero{padding:24px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
+@media(max-width:759px){header.hub-hero h1{font-size:36px}.stats{grid-template-columns:1fr}.rowhead{flex-wrap:wrap}.field{min-width:0;max-width:100%}.field input,.field select{width:100%}.controls,.modal-foot{flex-wrap:wrap}.card,.detail{padding:20px}.pills{flex-wrap:wrap}main,.wrap{min-width:0}header.hub-hero>div{min-width:0;max-width:100%}}
 
 :root{--border:var(--line);--muted:#535970}.wrap{max-width:none}.brand{flex:1}.tabs{gap:8px;border:0}.tab{border:1px solid var(--control-border);border-radius:var(--radius-pill);margin:0;min-height:44px}.tab.on{background:var(--domma-ink);color:#fff;border-color:var(--domma-ink)}.btn{background:var(--domma-ink);border-radius:var(--radius-pill)}.btn.ghost{border:1px solid var(--control-border)}.kpi.hero{background:#fff;color:var(--domma-ink);border-color:var(--line)}.kpi.hero .l,.kpi.hero .s{color:var(--muted)}.field label,.kpi .l,.sect,th{letter-spacing:normal}.modal-foot{flex-wrap:wrap}.field{min-width:0}.field input,.field select{max-width:100%}.pill,.quien,.badge{border-radius:var(--radius-pill)}
 .login input,.field input,.field select{border-radius:var(--radius-pill);min-height:44px;border:1px solid var(--control-border)}.controls{margin-top:18px}.fgrid textarea{border:1px solid var(--control-border);border-radius:var(--radius-card)}.login input:focus-visible,.field input:focus-visible,.field select:focus-visible,.fgrid textarea:focus-visible{outline:2px solid var(--domma-blue);outline-offset:3px}th{border-bottom-width:1px}.btn.danger{border-width:1px}
@@ -170,7 +170,7 @@ html.embed header.hub-hero .btn{display:none}
 .aviso-reloj{border-radius:var(--radius-card)}
 </style>
 </head>
-<body>
+<body class="hub-layout">
 
 <!-- Login -->
 <div class="overlay" id="loginBox">
@@ -184,7 +184,7 @@ html.embed header.hub-hero .btn{display:none}
   </div>
 </div>
 
-<div class="wrap" id="app" style="display:none">
+<div class="wrap hub-content" id="app" style="display:none">
   <header class="hub-hero">
     <div class="brand">
       <h1>📦 Incidencias de pedido</h1>

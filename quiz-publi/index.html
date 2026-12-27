@@ -35,7 +35,7 @@ body{font:400 16px/1.5 var(--font-body);background:var(--domma-bg);color:var(--d
 
 main{max-width:none;width:100%;padding:28px;margin:0}
 .embedded main{padding:0}
-#panel-header.hub-hero:not([hidden]){display:block;padding:28px 32px;margin:0 0 20px}
+#panel-header.hub-hero:not([hidden]){display:block;margin:0 0 20px}
 #panel-header .meta{color:inherit}
 .pills.seg{background:transparent;border:1px solid var(--control-border);flex-wrap:wrap}
 .pills.seg button,.chips button{font-size:16px;min-height:44px;border-radius:var(--radius-pill)}
@@ -43,15 +43,15 @@ main{max-width:none;width:100%;padding:28px;margin:0}
 .card h3{font-weight:500}.big-number .label,table,.bar-row,.tests-switch{font-size:14px}
 .tests-switch{min-height:44px}.tests-switch input{width:20px;height:20px;min-height:20px}
 :is(.metric-card,.aux div){border-radius:var(--radius-card)}
-@media(max-width:759px){main{padding:16px}.embedded main{padding:0}#panel-header.hub-hero:not([hidden]){padding:24px}.pills.seg button{padding:8px 13px}}
+@media(max-width:759px){main{padding:16px}.embedded main{padding:0}.pills.seg button{padding:8px 13px}}
 html.hub-embedded header.hub-hero{position:absolute;width:1px;height:1px;min-height:0;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 <script>
 if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');
 </script>
 </head>
-<body>
-<main>
+<body class="hub-layout hub-publi-layout">
+<main class="hub-content">
 <header class="hub-hero" id="panel-header"><h1>Quiz publi</h1><p id="activation" class="meta"></p></header>
 <div class="toolbar"><div><span class="seg-label">Periodo</span><div class="pills seg" role="group" aria-label="Periodo"><button type="button" data-days="7" aria-pressed="false">7 días</button><button type="button" data-days="30" aria-pressed="true">30 días</button><button type="button" data-days="all" aria-pressed="false">Todo</button></div></div></div>
 <p id="demo-label" class="notice" hidden>Datos de ejemplo</p>
