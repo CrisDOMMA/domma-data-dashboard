@@ -87,6 +87,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="sb-org">Domma <span class="chev">⌄</span></div>
     <div class="sb-group">Plataforma</div>
     <nav class="sb-nav">
+      <button class="sb-item" data-view="objetivos" style="display:none" onclick="nav('objetivos',this)"><span class="ic">🎯</span> Mis objetivos</button>
       <button class="sb-item" data-view="llamadas" onclick="nav('llamadas',this)"><span class="ic">📞</span> A quién llamo</button>
       <button class="sb-item active" data-view="metrics" onclick="nav('metrics',this)"><span class="ic">📊</span> Métricas</button>
       <button class="sb-item" data-view="quiz" onclick="nav('quiz',this)"><span class="ic">🧬</span> Datos Quiz</button>
@@ -116,22 +117,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <script>
 const AUTH_API='https://domma-pro-api.cristina-ed1.workers.dev';
-const VIEWS={ llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
+const VIEWS={ objetivos:'/objetivos?embed=1', llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
 let token=localStorage.getItem('domma_analytics_token');
 
 // Pestañas permitidas por rol. 'admin' = todas. 'retencion' (equipo comercial/ayuda) = solo
 // Gestión suscripciones + Acciones retención. 'operaciones' (ayuda@/compras@) = solo
 // Incidencias. La seguridad REAL está en los workers (cada endpoint valida el rol del
 // JWT); esto es la capa de UI.
-const ROLE_VIEWS = { retencion: ['llamadas','bajas','retencion','incidencias'], operaciones: ['incidencias'] };
+const ROLE_VIEWS = { marketing: ['objetivos','metrics'], equipo: ['objetivos'], retencion: ['llamadas','bajas','retencion','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
 function aplicarPermisos(){
   const role = localStorage.getItem('domma_role') || 'admin';
   const allowed = ROLE_VIEWS[role]; // undefined para admin → todas
   document.querySelectorAll('.sb-item').forEach(b=>{
     const v = b.getAttribute('data-view');
-    b.style.display = (!allowed || allowed.includes(v)) ? '' : 'none';
+    b.style.display = v==='objetivos' ? 'none' : (!allowed || allowed.includes(v)) ? '' : 'none';
   });
-  return allowed ? allowed[0] : 'metrics';
+  return role==='marketing' ? 'metrics' : allowed ? allowed[0] : 'metrics';
 }
 // Renovación silenciosa de la sesión. El token dura 7 días; cada vez que se abre el hub
 // se pide uno fresco, así quien entra a diario no vuelve a ver la pantalla de login.
@@ -154,6 +155,13 @@ async function renovarSesion(){
   }catch(e){ /* sin red: seguimos con el token actual */ }
 }
 
+async function comprobarObjetivos(){
+ try{
+ const r=await fetch('https://domma-atc.cristina-ed1.workers.dev/api/objetivos/acceso',{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(4000)});
+ if(r.ok&&(await r.json()).ok){document.querySelector('[data-view="objetivos"]').style.display='';return true;}
+ return false;
+ }catch{ /* El menú no bloquea el arranque. */ }
+}
 async function showApp(){
   await renovarSesion();
   document.getElementById('loginOverlay').style.display='none';
@@ -162,11 +170,13 @@ async function showApp(){
   const fallback = aplicarPermisos();
   const requested = new URLSearchParams(location.search).get('view') || location.hash.slice(1);
   const role = localStorage.getItem('domma_role') || 'admin';
-  const first = !ROLE_VIEWS[role] && (requested==='quizpubli' || Object.hasOwn(VIEWS,requested)) ? requested : fallback;
+  const objetivosAbiertos = await comprobarObjetivos();
+  const first = objetivosAbiertos && ['retencion','operaciones','equipo'].includes(role) ? 'objetivos' : !ROLE_VIEWS[role] && (requested==='quizpubli' || Object.hasOwn(VIEWS,requested)) ? requested : fallback;
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
   const btn = document.querySelector('.sb-item[data-view="'+(first==='quizpubli'?'quiz':first)+'"]');
   if(btn) btn.classList.add('active');
   load(first);
+  comprobarObjetivos();
 }
 // Menú lateral plegable (hamburguesa): recuerda el estado entre visitas.
 function toggleNav(){
@@ -202,7 +212,7 @@ function doLogin(){
   fetch(AUTH_API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})})
     .then(r=>r.json()).then(d=>{
       const role=d.role||(d.user&&d.user.role);
-      if(d.token&&(role==='admin'||role==='retencion'||role==='operaciones')){
+      if(d.token&&(role==='admin'||role==='retencion'||role==='operaciones'||role==='equipo'||role==='marketing')){
         token=d.token;
         localStorage.setItem('domma_analytics_token',token);
         localStorage.setItem('domma_role',role);

@@ -922,13 +922,13 @@ function doLogin(){
   errEl.style.display='none';
   fetch(AUTH_API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})})
     .then(r=>r.json()).then(d=>{
-      if(d.token&&(d.role==='admin'||(d.user&&d.user.role==='admin'))){
+      if(d.token&&(['admin','marketing'].includes(d.role)||(['admin','marketing'].includes(d.user?.role)))){
         token=d.token;
         localStorage.setItem('domma_analytics_token',token);
         document.getElementById('loginOverlay').style.display='none';
         loadAll();
       }else if(d.token){
-        errEl.textContent='Solo administradores pueden acceder';
+        errEl.textContent='Sin acceso';
         errEl.style.display='block';
       }else{
         errEl.textContent=d.error||'Credenciales incorrectas';
