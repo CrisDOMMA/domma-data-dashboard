@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOMMA · Suscripciones</title>
+<style>
+:root{--azul:#101637;--fondo:#F8F7F5;--linea:#e8e8ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--azul);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+h1{font-size:28px;font-weight:600;margin:16px 20px 8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[role="tablist"]{display:flex;flex-shrink:0;overflow-x:auto;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--linea);background:#fff}
+[role="tab"]{flex-shrink:0;min-height:44px;padding:10px 16px;border:0;border-bottom:4px solid transparent;background:transparent;color:var(--azul);font:inherit;white-space:nowrap;cursor:pointer}
+[role="tab"]::after{content:attr(data-texto);font-weight:700;height:0;visibility:hidden;display:block}
+[role="tab"][aria-selected="true"]{border-bottom-color:var(--azul);background:#eceaf4;font-weight:700}
+:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+#ayuda{margin:0;padding:10px 20px;font-size:14px;flex-shrink:0}
+#paneles,[role="tabpanel"]{display:flex;flex:1;min-height:0;flex-direction:column}
+iframe{flex:1;width:100%;min-height:0;border:0;background:var(--fondo)}
+#sesion{margin:20px}
+a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:639px){[role="tablist"]{padding-left:8px;padding-right:8px}#ayuda{padding:8px 12px}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Suscripciones</h1>
+<div role="tablist" aria-label="Suscripciones" id="pestanas"></div>
+<p id="ayuda" aria-live="polite"></p>
+<p id="sesion" hidden>No hay sesión. Entra desde el <a href="/">Data Hub</a>.</p>
+<div id="paneles"></div>
+</main>
+<script>
+'use strict';
+const TABS=[
+ {id:'dia',texto:'Día a día',ruta:'/diario?embed=1',ayuda:'Qué pasa cada día: altas, renovaciones, bajas y pausas. Cuenta clientas.'},
+ {id:'bajas',texto:'Bajas: quién y por qué',ruta:'/bajas-panel?embed=1',ayuda:'Quién se va y por qué, mes a mes. Cuenta contratos, no clientas: la cifra puede no coincidir con Día a día.'},
+ {id:'impacto',texto:'Impacto de la baja nueva',ruta:'/impacto?embed=1',ayuda:'Si la baja sin llamada (desde el 12-nov-2026) mueve las bajas.'},
+ {id:'fallos',texto:'Fallos de pago',ruta:'/retencion?embed=1',ayuda:'Cobros que han fallado: dinero en riesgo y a quién llamar.'}
+];
+const params=new URLSearchParams(location.search);
+if(params.get('embed')==='1')document.getElementById('titulo').className='sr-only';
+function leer(clave){try{return localStorage.getItem(clave);}catch{return null;}}
+const haySesion=!!leer('domma_analytics_token');
+const controles=new Map();
+function validar(id){return TABS.some(t=>t.id===id)?id:'dia';}
+function abrir(id,foco=false){
+ id=validar(id);
+ for(const tab of TABS){
+  const {boton,panel}=controles.get(tab.id),activa=tab.id===id;
+  boton.setAttribute('aria-selected',String(activa));boton.tabIndex=activa?0:-1;
+  panel.hidden=!activa;
+  if(activa){
+   document.getElementById('ayuda').textContent=tab.ayuda;
+   if(haySesion && !panel.children.length){
+    const iframe=document.createElement('iframe'),url=new URL(tab.ruta,location.origin);
+    if(params.has('_v'))url.searchParams.set('_v',params.get('_v'));
+    if(location.hostname==='localhost' && params.get('demo')==='1')url.searchParams.set('demo','1');
+    iframe.title=tab.texto+' · Suscripciones';iframe.src=url.pathname+url.search;panel.append(iframe);
+   }
+   if(foco)boton.focus();
+   if(haySesion && typeof boton.scrollIntoView==='function')boton.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+ }
+ history.replaceState(null,'',location.pathname+location.search+'#'+id);
+ try{localStorage.setItem('domma_subs_tab',id);}catch{}
+}
+for(const [i,tab] of TABS.entries()){
+ const boton=document.createElement('button'),panel=document.createElement('section');
+ boton.type='button';boton.id='tab-'+tab.id;boton.textContent=tab.texto;
+ boton.setAttribute('data-texto',tab.texto);
+ boton.setAttribute('role','tab');boton.setAttribute('aria-controls','panel-'+tab.id);
+ panel.id='panel-'+tab.id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',boton.id);panel.hidden=true;
+ boton.addEventListener('click',()=>abrir(tab.id));
+ boton.addEventListener('keydown',e=>{
+  const destino={ArrowRight:(i+1)%TABS.length,ArrowLeft:(i+TABS.length-1)%TABS.length,Home:0,End:TABS.length-1}[e.key];
+  if(destino!==undefined){e.preventDefault();abrir(TABS[destino].id,true);}
+ });
+ controles.set(tab.id,{boton,panel});document.getElementById('pestanas').append(boton);document.getElementById('paneles').append(panel);
+}
+document.getElementById('sesion').hidden=haySesion;
+document.getElementById('pestanas').hidden=!haySesion;
+document.getElementById('ayuda').hidden=!haySesion;
+abrir(location.hash?location.hash.slice(1):leer('domma_subs_tab')||'dia');
+window.addEventListener('hashchange',()=>abrir(location.hash.slice(1)));
+</script>
+</body>
+</html>
