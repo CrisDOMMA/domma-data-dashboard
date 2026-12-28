@@ -101,7 +101,7 @@ function textoLimite(k,m){return k.id==='inversion_anuncios'?'hasta '+formato(m,
 function fraseObjetivo(k,p){
  const v=p.valor,m=p.objetivo;
  if(k.unidad==='hito'||k.id==='paises')return typeof m==='string'?m:typeof v==='string'?v:'Por medir';
- if(!Number.isFinite(v))return 'Falta el dato';
+ if(!Number.isFinite(v))return k.aviso==='Todavía no ha empezado'?k.aviso:'Falta el dato';
  if(!Number.isFinite(m))return typeof m==='string'?m:'Sin meta';
  const cumple=k.sentido==='max'?v<=m:v>=m;
  if(cumple)return k.sentido==='max'?'En la zona verde':'¡Conseguido!';
@@ -151,7 +151,7 @@ function filaObjetivo(k,p,{mini=false,titulo=null,frase=true,neutro=false,color=
 function cortoTrimestre(v,k){if(typeof v==='string')return v.replace(/^Medir la base$/,'Medir');if(v==null)return '–';if(k.unidad==='€'&&Math.abs(v)>=1e6)return numero(Math.round(v/1e4)/100)+' M€';if(k.unidad==='€'&&Math.abs(v)>=1e4)return numero(Math.round(v/1e3))+' k€';return formato(v,k);}
 function trimestres(k){
  const qs=[1,2,3,4].map(q=>k['q'+q]??null),anual=k.meta_2027??k.anio;if(qs.filter(v=>v!=null).length<2||qs.every(v=>v===qs[0]))return null;
- const hitos=[...qs,anual].some(v=>typeof v==='string'&&v.length>16),actual=arranqueGlobal?1:Math.floor((+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(5,7)-1)/3)+1,lista=nodo('dl',null,'trimestres'+(hitos?' hitos':''));
+ const hitos=[...qs,anual].some(v=>typeof v==='string'&&v.length>16)||qs.filter(v=>typeof v==='string').length>2,actual=arranqueGlobal?1:Math.floor((+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(5,7)-1)/3)+1,lista=nodo('dl',null,'trimestres'+(hitos?' hitos':''));
  const celda=(t,v,c)=>{const x=nodo('div',null,c);x.append(nodo('dt',t),nodo('dd',v));lista.append(x);};
  qs.forEach((v,i)=>celda(['Ene–mar','Abr–jun','Jul–sep','Oct–dic'][i],cortoTrimestre(v,k),i+1===actual?'actual':''));
  if(anual!=null)celda('2027',cortoTrimestre(anual,k),'anual');return lista;
@@ -174,6 +174,7 @@ function tarjeta(k,titulo=null){
  const fecha=new Date(k.actualizado);d.append(nodo('p','Actualizado '+(Number.isFinite(fecha.getTime())?fecha.toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}):'sin dato')));a.append(d);return a;
 }
 function datoIndicador(k){
+ if(k.id==='opiniones_positivas'){const mes=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,7);return (k.serie||[]).filter(v=>v.mes<=mes).at(-1)||{valor:null};}
  if(k.agregacion==='ultimo'&&Object.hasOwn(k,'mes_dato'))return (k.serie||[]).find(v=>v.mes===k.mes_dato)||{valor:null};
  const serie=(k.serie||[]).filter(v=>v.valor!=null),hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}),mes=hoy.slice(0,7),inicio=hoy<'2027-01-01'?'2026-10':hoy.slice(0,4)+'-'+String(Math.floor((+hoy.slice(5,7)-1)/3)*3+1).padStart(2,'0');
  const filas=serie.filter(v=>vista==='mes'?v.mes===mes:v.mes>=inicio&&v.mes<=mes);
@@ -190,6 +191,8 @@ function indicador(k){
  if(MENOS_ES_MEJOR.has(k.id))k={...k,sentido:'max'};
  const v=datoIndicador(k),meta=k.meta??{valor:k.id==='coste_envio'?k.meta_2027:k.q1??null,sentido:k.sentido},link=nodo('h3',k.nombre);
  const row=filaObjetivo({...k,periodo_dato:k.periodo_dato||(v.mes?MES[+v.mes.slice(5,7)-1]:null),rotulo_meta:k.id==='coste_envio'?'Meta fin de 2027':arranqueGlobal&&k.q1!=null?'Meta ene–mar':'Meta',sentido:meta.sentido},{valor:v.valor,objetivo:meta.valor,arranque:arranqueGlobal},{mini:true,titulo:link,frase:!(k.sin_meta_silenciosa&&meta.valor==null)});if(meta.sentido==='max'&&!Number.isFinite(meta.valor)&&Number.isFinite(v.valor))row.append(nodo('small','Mejor cuanto más bajo · sin meta todavía'));
+ if(k.id==='opiniones_positivas'){const dato=v;if(dato)row.append(nodo('small','Trustpilot '+(dato.trustpilot??'Falta el dato')+' · Judge.me '+(dato.judgeme??'Falta el dato')));if(dato?.nota)row.append(nodo('small',dato.nota));}
+ if(k.aviso&&k.aviso!=='Todavía no ha empezado')row.append(nodo('small',k.aviso));
  if(v.n!=null&&v.d!=null&&k.unidad!=='€')row.append(nodo('small',numero(v.n)+' de '+numero(v.d)));
  const tri=trimestres(k);if(tri)row.append(tri);else if(k.meta_2027!=null&&k.id!=='coste_envio')row.append(nodo('small','Meta fin de 2027: '+formato(k.meta_2027,k)+(k.sentido==='max'&&k.meta_2027!==0?' o menos':'')));
  const d=nodo('details');d.append(nodo('summary','Ver detalle'),grafica(k));if(meta.sentido==='max'&&!row.className.includes('sin-barra'))d.append(nodo('p','Menos es mejor: el punto tiene que estar en la zona verde.'));
@@ -215,15 +218,18 @@ function tarjetaSalud(k,responsable=false){
 const EMPRESA_API='https://domma-bi-sync.cristina-ed1.workers.dev';
 const METAS_2027={facturacion:{q1:408000,q2:556000,q3:787000,q4:1110000,anual:2870000},kr4:{q1:500,anual:3200},kr6b:null,kr7:{q1:420,anual:2520},kr11:{q1:44,anual:47},coste_producto:{productos:{'Equilibrio':3.86,'Descanso':3.43,'En Forma':9.85,'Deseo':10.03,'Bienestar Intimo':3.13}}};
 const RESULTADOS=[
- {id:'facturacion',vista:'okr_facturacion_neta',nombre:'Facturación neta del trimestre',personas:['julia'],responsables:'Julia',campo:'total',unidad:'€',def:'Shopify net_sales + B2B sin IVA ni portes. Amazon pendiente de fase 2.',columnas:['shopify','b2b','total']},
+ {id:'facturacion',vista:'okr_facturacion_neta',nombre:'Facturación neta del trimestre',personas:['julia'],responsables:'Julia',campo:'total',unidad:'€',def:'Ventas netas de la web, B2B sin IVA ni portes, y Amazon.',columnas:['shopify','b2b','amazon','total']},
 
  {id:'coste_producto',vista:'okr_coste_producto',nombre:'Coste por producto',campo:'coste_medio',unidad:'€',trimestral:true,def:'Media de las facturas de fábrica del año, sin IVA, con envases y recargos. Cesta fija de 2026, para medir precio y no mezcla de ventas. Faltan Calma y Reset. Menos es mejor.',columnas:['coste_medio','base_2026','variacion_pct']}
 ];
 
-const LABELS_EMPRESA={ym:'Mes',shopify:'Shopify',b2b:'B2B',total:'Total',organicas:'Orgánicas',total_primeros:'Primeros pedidos',pct:'%',sin_dato:'Sin dato',altas:'Altas',contratos:'Contratos',renovadas:'Renovadas',altas_total:'Altas totales',altas_nuevas:'Nuevas',compra_unica_convertida:'Compra única convertida',ex_suscriptora_vuelve:'Ex suscriptora que vuelve',segundo_contrato:'Segundo contrato',altas_base:'Desde la base (KR7)',mrr_fin:'MRR fin',subs_fin:'Contratos fin',precio_contrato_con_iva:'€/contrato con IVA',precio_contrato_sin_iva:'€/contrato sin IVA',billing_interval:'Intervalo',billing_interval_count:'Cada',status:'Estado',precio_por_ciclo:'Precio medio/ciclo',mrr_medio:'MRR medio',trimestre:'Trimestre',coste:'Coste (€)',envios:'Envíos',ventas:'Ventas (€)',coste_envio:'€/envío',pct_ventas:'% de ventas',trimestre_coste_envio:'€/envío',trimestre_pct_ventas:'% de ventas',trimestre_meses:'Meses con factura (de 3)',coste_medio:'Coste medio (€)',base_2026:'Base 2026 (€)',variacion_pct:'Variación frente a 2026 (%)',producto:'Producto',coste_anio:'Coste del año (€)',coste_2026:'Coste 2026 (€)',meta_2027:'Meta fin 2027 (€)'};
+const LABELS_EMPRESA={ym:'Mes',amazon:'Amazon',shopify:'Shopify',b2b:'B2B',total:'Total',organicas:'Orgánicas',total_primeros:'Primeros pedidos',pct:'%',sin_dato:'Sin dato',altas:'Altas',contratos:'Contratos',renovadas:'Renovadas',altas_total:'Altas totales',altas_nuevas:'Nuevas',compra_unica_convertida:'Compra única convertida',ex_suscriptora_vuelve:'Ex suscriptora que vuelve',segundo_contrato:'Segundo contrato',altas_base:'Desde la base (KR7)',mrr_fin:'MRR fin',subs_fin:'Contratos fin',precio_contrato_con_iva:'€/contrato con IVA',precio_contrato_sin_iva:'€/contrato sin IVA',billing_interval:'Intervalo',billing_interval_count:'Cada',status:'Estado',precio_por_ciclo:'Precio medio/ciclo',mrr_medio:'MRR medio',trimestre:'Trimestre',coste:'Coste (€)',envios:'Envíos',ventas:'Ventas (€)',coste_envio:'€/envío',pct_ventas:'% de ventas',trimestre_coste_envio:'€/envío',trimestre_pct_ventas:'% de ventas',trimestre_meses:'Meses con factura (de 3)',coste_medio:'Coste medio (€)',base_2026:'Base 2026 (€)',variacion_pct:'Variación frente a 2026 (%)',producto:'Producto',coste_anio:'Coste del año (€)',coste_2026:'Coste 2026 (€)',meta_2027:'Meta fin 2027 (€)'};
 const resultadosEmpresa=RESULTADOS.filter(k=>!['kr7','kr11'].includes(k.id));
 const fmtEmpresa=v=>v==null?'Falta el dato':Number.isFinite(Number(v))?Number(v).toLocaleString('es-ES',{maximumFractionDigits:2}):'Falta el dato';
 function metaEmpresa(k){const m=METAS_2027[k.id];if(k.trimestral)return m?'Fin de 2027: '+fmtEmpresa(m.anual)+' '+k.unidad+' sin IVA · se mide por trimestre':'Se mide por trimestre · meta por fijar';if(k.id==='kr6b')return 'Medir · sin meta numérica';return 'Q1: '+fmtEmpresa(m.q1)+(k.unidad?' '+k.unidad:'')+' · Año: '+fmtEmpresa(m.anual)+(k.unidad?' '+k.unidad:'');}
+let objetivosDatos;
+// Antes de 2027 se enseña la meta del primer trimestre; después, la del trimestre en curso.
+function trimestreFacturacion(hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})){const q=hoy<'2027-01-01'?1:Math.floor((+hoy.slice(5,7)-1)/3)+1,anio=hoy<'2027-01-01'?'2027':hoy.slice(0,4);return {q,meses:[1,2,3].map(n=>anio+'-'+String((q-1)*3+n).padStart(2,'0')),rotulo:'Meta '+['ene–mar','abr–jun','jul–sep','oct–dic'][q-1]};}
 let empresaEstado='inicial',empresaDatos,empresaVisible=false,empresaSeccion,productoSeccion;
 function pintarEmpresa(){
  if(!empresaVisible||!empresaSeccion)return;
@@ -234,7 +240,7 @@ function pintarEmpresa(){
  if(empresaEstado!=='listo'){sec.append(nodo('p','Cargando…'));return;}
  const orden=rows=>[...rows].sort((a,b)=>String(a.ym||'').localeCompare(String(b.ym||''))),valido=v=>typeof v==='number'&&Number.isFinite(v);
  for(const k of resultadosEmpresa){
- const rows=orden(empresaDatos.vistas[k.vista]||[]);
+ const rows=orden(empresaDatos.vistas[k.vista]||[]).map(r=>{if(k.id!=='facturacion')return r;const amazon=objetivosDatos?.kpis?.find(k=>k.id==='amazon')?.serie?.find(v=>v.mes===r.ym)?.valor;const base=valido(r.shopify)&&valido(r.b2b)?r.shopify+r.b2b:r.total;return {...r,amazon:valido(amazon)?amazon:null,total:valido(base)?base+(valido(amazon)?amazon:0):null};});
  if(k.id==='coste_producto'){
  if(!productoSeccion)continue;
  const bloque=productoSeccion,cabeza=nodo('div',null,'cabeza-producto');bloque.className='lista-producto';cabeza.append(nodo('h3','Coste por producto'));bloque.append(cabeza);
@@ -243,10 +249,10 @@ function pintarEmpresa(){
  for(const r of rows)for(const p of r.productos||[]){const id=clave(p.producto),actual=productos.get(id)||{nombre:p.producto};if(valido(p.coste_anio)){actual.valor=p.coste_anio;actual.mes=r.ym;}productos.set(id,actual);}
  for(const p of productos.values()){const a=filaObjetivo({nombre:p.nombre,objetivo:4,esFila:true,unidad:'€',sentido:'max',rotulo_meta:'Meta fin de 2027',periodo_dato:p.mes?MES[+p.mes.slice(5,7)-1]:null},{valor:p.meta==null?null:p.valor,objetivo:p.meta});const d=nodo('details');d.append(nodo('summary','Ver detalle'),nodo('p','Menos es mejor: el punto tiene que estar en la zona verde.'),nodo('p','Media de las facturas de fábrica del año, sin IVA, con envases y recargos.'),nodo('p','Coste del año sin IVA. Última fila con dato: '+(p.mes||'Falta el dato')));a.append(d);bloque.append(a);}continue;
  }
- const ultimo=rows.filter(r=>valido(r[k.campo])).at(-1),q1=rows.filter(r=>r.ym>='2027-01'&&r.ym<='2027-03'),ref=rows.filter(r=>r.ym>='2026-10'&&r.ym<='2026-12'&&valido(r.total)),esRef=k.id==='facturacion'&&!q1.length&&ref.length>0,valor=k.id==='facturacion'?(q1.length&&q1.every(r=>valido(r.total))?q1.reduce((n,r)=>n+r.total,0):esRef?Math.round(ref.reduce((n,r)=>n+Number(r.total),0)):null):ultimo?.[k.campo],meta=METAS_2027.facturacion.q1;
- const a=filaObjetivo({...k,objetivo:0,rotulo_meta:'Meta ene–mar',periodo_dato:esRef?'oct–dic':null,nombre:esRef?'Facturación neta del trimestre':k.nombre,sentido:'min'},{valor,objetivo:meta}),d=nodo('details');if(k.id==='facturacion')a.append(trimestres({...METAS_2027.facturacion,anio:METAS_2027.facturacion.anual,unidad:'€'}));if(esRef)a.append(nodo('p','Octubre a diciembre de 2026, con diciembre sin cerrar. La meta es de enero a marzo.','small'));d.append(nodo('summary','Ver detalle'),nodo('p',k.def),nodo('p','Fuentes actualizadas cada día. El mes en curso es parcial.'),nodo('p',metaEmpresa(k)));
+ const ultimo=rows.filter(r=>valido(r[k.campo])).at(-1),tri=trimestreFacturacion(),q1=rows.filter(r=>tri.meses.includes(r.ym)),ref=rows.filter(r=>r.ym>='2026-10'&&r.ym<='2026-12'&&valido(r.total)),esRef=k.id==='facturacion'&&!q1.length&&ref.length>0,valor=k.id==='facturacion'?(q1.some(r=>valido(r.total))?q1.filter(r=>valido(r.total)).reduce((n,r)=>n+r.total,0):esRef?Math.round(ref.reduce((n,r)=>n+Number(r.total),0)):null):ultimo?.[k.campo],meta=METAS_2027.facturacion['q'+tri.q],mostrados=new Set((esRef?ref:q1.filter(r=>valido(r.total))).map(r=>r.ym));
+ const a=filaObjetivo({...k,objetivo:0,rotulo_meta:tri.rotulo,periodo_dato:esRef?'oct–dic':null,nombre:esRef?'Facturación neta del trimestre':k.nombre,sentido:'min'},{valor,objetivo:meta}),d=nodo('details');if(k.id==='facturacion')a.append(trimestres({...METAS_2027.facturacion,anio:METAS_2027.facturacion.anual,unidad:'€'}));if(esRef)a.append(nodo('p','Octubre a diciembre de 2026, con diciembre sin cerrar. La meta es de enero a marzo.','small'));d.append(nodo('summary','Ver detalle'),nodo('p',k.def),nodo('p','Fuentes actualizadas cada día. El mes en curso es parcial.'),nodo('p',metaEmpresa(k)));
  if(k.responsable)d.append(nodo('p','Responsable: '+k.responsable));
- if(k.id==='facturacion')d.append(nodo('p','Acumulado Q1: '+fmtEmpresa(valor)));
+ if(k.id==='facturacion'){d.append(nodo('p','Acumulado del trimestre: '+fmtEmpresa(valor)));for(const r of rows.filter(r=>r.amazon==null&&mostrados.has(r.ym)))a.append(nodo('small','Falta Amazon de '+new Date(r.ym+'-15T12:00:00Z').toLocaleDateString('es-ES',{month:'long',timeZone:'Europe/Madrid'})+'.'));}
  const tabla=nodo('table'),head=nodo('tr');for(const c of ['ym',...k.columnas])head.append(nodo('th',LABELS_EMPRESA[c]||c));tabla.append(head);for(const r of rows){const tr=nodo('tr');for(const c of ['ym',...k.columnas])tr.append(nodo('td',r[c]??'Falta el dato'));tabla.append(tr);}d.append(tabla);a.append(d);sec.replaceChildren(...a.children);
  }
 }
@@ -263,6 +269,7 @@ async function cargarEmpresa(){
 
 let arranqueGlobal=false,vistaPersona='';
 function pintar(d){
+ objetivosDatos=d;
  arranqueGlobal=!!d.arranque;vistaPersona=seleccion||d.persona||'';
  if(d.todo)nombres.id=d.puesto?.nombre||d.vacantes?.[0]?.nombre;
  const producto=!!d.todo&&seleccion==='id',negocio=d.todo&&!d.persona&&!seleccion;
@@ -279,6 +286,7 @@ function pintar(d){
  cabecera(d,$('resumen'));
  const grupos={1:'Crecimiento digital',2:'Experiencia de clienta',3:'Nuevos canales digitales',4:'Innovación'};
  for(const [id,nombre] of Object.entries(grupos)){const sec=nodo('section');const tituloGrupo=nodo('div',null,'grupo-titulo');tituloGrupo.append(circulo(id),nodo('h2',nombre));sec.append(tituloGrupo);for(const k of d.kpis.filter(k=>(k.objetivo||1)===+id)){const link=nodo('button',k.nombre);link.onclick=()=>{seleccion=k.personas?.[0];foco=k.id;cargar();};sec.append(tarjeta({...k,responsables:(k.personas||[]).map(p=>nombres[p]||p).join(' · ')},link));}
+ if(+id===3)for(const k of (d.desgloses||[]).filter(k=>k.id==='paises_ventas'))sec.append(tarjeta({...k,rotulo_meta:null,progreso:{valor:datoIndicador(k).valor,objetivo:k.progreso?.objetivo??k.q1},responsables:(k.personas||[]).map(p=>nombres[p]||p).join(' · ')}));
  if(+id===4)vacantes(d,sec);
  $('resumen').append(sec);}
  }
@@ -308,7 +316,7 @@ function cabecera(d,destino){
 function vacantes(d,destino){for(const v of d.vacantes||[])for(const objetivo of v.objetivos){
  const k=typeof objetivo==='string'?{nombre:objetivo}:objetivo;if(vistaPersona&&k.responsable==='Cristina')continue;const a=nodo('article',null,'objetivo vacante sin-barra');
  const nombre=nodo('div',null,'nombre-objetivo');nombre.append(nodo('h3',k.nombre));a.append(identidad({objetivo:4,personas:k.responsable?[]:['id'],responsables:k.responsable}));a.className+=' okr';a.append(nombre,nodo('p',k.texto_meta,'frase-meta'));
- a.append(nodo('p','Falta el dato','suelto sin-dato'));const tri=trimestres({...k,unidad:''});if(tri)a.append(tri);
+ a.append(nodo('p','Todavía no ha empezado','suelto sin-dato'));const tri=trimestres({...k,unidad:''});if(tri)a.append(tri);
  const detalle=nodo('details');detalle.append(nodo('summary','Ver detalle'),nodo('p',k.texto_meta));a.append(detalle);destino.append(a);
 }}
 function agruparSalud(salud,destino){

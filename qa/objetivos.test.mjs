@@ -90,7 +90,7 @@ test('pareja estable con carga, error y reintento; Producto último solo admin',
 });
 test('I+D reutiliza Negocio con tres OKR completos, metas únicas y responsables enlazados',async()=>{
  const data={...negocio,puesto:PUESTO_ID,vacantes:VACANTES,salud:[{id:'cogs',responsable:PUESTO_ID.nombre,estado:'sin_dato',nombre:'COGS'}]};
- const {get,context}=await render({data});const innovacion=get('resumen').children.at(-1);assert.doesNotMatch(innovacion.text,/sin responsable todavía/);assert.match(innovacion.text,/Clientas nuevas por producto lanzado.*Meta 300 por producto en sus 6 primeros meses.*Falta el dato.*Productos nuevos lanzados.*Meta 3 por trimestre.*Falta el dato.*Valoración a 60 días.*Meta 4,5 de 5.*Falta el dato/);assert.doesNotMatch(get('resumen').text,/Coste por producto/);assert.equal(get('vacantes').text,'');
+ const {get,context}=await render({data});const innovacion=get('resumen').children.at(-1);assert.doesNotMatch(innovacion.text,/sin responsable todavía/);assert.match(innovacion.text,/Clientas nuevas con productos de 2027.*Meta 1.160 en 2027: el 5 % de las clientas nuevas en abril–junio, el 10 % en julio–septiembre y el 15 % en octubre–diciembre.*Todavía no ha empezado.*Productos nuevos lanzados.*Meta 3 lanzamientos en 2027. Se revisa al activar cada producto.*Todavía no ha empezado.*Valoración a 60 días.*Meta 4,5 de 5.*Todavía no ha empezado/);assert.doesNotMatch(get('resumen').text,/Coste por producto/);assert.equal(get('vacantes').text,'');
  const cards=innovacion.children.filter(e=>e.tag==='article');assert.equal(cards.length,5);for(const c of cards.filter(c=>!c.text.includes('Cristina')&&!c.text.includes('Se mide desde abril'))){assert.equal(descendants(c).filter(e=>e.tag==='button'&&e.text===PUESTO_ID.nombre).length,1);assert.equal(clase(c,'cifra-valor').length,0);assert.doesNotMatch(c.text,/Q[1-4]|Meta de 2027/);}
  const link=descendants(innovacion).find(e=>e.tag==='button'&&e.text===PUESTO_ID.nombre);link.onclick();assert.equal(runInNewContext('seleccion',context),'id');
  context.fixture=data;runInNewContext("seleccion='id';pintar(fixture)",context);assert.equal(get('saludo').text,'Objetivos de I+D Manager');assert.equal(get('frase').text,'Puesto sin nombre todavía.');assert.equal(get('tarjetas').children.filter(e=>e.tag==='article').length,4);assert.match(get("diario").text,/Coste por producto/);assert.doesNotMatch(get("diario").text,/I\+D Manager/);assert.match(get('salud').text,/COGS/);assert.equal(get('resumen').text,'');
@@ -339,4 +339,25 @@ test('desgloses: respeta último cerrado indicado por API, rótulo y porcentaje'
  assert.equal(runInNewContext('datoIndicador(fixture).valor',ctx.context),10.26);
  assert.match(runInNewContext('indicador(fixture).text',ctx.context),/10,3\s*%.*nov/);
  ctx.context.fixture={...indicador,mes_dato:null};assert.equal(runInNewContext('datoIndicador(fixture).valor',ctx.context),null);
+});
+
+test('Amazon suma por mes, conserva total incompleto y nombra el mes que falta',async()=>{
+ const vistas={okr_facturacion_neta:[{ym:'2026-10',shopify:100,b2b:20,total:120},{ym:'2026-11',shopify:200,b2b:30,total:230},{ym:'2026-12',shopify:300,b2b:40,total:340}]},data={...negocio,kpis:[{id:'amazon',serie:[{mes:'2026-10',valor:10},{mes:'2026-11',valor:15}]}]};
+ const {get}=await render({data,okrs:async()=>({ok:true,json:async()=>({vistas})})}),text=empresa(get('resumen')).text;
+ assert.match(text,/Hoy 715 €/);assert.match(text,/Falta Amazon de diciembre\./);assert.match(text,/Shopify B2B Amazon Total/);assert.match(text,/2026-12 300 40 Falta el dato 340/);assert.match(text,/Ventas netas de la web, B2B sin IVA ni portes, y Amazon\./);
+});
+test('Amazon y empresa refrescan en ambos órdenes; Q1 suma meses con dato',async()=>{
+ const {context}=await render({data:negocio});context.company={vistas:{okr_facturacion_neta:[{ym:'2027-01',shopify:100,b2b:20,total:120},{ym:'2027-02',total:null}]}};context.goals={...negocio,kpis:[{id:'amazon',serie:[{mes:'2027-01',valor:7}]}]};
+ for(const source of ["objetivosDatos=goals;empresaDatos=company;empresaEstado='listo';pintarEmpresa();","empresaDatos=company;empresaEstado='listo';objetivosDatos=null;pintarEmpresa();pintar(goals);"]){runInNewContext(source,context);assert.match(runInNewContext('empresaSeccion.text',context),/Hoy 127 €/);}
+ context.company.vistas.okr_facturacion_neta=[{ym:'2027-01',total:null}];runInNewContext("empresaDatos=company;pintarEmpresa();",context);assert.match(runInNewContext('empresaSeccion.text',context),/Falta el dato/);
+});
+test('Opiniones comunes: desglose, meta mensual y fuente ausente sin suma parcial',async()=>{
+ const {context}=await render({now:'2027-02-01T12:00Z'});context.item={id:'opiniones_positivas',nombre:'Opiniones de 4 y 5 estrellas al mes',unidad:'nº',meta:{valor:65,sentido:'min'},q1:65,q2:65,q3:65,q4:65,serie:[{mes:'2027-01',valor:60,trustpilot:20,judgeme:40},{mes:'2027-02',valor:32,trustpilot:5,judgeme:27,en_curso:true}]};
+ assert.match(runInNewContext('indicador(item).text',context),/Hoy 32.*65.*Trustpilot 5 · Judge.me 27/);
+ context.item.serie[1]={mes:'2027-02',valor:null,trustpilot:5,judgeme:null,nota:'Falta una fuente de opiniones.'};const text=runInNewContext('indicador(item).text',context);assert.match(text,/Falta el dato/);assert.match(text,/Falta una fuente/);assert.doesNotMatch(text,/Hoy 60/);
+});
+test('Negocio pinta solo países en Nuevos canales digitales con cuatro trimestres',async()=>{
+ const pais={id:'paises_ventas',nombre:'Ventas en nuevos países',q1:0,q2:11000,q3:44000,q4:77000,meta_2027:132000,unidad:'€',serie:[],aviso:'Todavía no ha empezado'};
+ const {get}=await render({data:{...negocio,desgloses:[pais,{id:'paises_cac',nombre:'NO PINTAR',serie:[]}]}});const sec=get('resumen').children.find(e=>e.text.includes('Nuevos canales digitales'));
+ assert.match(sec.text,/Ventas en nuevos países.*11 k€.*44 k€.*77 k€.*132 k€/);assert.match(sec.text,/Todavía no ha empezado/);assert.doesNotMatch(sec.text,/NO PINTAR|Fuente no disponible/);
 });
