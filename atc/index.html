@@ -46,7 +46,13 @@ function aislado(k,render,fallback=()=>aviso(k)){try{return render();}catch{retu
 
 const hoy=k=>serie(k).at(-1);
 const objetivo=(k,v)=>v?.ritmo??k.meta?.valor;
-const mesActual=k=>Array.isArray(k.serie)?k.serie.at(-1):null;
+// Desde diciembre de 2026 faltan bajas por fallo de pago en el registro: se enseña el último mes completo, igual que en Objetivos.
+const POR_MES=new Set(['fallos_recuperados','bajas_fallo_pago']);
+const mesesCompletos=k=>(Array.isArray(k.serie)?k.serie:[]).filter(v=>v&&v.mes<'2026-12'&&Number.isFinite(v.valor));
+const mesActual=k=>POR_MES.has(k.id)?mesesCompletos(k).at(-1)||null:Array.isArray(k.serie)?k.serie.at(-1):null;
+const nombreMes=v=>new Date(v.mes+'-15T12:00:00Z').toLocaleDateString('es-ES',{month:'long',timeZone:'UTC'});
+const rotuloMes=(k,v)=>POR_MES.has(k.id)&&v?nombreMes(v)+', último mes completo':v?.en_curso?'mes en curso':'';
+const tablaMeses=k=>`<div class="tablewrap"><table><thead><tr><th>Mes</th><th>Valor</th><th>Casos</th></tr></thead><tbody>${mesesCompletos(k).reverse().map(v=>`<tr><td>${esc(nombreMes(v))}</td><td>${esc(valor(k,v.valor))}</td><td>${esc(fmt(v.n))} de ${esc(fmt(v.d))}</td></tr>`).join('')}</tbody></table></div>`;
 function resumen(k){
  const v=mesActual(k),m=k.meta?.valor;
  const muestra=k.id==='trustpilot_global'?null:v?.d??(k.id==='trustpilot_nota'?v?.n:null);
@@ -56,11 +62,11 @@ function resumen(k){
  const actual=Number(v.valor),ok=k.meta?.sentido==='max'?actual<=m:actual>=m;
  const progreso=k.meta?.sentido==='max'?(actual<=0?1:m/actual):(m?actual/m:actual>=m?1:0);
  const gap=Math.abs(m-actual),u=k.unidad==='%'?'pts':k.unidad==='nº'?'':k.unidad;
- return {valido:true,ok,progreso:Math.max(0,Math.min(1,progreso))*100,cls:ok?'good':'bad',texto:ok?'En meta':(k.meta?.sentido==='max'?'sobran ':'faltan ')+fmt(gap)+' '+u};
+ return {valido:true,ok,progreso:Math.max(0,Math.min(1,progreso))*100,cls:ok?'good':'bad',texto:ok?'En meta':(k.meta?.sentido==='max'?'hay que bajar ':'faltan ')+fmt(gap)+' '+u};
 }
 const distancia=k=>aislado(k,()=>{const r=resumen(k);return !r.valido?-1:r.ok?-2:100-r.progreso;},()=>-1);
 const totalResenas=(k,v)=>k.id==='trustpilot_global'&&v?.n!=null?'<span class="dim month">'+esc(fmt(v.n))+' opiniones en total</span>':'';
-function fila(k){const r=resumen(k),v=mesActual(k);return `<button class="row" data-kpi="${esc(k.id)}" aria-expanded="${k.id===elegido}"><span class="rowname">${esc(k.nombre)}</span><span class="progress ${r.cls}" aria-hidden="true"><span style="width:${r.progreso}%"></span><i></i></span><span><strong>${r.valido?esc(valor(k,v.valor)):''}</strong>${totalResenas(k,v)}<span class="dim month">${v?.en_curso?'mes en curso':''}</span></span><span class="gap ${r.cls}">${esc(r.texto)}</span><span class="mini-meta">Meta ${esc(valor(k,k.meta.valor))}</span></button>`;}
+function fila(k){const r=resumen(k),v=mesActual(k);return `<button class="row" data-kpi="${esc(k.id)}" aria-expanded="${k.id===elegido}"><span class="rowname">${esc(k.nombre)}</span><span class="progress ${r.cls}" aria-hidden="true"><span style="width:${r.progreso}%"></span><i></i></span><span><strong>${r.valido?esc(valor(k,v.valor)):''}</strong>${totalResenas(k,v)}<span class="dim month">${esc(rotuloMes(k,v))}</span></span><span class="gap ${r.cls}">${esc(r.texto)}</span><span class="mini-meta">Meta ${esc(valor(k,k.meta.valor))}</span></button>`;}
 function hash(){history.replaceState(null,'','#'+new URLSearchParams({persona,kpi:elegido,dias:String(dias)}));}
 function botones(){document.getElementById('personas').innerHTML=personas.map(([p,n])=>`<button data-persona="${p}" aria-pressed="${p===persona}">${n}</button>`).join('');document.getElementById('rangos').innerHTML=[30,90].map(n=>`<button data-dias="${n}" aria-pressed="${n===dias}">${n===30?'Este mes':'Trimestre'}</button>`).join('');}
 function paths(vs,x,y){let paths=[],actual=[];vs.forEach((v,i)=>{if(v.valor==null){if(actual.length)paths.push(actual);actual=[];}else actual.push([x(i),y(v.valor)]);});if(actual.length)paths.push(actual);return paths;}
@@ -81,7 +87,7 @@ function otros(ks){return `<details class="other"><summary>Otros datos (sin obje
 function pintar(){if(!D)return;botones();const ks=D.kpis.filter(k=>persona==='todas'||k.persona===persona),metas=ks.filter(k=>k.meta).sort((a,b)=>distancia(b)-distancia(a));if(elegido&&!ks.some(k=>k.id===elegido))elegido=metas[0]?.id||ks[0]?.id||'';hash();const k=ks.find(k=>k.id===elegido);cursor=k?serie(k).length-1:0;
 const resultados=metas.map(k=>aislado(k,()=>resumen(k),()=>({valido:false}))).filter(r=>r.valido);
 let detalle='';
-if(k)detalle=aislado(k,()=>{const r=resumen(k),mes=mesActual(k);return `<button data-cerrar="true">Cerrar detalle</button><h2>${esc(k.nombre)}</h2><p class="answer">${r.valido?'Este mes '+esc(valor(k,mes.valor)):esc(r.texto)}</p>${totalResenas(k,mes)}<p class="trend">${mes?.en_curso?'mes en curso · ':''}${esc(r.valido?r.texto:'')}${mes?.nota?' · '+esc(mes.nota):''}</p><p class="dim">${k.id==='trustpilot_global'?'TrustScore diario':conRitmo(k)?'Saldo acumulado del mes':'media móvil 28 días'}</p><div class="chart" id="chart"></div><details><summary>Cómo se mide</summary><p>${esc(k.como_se_mide)}</p><p>${esc(k.fuente)}</p><p>Actualizado ${esc(k.actualizado||'Sin dato aún')}</p><p>${esc(k.error_diario||k.error||k.nota||'')}</p></details><details><summary>Ver tabla</summary>${tabla(k)}</details>`;});
+if(k)detalle=aislado(k,()=>{const r=resumen(k),mes=mesActual(k);return `<button data-cerrar="true">Cerrar detalle</button><h2>${esc(k.nombre)}</h2><p class="answer">${r.valido?(POR_MES.has(k.id)?'':'Este mes ')+esc(valor(k,mes.valor)):esc(r.texto)}</p>${totalResenas(k,mes)}<p class="trend">${rotuloMes(k,mes)?esc(rotuloMes(k,mes))+' · ':''}${esc(r.valido?r.texto:'')}${mes?.nota?' · '+esc(mes.nota):''}</p>${POR_MES.has(k.id)?tablaMeses(k):`<p class="dim">${k.id==='trustpilot_global'?'TrustScore diario':conRitmo(k)?'Saldo acumulado del mes':'media móvil 28 días'}</p><div class="chart" id="chart"></div>`}<details><summary>Cómo se mide</summary><p>${esc(k.como_se_mide)}</p><p>${esc(k.fuente)}</p><p>Actualizado ${esc(k.actualizado||'Sin dato aún')}</p><p>${esc(k.error_diario||k.error||k.nota||'')}</p></details>${POR_MES.has(k.id)?'':`<details><summary>Ver tabla</summary>${tabla(k)}</details>`}`;});
 document.getElementById('app').innerHTML=`<p class="objective-summary">${resultados.filter(r=>r.ok).length} de ${resultados.length} objetivos en meta</p><div class="layout"><section class="card objectives"><h2>Objetivos</h2><div class="dim">Primero, los que más lejos están</div><div class="rows">${metas.map(k=>aislado(k,()=>fila(k),()=>`<button class="row" data-kpi="${esc(k.id)}">${esc(k.nombre)}<span>${esc(notaKpi(k))}</span></button>`)).join('')||'<p>Sin objetivos</p>'}</div></section>${k?`<article class="card detail">${detalle}</article>`:''}</div>${otros(ks)}`;
 document.getElementById('status').textContent=(demo?'DEMO · datos inventados · ':'')+'Actualizado '+new Date(D.generado_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+(D.kpis.some(k=>k.error||k.error_diario)?' · Alguna fuente no está disponible':'');
 dibujar(k);}
