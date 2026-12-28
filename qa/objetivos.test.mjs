@@ -332,3 +332,11 @@ test('tipografía Instrument en contenido, Contax reservado al único h1 del her
  assert.match(css,/#selector button\[aria-pressed=true\]\{background:#1C296A;color:white/);
  assert.match(css,/#salud \.estado.mal\{background:#EC504E;color:white/);
 });
+test('desgloses: respeta último cerrado indicado por API, rótulo y porcentaje',async()=>{
+ const indicador={id:'cobros_fallidos',nombre:'Cobros de renovación fallidos',agregacion:'ultimo',unidad:'%',mes_dato:'2026-11',sentido:'max',q1:'Medir la base',serie:[{mes:'2026-11',valor:10.26},{mes:'2026-12',valor:99}],progreso:{valor:10.26},fuente:'Shopify'};
+ // La función usada por las filas comparte la selección de mes de la API.
+ const ctx=await render({now:'2026-12-28T12:00Z'});ctx.context.fixture=indicador;
+ assert.equal(runInNewContext('datoIndicador(fixture).valor',ctx.context),10.26);
+ assert.match(runInNewContext('indicador(fixture).text',ctx.context),/10,3\s*%.*nov/);
+ ctx.context.fixture={...indicador,mes_dato:null};assert.equal(runInNewContext('datoIndicador(fixture).valor',ctx.context),null);
+});
