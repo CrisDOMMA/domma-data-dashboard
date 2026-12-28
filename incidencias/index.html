@@ -159,6 +159,13 @@ h3{font-weight:500}
 #frescura>span{background:#fff;border-radius:var(--radius-pill);padding:4px 12px;font-size:14px!important}
 .aviso-reloj{border-radius:var(--radius-card)}
 html.embed .hub-header-context .btn{display:none}
+#contador{margin-bottom:22px}
+#contador h2{margin:0 0 12px;font-size:24px}
+.contador-fila{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr));gap:12px;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-card);padding:12px 16px;margin:6px 0;cursor:pointer;font-size:14px}
+.contador-fila span{min-width:0;overflow-wrap:anywhere}
+.contador-fila span{font-size:22px;line-height:1.2}.contador-fila span:first-child{font-size:18px;align-self:center}.contador-fila small{display:block;color:var(--muted);font-size:14px}
+.contador-fila .atrasadas{color:var(--red)}
+@media(max-width:600px){.contador-fila{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 </head>
 <body class="hub-layout">
@@ -201,6 +208,8 @@ html.embed .hub-header-context .btn{display:none}
     <button class="btn" onclick="abrirModal()">＋ Nueva incidencia</button>
   </div>
 
+  <section id="contador" class="card" aria-labelledby="contadorTitulo"><h2 id="contadorTitulo">Abiertas ahora</h2><div id="contadorContenido" aria-live="polite">Cargando…</div></section>
+
   <div class="tabs">
     <button class="tab on" id="tab-resumen" onclick="verTab('resumen')">Resumen</button>
     <button class="tab" id="tab-listado" onclick="verTab('listado')">Listado <span class="badge calm" id="badgeAbiertas">0</span></button>
@@ -229,14 +238,15 @@ html.embed .hub-header-context .btn{display:none}
   <div id="vListado" style="display:none">
     <div class="controls">
       <div class="field"><label>Estado</label>
-        <select id="fEstado" onchange="pintarLista()">
-          <option value="">Todos</option><option value="vivas" selected>Vivas (sin resolver)</option>
+        <select id="fEstado" onchange="ORDEN_CONTADOR=false;pintarLista()">
+          <option value="">Todos</option><option value="vivas" selected>Abiertas (sin facturación)</option>
           <option value="abierta">Abierta</option><option value="en_gestion">En gestión</option>
           <option value="a_la_espera">A la espera</option><option value="revision_facturacion">Revisión facturación</option>
           <option value="resuelta">Resuelta</option>
           <option value="cerrada_sin_solucion">Cerrada sin solución</option>
         </select>
       </div>
+      <div class="field"><label for="fGestiona">Gestiona</label><select id="fGestiona" onchange="pintarLista()"><option value="">Todas</option><option value="sin:">Sin asignar</option></select></div>
       <div class="field" style="flex:1"><label>Buscar</label><input id="buscar" placeholder="Clienta, pedido, razón…" oninput="pintarLista()"></div>
       <!-- 16/12/2026 (Valentina): fuera la casilla «Ver pruebas del equipo». Las pruebas (es_test) ya no se ven nunca en el listado. -->
       <button class="btn ghost" onclick="descargarCSV()" title="Descarga las incidencias que ves ahora en la lista (con el filtro y la búsqueda)">⬇ Descargar CSV</button>
@@ -330,6 +340,7 @@ const API = 'https://domma-incidencias.cristina-ed1.workers.dev';
 const AUTH_API = 'https://domma-pro-api.cristina-ed1.workers.dev';
 let PRUEBAS = [];   // incidencias de prueba del equipo (es_test=1): solo en el listado, nunca en los KPIs
 let GESTION = [];  // cambios de dirección (ámbito gestion): solo listado y reloj, nunca KPIs
+let COMPLETO=null, ERROR_CONTADOR=false, ORDEN_CONTADOR=false, PERSONAS_CONTADOR=[];
 let FACTURACION=null, ERROR_FACTURACION=false, CARGA_TRANSPORTE=0;
 let ROWS = [], PEDIDOS = null, ENVIOS = null, TAB = 'resumen', EDIT_ID = null;
 
@@ -403,6 +414,7 @@ function load(){
   const carga=++CARGA_TRANSPORTE;
   const ambito=document.getElementById('fAmbito').value;
   api('/api/incidencias/list',{desde,hasta,ambito}).then(d=>{
+    if(carga!==CARGA_TRANSPORTE) return;
     repartir(d.incidencias||[]); pintar(); pintaFrescura('frescura', d._frescura);
   });
   PRUEBAS=[];
@@ -411,14 +423,17 @@ function load(){
   // denominadores: si el rango está abierto, desde la primera incidencia de 2026
   PEDIDOS=null; ENVIOS=null;
   FACTURACION=null; ERROR_FACTURACION=false;
+  COMPLETO=null; ERROR_CONTADOR=false; pintarContador();
   pintarTransporte();
   const rango={desde: desde||'2026-01-01', hasta: hasta||hoy()};
   api('/api/incidencias/list',{}).then(d=>{
     if(carga!==CARGA_TRANSPORTE) return;
     if(!d.ok) throw new Error('listado');
+    if(!Array.isArray(d.incidencias)) throw new Error('listado');
+    COMPLETO=d.incidencias; pintarContador(); actualizarGestiona();
     FACTURACION=(d.incidencias||[]).filter(r=>!r.es_test&&r.estado==='revision_facturacion');
     pintarTransporte();
-  }).catch(()=>{ if(carga===CARGA_TRANSPORTE){ ERROR_FACTURACION=true; pintarTransporte(); } });
+  }).catch(()=>{ if(carga===CARGA_TRANSPORTE){ ERROR_FACTURACION=true; ERROR_CONTADOR=true; pintarContador(); pintarTransporte(); } });
   api('/api/incidencias/pedidos',rango).then(d=>{
     if(d.ok){ PEDIDOS=d.n; pintarKpis(); }
   }).catch(()=>{});
@@ -426,6 +441,48 @@ function load(){
     if(d.ok){ ENVIOS=d.envios; pintarTasa(); }
     else document.getElementById('chTasa').innerHTML='<div class="vacio">Amphora no responde ahora mismo</div>';
   }).catch(()=>{ document.getElementById('chTasa').innerHTML='<div class="vacio">Amphora no responde ahora mismo</div>'; });
+}
+
+const esAbierta=r=>!r.es_test&&['abierta','en_gestion','a_la_espera'].includes(r.estado);
+const persona=r=>String(r.gestionado_por||'');
+const valorPersona=p=>p?'persona:'+p:'sin:';
+function actualizarGestiona(){
+  const sel=document.getElementById('fGestiona'), previo=sel.value;
+  const personas=[...new Set((COMPLETO||todas()).filter(r=>!r.es_test).map(persona).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="">Todas</option>'+personas.map(p=>`<option value="${esc(valorPersona(p))}">${esc(p)}</option>`).join('')+'<option value="sin:">Sin asignar</option>';
+  sel.value=previo;
+}
+function pintarContador(){
+  const el=document.getElementById('contadorContenido');
+  if(COMPLETO===null){el.textContent=ERROR_CONTADOR?'No se ha podido cargar':'Cargando…';return;}
+  const abiertas=COMPLETO.filter(esAbierta), grupos=new Map();
+  abiertas.forEach(r=>{const p=persona(r);if(!grupos.has(p))grupos.set(p,[]);grupos.get(p).push(r);});
+  const orden=[...grupos].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+  PERSONAS_CONTADOR=[null,...orden.map(([p])=>p)];
+  const fila=(nombre,rows,i)=>{
+    const antiguas=rows.filter(r=>Number(r.dias)>=7).length;
+    const dias=Math.max(...rows.map(r=>Number(r.dias)||0));
+    const edad=dias===0?'hoy':dias===1?'1 día':dias+' días';
+    return `<button type="button" class="contador-fila" data-persona="${i}"><span>${esc(nombre)}</span><span>${esc(rows.length)}<small>abiertas</small></span><span class="${antiguas?'atrasadas':''}">${esc(antiguas)}<small${antiguas?' class="atrasadas"':''}>7 días o más</small></span><span>${esc(edad)}<small>la más antigua</small></span></button>`;
+  };
+  const facturacion=COMPLETO.filter(r=>!r.es_test&&r.estado==='revision_facturacion').length;
+  el.innerHTML=(abiertas.length?fila('Todas',abiertas,0)+orden.map(([p,rows],i)=>fila(p||'Sin asignar',rows,i+1)).join(''):'<p class="vacio">No hay incidencias abiertas</p>')+(facturacion?`<p class="muted"><small>Aparte: ${esc(facturacion)} en revisión de facturación.</small></p>`:'');
+}
+document.getElementById('contadorContenido').addEventListener('click',e=>{
+  const boton=e.target.closest('button[data-persona]');
+  if(boton) abrirContador(PERSONAS_CONTADOR[Number(boton.dataset.persona)]);
+});
+function abrirContador(p){
+  const recargar=['desde','hasta','fAmbito'].some(id=>document.getElementById(id).value)||document.getElementById('rango').value!=='todo';
+  document.getElementById('rango').value='todo';
+  ['desde','hasta','fAmbito','buscar'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fEstado').value='vivas';
+  document.getElementById('fGestiona').value=p===null?'':valorPersona(p);
+  ORDEN_CONTADOR=true;
+  verTab('listado');
+  if(COMPLETO) repartir(COMPLETO.filter(r=>!r.es_test));
+  pintarLista();
+  if(recargar) load();
 }
 
 function verTab(t){
@@ -480,6 +537,7 @@ function pintarKpis(){
   pintarTransporte();
   const n=ROWS.length;
   const vivas=ROWS.filter(r=>VIVAS.has(r.estado));
+  const abiertasPeriodo=ROWS.filter(esAbierta);
   const cerradas=ROWS.filter(r=>r.fecha_resolucion&&(r.estado==='resuelta'||r.estado==='cerrada_sin_solucion'));
   const dias=cerradas.map(r=>r.dias).filter(x=>x!=null&&x>=0).sort((a,b)=>a-b);
   const media=dias.length?(dias.reduce((a,b)=>a+b,0)/dias.length):null;
@@ -491,13 +549,13 @@ function pintarKpis(){
       <div class="s">${ROWS.filter(r=>r.ambito==='transporte').length} transporte · ${ROWS.filter(r=>r.ambito==='almacen').length} almacén</div></div>
     <div class="kpi"><div class="l">Tasa de incidencia</div><div class="n">${tasa!=null?tasa.toFixed(2)+'%':'…'}</div>
       <div class="s">${PEDIDOS?`sobre ${PEDIDOS.toLocaleString('es-ES')} pedidos Shopify`:'cargando pedidos…'}</div></div>
-    <div class="kpi"><div class="l">Abiertas ahora</div><div class="n ${vivas.length?'amber':'green'}">${vivas.length}</div>
-      <div class="s">${vivas.filter(r=>r.dias>=7).length} llevan ≥7 días</div></div>
+    <div class="kpi"><div class="l">Abiertas del periodo</div><div class="n ${abiertasPeriodo.length?'amber':'green'}">${abiertasPeriodo.length}</div>
+      <div class="s">${abiertasPeriodo.filter(r=>r.dias>=7).length} llevan ≥7 días</div></div>
     <div class="kpi"><div class="l">Resolución media</div><div class="n">${media!=null?media.toFixed(1)+' d':'—'}</div>
       <div class="s">P95: ${p95!=null?p95+' d':'—'} · sobre ${dias.length} cerradas con fechas</div></div>
     <div class="kpi"><div class="l">Coste total</div><div class="n">${eur(coste)}</div>
       <div class="s">solo lo registrado con importe</div></div>`;
-  const abiertasTodas=vivas.length+GESTION.filter(r=>VIVAS.has(r.estado)).length;  // el badge cuenta también los cambios de dirección pendientes
+  const abiertasTodas=ROWS.concat(GESTION).filter(esAbierta).length;  // mismo criterio que el contador: sin facturación
   document.getElementById('badgeAbiertas').textContent=abiertasTodas;
   document.getElementById('badgeAbiertas').className='badge'+(abiertasTodas?'':' calm');
 }
@@ -558,13 +616,15 @@ function pintarLista(){
   const filtro=document.getElementById('fEstado').value;
   const q=(document.getElementById('buscar').value||'').toLowerCase();
   let rows=todas();
-  // 15/12/2026 (Valentina): «Vivas» de la lista ya no enseña «Revisión facturación» (tiene su propia opción).
-  // Solo cambia este filtro: los KPIs y el reloj la siguen contando como viva (dinero pendiente).
-  if(filtro==='vivas') rows=rows.filter(r=>VIVAS.has(r.estado)&&r.estado!=='revision_facturacion');
+  // Abiertas sin facturación ni pruebas; el reloj mantiene su definición de vivas.
+  if(filtro==='vivas') rows=rows.filter(esAbierta);
   else if(filtro) rows=rows.filter(r=>r.estado===filtro);
+  const gestiona=document.getElementById('fGestiona').value;
+  if(gestiona) rows=rows.filter(r=>valorPersona(persona(r))===gestiona);
   if(q) rows=rows.filter(r=>[r.cliente_nombre,r.cliente_email,r.pedido_id,r.razon,r.observaciones,r.productos].join(' ').toLowerCase().includes(q));
   // primero las que esperan respuesta, la que vence antes arriba; el resto, como venían (fecha desc)
   rows=rows.slice().sort((a,b)=>{
+    if(ORDEN_CONTADOR) return (Number(b.dias)||0)-(Number(a.dias)||0);
     const pa=esperaRespuesta(a), pb=esperaRespuesta(b);
     if(pa&&pb) return Date.parse(a.limite_respuesta_at)-Date.parse(b.limite_respuesta_at);
     return pa===pb?0:(pa?-1:1);
@@ -576,16 +636,16 @@ function pintarLista(){
   document.getElementById('tbody').innerHTML=rows.map(r=>{
     const viva=VIVAS.has(r.estado);
     const dcls=viva?(r.dias>=7?'red':(r.dias>=3?'amber':'')):'';
-    return `<tr class="click" onclick="abrirModal(${r.id})">
+    return `<tr class="click" onclick="abrirModal(${esc(JSON.stringify(r.id))})">
       <td>${celdaReloj(r)}</td>
       <td>${esc(r.fecha_incidencia||r.fecha_registro||'')}</td>
       <td class="ped">${r.pedido_id?'#'+esc(r.pedido_id):'—'}</td>
       <td class="cli">${esc(r.cliente_nombre||'—')}${r.es_test?' <span class="pill a_la_espera">PRUEBA</span>':''}${r.registro_fotografico&&r.medio_informacion==='formulario'?' 📷':''}${r.acuse_estado&&r.acuse_estado.startsWith('ko')?' <span title="El email a la clienta NO salió">⚠️✉️</span>':''}</td>
-      <td><span class="pill ${r.ambito}">${L_AMBITO[r.ambito]||r.ambito}</span></td>
+      <td><span class="pill ${esc(r.ambito)}">${esc(L_AMBITO[r.ambito]||r.ambito)}</span></td>
       <td>${esc(L_TIPO[r.tipo]||r.tipo||'—')}</td>
       <td>${r.ambito==='transporte'?esc((r.transportista||'desconocido').toUpperCase()):'—'}</td>
-      <td><span class="pill ${r.estado}">${L_ESTADO[r.estado]||r.estado}</span></td>
-      <td class="dias ${dcls}">${r.dias!=null?r.dias+' d':'—'}${viva&&r.dias>=3?' ⚠️':''}</td>
+      <td><span class="pill ${esc(r.estado)}">${esc(L_ESTADO[r.estado]||r.estado)}</span></td>
+      <td class="dias ${dcls}">${r.dias!=null?esc(r.dias)+' d':'—'}${viva&&r.dias>=3?' ⚠️':''}</td>
       <td>${r.gestionado_por?`<span class="quien">${esc(r.gestionado_por)}</span>`:'<span class="quien vacia">sin asignar</span>'}</td>
       <td>${esc(L_ACCION[r.accion_resolucion]||'—')}</td>
       <td>${r.coste_eur?eur(r.coste_eur):'—'}</td></tr>`;
@@ -756,9 +816,13 @@ function arrancar(){
   setInterval(()=>{
     if(document.hidden || document.getElementById('modalBg').classList.contains('on')) return;
     const desde=document.getElementById('desde').value, hasta=document.getElementById('hasta').value;
-    api('/api/incidencias/list',{desde,hasta,ambito:document.getElementById('fAmbito').value}).then(d=>{
-      repartir(d.incidencias||[]); pintar(); pintaFrescura('frescura', d._frescura);
+    const ambito=document.getElementById('fAmbito').value, carga=CARGA_TRANSPORTE;
+    const contar=d=>{ if(carga===CARGA_TRANSPORTE&&Array.isArray(d.incidencias)){ COMPLETO=d.incidencias; ERROR_CONTADOR=false; pintarContador(); actualizarGestiona(); } };
+    api('/api/incidencias/list',{desde,hasta,ambito}).then(d=>{
+      if(carga!==CARGA_TRANSPORTE) return;
+      repartir(d.incidencias||[]); if(!desde&&!hasta&&!ambito) contar(d); pintar(); pintaFrescura('frescura', d._frescura);
     }).catch(()=>{});
+    if(desde||hasta||ambito) api('/api/incidencias/list',{}).then(contar).catch(()=>{});  // el contador nunca lleva filtros
     if(document.getElementById('fPruebas')?.checked)
       api('/api/incidencias/list',{incluir_test:true}).then(d=>{ PRUEBAS=(d.incidencias||[]).filter(r=>r.es_test); pintarLista(); }).catch(()=>{});
   }, 120000);
