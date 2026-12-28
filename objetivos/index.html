@@ -303,7 +303,7 @@ function pintar(d){
  if(indicadores.length){$('diario').append(nodo('h2',d.todo?'Día a día (KPIs)':'Mi día a día (KPIs)'));for(const k of indicadores.sort((a,b)=>ordenIndicador(a)-ordenIndicador(b)))$('diario').append(indicador(k));}
  }
  limpiar($('vacantes'));
- limpiar($('manual'));if(negocio)manual();
+ limpiar($('manual'));if(negocio&&!d.solo_lectura)manual();
  limpiar($('mas-datos'));if(!negocio&&d.persona&&d.mas_datos?.length){const mas=$('mas-datos');mas.append(nodo('h2','Más datos'));for(const k of d.mas_datos)mas.append(indicador({...k,sin_meta_silenciosa:true}));}
  if(foco){$('objetivo-'+foco)?.scrollIntoView?.({behavior:'smooth',block:'start'});foco='';}
 }
