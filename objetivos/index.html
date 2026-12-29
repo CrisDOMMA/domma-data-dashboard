@@ -186,15 +186,16 @@ function datoIndicador(k){
  if(filas.every(v=>Number.isFinite(v.n)&&Number.isFinite(v.d))){const n=filas.reduce((s,v)=>s+v.n,0),d=filas.reduce((s,v)=>s+v.d,0);return {n,d,valor:d?n/d*(k.unidad==='de 5'?1:100):null};}
  return filas.at(-1);
 }
-function ordenIndicador(k){const v=datoIndicador(k).valor,m=(k.meta??{valor:k.id==='coste_envio'?k.meta_2027:k.q1??null}).valor;return !Number.isFinite(v)?2:Number.isFinite(m)?0:1;}
+const SOLO_FIN=new Set(['coste_envio','margen_logistico']);
+function ordenIndicador(k){const v=datoIndicador(k).valor,m=(k.meta??{valor:SOLO_FIN.has(k.id)?k.meta_2027:k.q1??null}).valor;return !Number.isFinite(v)?2:Number.isFinite(m)?0:1;}
 function indicador(k){
  if(MENOS_ES_MEJOR.has(k.id))k={...k,sentido:'max'};
- const v=datoIndicador(k),meta=k.meta??{valor:k.id==='coste_envio'?k.meta_2027:k.q1??null,sentido:k.sentido},link=nodo('h3',k.nombre);
- const row=filaObjetivo({...k,periodo_dato:k.periodo_dato||(v.mes?MES[+v.mes.slice(5,7)-1]:null),rotulo_meta:k.id==='coste_envio'?'Meta fin de 2027':arranqueGlobal&&k.q1!=null?'Meta ene–mar':'Meta',sentido:meta.sentido},{valor:v.valor,objetivo:meta.valor,arranque:arranqueGlobal},{mini:true,titulo:link,frase:!(k.sin_meta_silenciosa&&meta.valor==null)});if(meta.sentido==='max'&&!Number.isFinite(meta.valor)&&Number.isFinite(v.valor))row.append(nodo('small','Mejor cuanto más bajo · sin meta todavía'));
+ const v=datoIndicador(k),meta=k.meta??{valor:SOLO_FIN.has(k.id)?k.meta_2027:k.q1??null,sentido:k.sentido},link=nodo('h3',k.nombre);
+ const row=filaObjetivo({...k,periodo_dato:k.periodo_dato||(v.mes?MES[+v.mes.slice(5,7)-1]:null),rotulo_meta:SOLO_FIN.has(k.id)?'Meta fin de 2027':arranqueGlobal&&k.q1!=null?'Meta ene–mar':'Meta',sentido:meta.sentido},{valor:v.valor,objetivo:meta.valor,arranque:arranqueGlobal},{mini:true,titulo:link,frase:!(k.sin_meta_silenciosa&&meta.valor==null)});if(meta.sentido==='max'&&!Number.isFinite(meta.valor)&&Number.isFinite(v.valor))row.append(nodo('small','Mejor cuanto más bajo · sin meta todavía'));
  if(k.id==='opiniones_positivas'){const dato=v;if(dato)row.append(nodo('small','Trustpilot '+(dato.trustpilot??'Falta el dato')+' · Judge.me '+(dato.judgeme??'Falta el dato')));if(dato?.nota)row.append(nodo('small',dato.nota));}
  if(k.aviso&&k.aviso!=='Todavía no ha empezado')row.append(nodo('small',k.aviso));
- if(v.n!=null&&v.d!=null&&k.unidad!=='€')row.append(nodo('small',numero(v.n)+' de '+numero(v.d)));
- const tri=trimestres(k);if(tri)row.append(tri);else if(k.meta_2027!=null&&k.id!=='coste_envio')row.append(nodo('small','Meta fin de 2027: '+formato(k.meta_2027,k)+(k.sentido==='max'&&k.meta_2027!==0?' o menos':'')));
+ if(v.n!=null&&v.d!=null&&k.unidad!=='€')row.append(nodo('small',k.id==='margen_logistico'?numero(Math.round(v.n))+' € de Amphora por '+numero(Math.round(v.d))+' € vendidos':numero(v.n)+' de '+numero(v.d)));
+ const tri=trimestres(k);if(tri)row.append(tri);else if(k.meta_2027!=null&&!SOLO_FIN.has(k.id))row.append(nodo('small','Meta fin de 2027: '+formato(k.meta_2027,k)+(k.sentido==='max'&&k.meta_2027!==0?' o menos':'')));
  const d=nodo('details');d.append(nodo('summary','Ver detalle'),grafica(k));if(meta.sentido==='max'&&!row.className.includes('sin-barra'))d.append(nodo('p','Menos es mejor: el punto tiene que estar en la zona verde.'));
  if(k.como_se_mide)d.append(nodo('h4','Cómo se mide'),nodo('p',k.como_se_mide));
  if(k.fuente)d.append(nodo('p','Fuente: '+k.fuente));
