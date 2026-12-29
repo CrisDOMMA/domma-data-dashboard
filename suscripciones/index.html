@@ -34,12 +34,14 @@ a{color:inherit}
 </main>
 <script>
 'use strict';
+const lectura=leer('domma_role')==='marketing';
+if(lectura)document.querySelector('.hub-hero-sub').textContent='Altas y bajas de las suscripciones.';
 const TABS=[
  {id:'dia',texto:'Día a día',ruta:'/diario?embed=1',ayuda:'Qué pasa cada día: altas, renovaciones, bajas y pausas. Cuenta clientas.'},
  {id:'bajas',texto:'Bajas: quién y por qué',ruta:'/bajas-panel?embed=1',ayuda:'Quién se va y por qué, mes a mes. Cuenta contratos, no clientas: la cifra puede no coincidir con Día a día.'},
  {id:'impacto',texto:'Impacto de la baja nueva',ruta:'/impacto?embed=1',ayuda:'Si la baja sin llamada (desde el 12-nov-2026) mueve las bajas.'},
  {id:'fallos',texto:'Fallos de pago',ruta:'/retencion?embed=1',ayuda:'Cobros que han fallado: dinero en riesgo y a quién llamar.'}
-];
+].filter(t=>!lectura||t.id!=='fallos');
 const params=new URLSearchParams(location.search);
 if(params.get('embed')==='1')document.documentElement.classList.add('hub-embedded');
 function leer(clave){try{return localStorage.getItem(clave);}catch{return null;}}

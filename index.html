@@ -147,7 +147,7 @@ let token=localStorage.getItem('domma_analytics_token');
 // Gestión suscripciones + Acciones retención. 'operaciones' (ayuda@/compras@) = solo
 // Incidencias. La seguridad REAL está en los workers (cada endpoint valida el rol del
 // JWT); esto es la capa de UI.
-const ROLE_VIEWS = { marketing: ['objetivos','metrics'], equipo: ['objetivos'], retencion: ['llamadas','bajas','retencion','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
+const ROLE_VIEWS = { marketing: ['objetivos','metrics','quiz','luna','suscripciones'], equipo: ['objetivos'], retencion: ['llamadas','bajas','retencion','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
 const EN_SUSCRIPCIONES={diario:'dia',bajaspanel:'bajas',impacto:'impacto',retencion:'fallos'};
 function actualizarGrupos(){
   document.querySelectorAll('.sb-nav [role="group"]').forEach(grupo=>{

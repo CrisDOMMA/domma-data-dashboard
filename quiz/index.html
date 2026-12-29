@@ -569,7 +569,7 @@ let sesionCaducada=false;
 async function lunaFetch(url){
   let token='';try{token=localStorage.getItem('domma_analytics_token')||'';}catch(e){}
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(r.status===401||r.status===403){
+  if(r.status===401){
     sesionCaducada=true;
     const aviso=document.getElementById('loginError');
     aviso.textContent=r.status===401?'Tu sesión ha caducado. Vuelve a entrar.':'Solo administradoras.';
@@ -625,13 +625,20 @@ function tryParse(s){
   if(s == null || s === '') return null;
   try{ return typeof s === 'string' ? JSON.parse(s) : s; }catch(e){ return null; }
 }
+let lunaSoloLectura = false;
+function quitarDescargas(){
+  document.querySelectorAll('button[onclick="downloadLunaCsv()"], a').forEach(el=>{ if(el.matches('button') || el.textContent.includes('Descargar Excel completo'))el.remove(); });
+}
+if(localStorage.getItem('domma_role')==='marketing')quitarDescargas();
 async function downloadLunaCsv(){
+  if(lunaSoloLectura || localStorage.getItem('domma_role')==='marketing')return;
   try{
     const desde = document.getElementById('lunaDesde')?.value || '2026-01-01';
     const hasta = document.getElementById('lunaHasta')?.value || '';
     const dateParams = `desde=${desde}` + (hasta ? `&hasta=${hasta}` : '');
     const r = await lunaFetch(`${LUNA_ENDPOINT}?${dateParams}`);
     const data = await r.json();
+    if(data.solo_lectura){lunaSoloLectura=true;quitarDescargas();return;}
     const rows = data?.results || [];
     if(!rows.length){ alert('No hay datos en el rango seleccionado.'); return; }
 
@@ -723,11 +730,16 @@ async function loadLuna(){
       lunaFetch(`${LUNA_COMPRAS_ENDPOINT}?${dateParams}`),
       lunaFetch(`${LUNA_FUENTES_ENDPOINT}?${dateParams}&${funnelPorQuery(FUNNEL_POR)}`)
     ]);
-    if(!rExp.ok) throw new Error('http '+rExp.status);
-    const data = await rExp.json();
-    if(!data.ok) throw new Error(data.error||'unknown');
-    document.getElementById('lunaError').style.display='none';
-    renderLuna(data.results||[]);
+    if(rExp.ok){
+      const data = await rExp.json();
+      if(!data.ok) throw new Error(data.error||'unknown');
+      document.getElementById('lunaError').style.display='none';
+      if(data.solo_lectura){lunaSoloLectura=true;quitarDescargas();}
+      renderLuna(data.solo_lectura ? data.luna || {total:data.count,pocos:true} : data.results||[]);
+    }else{
+      document.getElementById('lunaError').style.display='block';
+      document.getElementById('lunaUpdated').textContent='Sin acceso a este resumen';
+    }
     if(rFun.ok){
       const funData = await rFun.json();
       if(funData.ok) renderLunaFunnel(funData);
@@ -1092,10 +1104,12 @@ function _lunaChart(id, config){
   _lunaCharts[id] = new Chart(id, config);
 }
 function renderLuna(rows){
-  const total = rows.length;
+  const agregado = Array.isArray(rows) ? null : rows;
+  const total = agregado ? agregado.total : rows.length;
   document.getElementById('lunaTotal').textContent = total.toLocaleString('es-ES');
   document.getElementById('lunaUpdated').textContent = `Actualizado · ${new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`;
-  if(total===0){
+  if(total===0 || agregado?.pocos){
+    if(agregado?.pocos)document.getElementById('lunaUpdated').textContent='Pocos datos para desglosar';
     document.getElementById('lunaEdad').textContent = '—';
     document.getElementById('lunaEmail').textContent = '—';
     document.getElementById('lunaSintomas').textContent = '—';
@@ -1103,18 +1117,18 @@ function renderLuna(rows){
     return;
   }
   // Big numbers
-  const edades = rows.map(r=>r.edad).filter(x=>x);
-  const edadMedia = edades.length ? Math.round(edades.reduce((a,b)=>a+b,0)/edades.length) : 0;
+  const edades = agregado ? [] : rows.map(r=>r.edad).filter(x=>x);
+  const edadMedia = agregado ? agregado.edadMedia : edades.length ? Math.round(edades.reduce((a,b)=>a+b,0)/edades.length) : 0;
   document.getElementById('lunaEdad').textContent = edadMedia + ' a';
-  const conEmail = rows.filter(r=>r.has_email===1).length;
+  const conEmail = agregado ? agregado.conEmail : rows.filter(r=>r.has_email===1).length;
   document.getElementById('lunaEmail').textContent = Math.round(100*conEmail/total) + '%';
-  const sintCounts = rows.map(r=>{ try{ return JSON.parse(r.symptoms_json||'[]').length; }catch(e){return 0;} });
-  const sintMedia = sintCounts.length ? (sintCounts.reduce((a,b)=>a+b,0)/sintCounts.length).toFixed(1) : 0;
+  const sintCounts = agregado ? [] : rows.map(r=>{ try{ return JSON.parse(r.symptoms_json||'[]').length; }catch(e){return 0;} });
+  const sintMedia = agregado ? agregado.sintMedia : sintCounts.length ? (sintCounts.reduce((a,b)=>a+b,0)/sintCounts.length).toFixed(1) : 0;
   document.getElementById('lunaSintomas').textContent = sintMedia;
 
   // Arquetipo
-  const arqCount = {};
-  rows.forEach(r=>{ if(r.archetype) arqCount[r.archetype]=(arqCount[r.archetype]||0)+1; });
+  const arqCount = agregado ? agregado.arqCount : {};
+  if(!agregado) rows.forEach(r=>{ if(r.archetype) arqCount[r.archetype]=(arqCount[r.archetype]||0)+1; });
   const arqSorted = Object.entries(arqCount).sort((a,b)=>b[1]-a[1]);
   _lunaChart('chartLunaArq', {
     type:'doughnut',
@@ -1126,8 +1140,8 @@ function renderLuna(rows){
   });
 
   // Top síntomas
-  const sintCount = {};
-  rows.forEach(r=>{ try{ JSON.parse(r.symptoms_json||'[]').forEach(s=>{ sintCount[s]=(sintCount[s]||0)+1; }); }catch(e){} });
+  const sintCount = agregado ? agregado.sintCount : {};
+  if(!agregado) rows.forEach(r=>{ try{ JSON.parse(r.symptoms_json||'[]').forEach(s=>{ sintCount[s]=(sintCount[s]||0)+1; }); }catch(e){} });
   const sintSorted = Object.entries(sintCount).sort((a,b)=>b[1]-a[1]).slice(0,10);
   _lunaChart('chartLunaSint', {
     type:'bar',
@@ -1139,8 +1153,8 @@ function renderLuna(rows){
   });
 
   // Estadío menstrual
-  const mensCount = {};
-  rows.forEach(r=>{ if(r.menstrual) mensCount[r.menstrual]=(mensCount[r.menstrual]||0)+1; });
+  const mensCount = agregado ? agregado.mensCount : {};
+  if(!agregado) rows.forEach(r=>{ if(r.menstrual) mensCount[r.menstrual]=(mensCount[r.menstrual]||0)+1; });
   const mensSorted = Object.entries(mensCount).sort((a,b)=>b[1]-a[1]);
   _lunaChart('chartLunaMens', {
     type:'doughnut',
@@ -1152,8 +1166,8 @@ function renderLuna(rows){
   });
 
   // Productos del plan
-  const prodCount = {};
-  rows.forEach(r=>{ try{ JSON.parse(r.products_json||'[]').forEach(p=>{ prodCount[p]=(prodCount[p]||0)+1; }); }catch(e){} });
+  const prodCount = agregado ? agregado.prodCount : {};
+  if(!agregado) rows.forEach(r=>{ try{ JSON.parse(r.products_json||'[]').forEach(p=>{ prodCount[p]=(prodCount[p]||0)+1; }); }catch(e){} });
   const prodSorted = Object.entries(prodCount).sort((a,b)=>b[1]-a[1]);
   _lunaChart('chartLunaProd', {
     type:'bar',
@@ -1466,7 +1480,9 @@ const qPercent=(n,d)=>{if(!qNumber(d))return '—';const x=qNumber(n)/qNumber(d)
 const qSteps=[['entran','Entran'],['completan','Completan'],['ven_plan','Ven el plan'],['pulsan_comprar','Pulsan comprar'],['compran','Compran']];
 const qBands=[['lt40','Menos de 40'],['40_44','40–44'],['45_49','45–49'],['50_54','50–54'],['55_59','55–59'],['60_mas','60 o más']];
 function selectQuiz(choice){
- quizChoice=['both','luna','publi'].includes(choice)?choice:'both';
+ const soloLectura=localStorage.getItem('domma_role')==='marketing';
+ if(soloLectura)document.querySelector('[data-quiz="publi"]')?.remove();
+ quizChoice=(soloLectura?['both','luna']:['both','luna','publi']).includes(choice)?choice:'both';
  if(quizChoice!=='luna'&&!quizPeriod){quizPeriod='30';markQuizPeriod();}
  document.querySelectorAll('[data-quiz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.quiz===quizChoice)));
  for(const [key,id]of [['both','quiz-both'],['luna','quiz-luna'],['publi','quiz-publi']])document.getElementById(id).hidden=key!==quizChoice;
@@ -1646,9 +1662,9 @@ async function selectDataOrigin(mode){
  if(mode==='historic'){renderDataOrigin(false);status.textContent='Foto de julio de 2026. No cambia.';return;}
  if(originWebCache){renderDataOrigin(true,mode==='combined');status.textContent=mode==='combined'?originFmt(QUIZ_HIST.n+originWebCache.n)+' respuestas con síntomas · crece con cada test':originWebCaption();return;}
  status.textContent='Cargando…';
- if(!originPending)originPending=(async()=>{const res=await lunaFetch(`${LUNA_ENDPOINT}?desde=2026-01-01`);if(!res.ok)throw Error('fetch');const result=await res.json();if(!result.ok||!Array.isArray(result.results))throw Error('data');return aggregateQuizWeb(result.results);})();
+ if(!originPending)originPending=(async()=>{const res=await lunaFetch(`${LUNA_ENDPOINT}?desde=2026-01-01`);if(!res.ok)throw Error('fetch');const result=await res.json();if(!result.ok)throw Error('data');if(result.solo_lectura){lunaSoloLectura=true;quitarDescargas();if(result.pocos){status.textContent=result.count+' respuestas · Pocos datos para desglosar';return null;}return result.web;}if(!Array.isArray(result.results))throw Error('data');return aggregateQuizWeb(result.results);})();
  const pending=originPending;
- try{originWebCache=await pending;if(originWanted!=='historic')selectDataOrigin(originWanted);}
+ try{originWebCache=await pending;if(originWebCache && originWanted!=='historic')selectDataOrigin(originWanted);}
  catch{if(originWanted!=='historic'){const wanted=originWanted;retry.onclick=()=>selectDataOrigin(wanted);originWanted='historic';renderDataOrigin(false);status.textContent='No se han podido cargar los datos.';retry.hidden=false;}}
  finally{if(originPending===pending)originPending=null;}
 }

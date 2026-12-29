@@ -198,6 +198,7 @@ const signo = p => p==null ? '' : ' · '+(p>0?'+':'')+Math.round(p)+'%';
 const valor = r => r.corto ? `${r.nDesp}<span class="dim" style="font-size:14px;font-weight:400"> en ${r.dDesp} día${r.dDesp===1?'':'s'}</span>` : `${f1(r.b)}<span class="dim" style="font-size:14px;font-weight:400"> /sem</span>`;
 
 function pinta(){
+  if(D.solo_lectura){ Q=''; document.getElementById('q').parentElement.style.display='none'; }
   const ps = periodos();
   const serie = tipos => ps.map(p => D.eventos.filter(e => tipos.includes(e.t) && periodo(e.d)===p && coincide(e)).length);
   const reales = ps.map(p => Object.entries(D.bajas_dia).reduce((a,[d,n]) => a + (periodo(d)===p ? n : 0), 0));
@@ -263,9 +264,9 @@ function pinta(){
     ${res.length ? `<div id="c7"></div><div class="hub-impact-table"><table style="margin-top:14px"><tr><th>Fecha</th><th>Estrellas</th><th>Tema</th><th>Qué dice (resumen)</th></tr>${res.filter(r=>r.estrellas<=2).slice(0,12).map(r=>`<tr><td>${etiquetaDia(r.fecha)}</td><td>${'★'.repeat(r.estrellas)}</td><td>${r.sobre_baja?'<span class="chip">baja / suscripción</span>':esc(r.tema||'')}</td><td>${esc(r.resumen||'')}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">ver</a>`:''}</td></tr>`).join('')}</table></div>
     <div class="note">Trustpilot no deja leerse de forma automática: estas reseñas se cargan a mano. Última carga: ${ultCarga?etiquetaDia(ultCarga.slice(0,10)):'—'}.</div>` : '<div class="dim">Todavía no hay reseñas cargadas.</div>'}</div>
 
-  <div class="card"><h2>Personas</h2><p class="sub">Qué hizo cada clienta en el formulario${Q?', filtrado por «'+esc(Q)+'»':''}. ${filas.length>300?'Se muestran las 300 más recientes de '+filas.length+'.':filas.length+' en el periodo.'}</p>
+  ${D.solo_lectura ? '' : `<div class="card"><h2>Personas</h2><p class="sub">Qué hizo cada clienta en el formulario${Q?', filtrado por «'+esc(Q)+'»':''}. ${filas.length>300?'Se muestran las 300 más recientes de '+filas.length+'.':filas.length+' en el periodo.'}</p>
     <div class="hub-impact-table"><table><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Qué hizo</th><th>Motivo</th></tr>
-    ${filas.slice(0,300).map(e=>`<tr><td>${etiquetaDia(e.d)}</td><td>${esc(e.n)||'<span class="dim">—</span>'}</td><td>${esc(e.e)}</td><td>${TIPOS[e.t]||e.t}</td><td>${esc(MOTIVOS[e.m]||e.m)}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">Nadie con ese filtro.</td></tr>'}</table></div></div>`;
+    ${filas.slice(0,300).map(e=>`<tr><td>${etiquetaDia(e.d)}</td><td>${esc(e.n)||'<span class="dim">—</span>'}</td><td>${esc(e.e)}</td><td>${TIPOS[e.t]||e.t}</td><td>${esc(MOTIVOS[e.m]||e.m)}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">Nadie con ese filtro.</td></tr>'}</table></div></div>`}`;
 
   barras('c1', ps, [{n:'Bajas reales', c:'var(--s1)', v:reales}], {unidad:'contratos'});
   barras('c2', ps, [{n:'Baja directa', c:'var(--s1)', v:serie(['baja_form'])},{n:'Pidió la baja al equipo', c:'var(--s2)', v:serie(['solicitud_baja'])}]);

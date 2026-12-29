@@ -14,7 +14,7 @@ const buttons=[...nav.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=
 const groups=[...nav.matchAll(/<div role="group" aria-label="([^"]+)">\s*<div class="sb-group">([^<]+)<\/div>([\s\S]*?)\n      <\/div>/g)].map(m=>({label:m[1],heading:m[2],views:[...m[3].matchAll(/data-view="([^"]+)"/g)].map(b=>b[1])}));
 const expected=[['Negocio',[['metrics','Métricas de negocio'],['objetivos','Objetivos']]],['Marketing y captación',[['quiz','Quiz']]],['Retención y atención',[['suscripciones','Suscripciones'],['retencion','Fallos de pago'],['marcador','Marcador semanal'],['luna','LUNA'],['llamadas','A quién llamo'],['bajas','Fichas y repesca']]],['Operaciones y logística',[['incidencias','Incidencias']]]];
 t('cada botón existe en VIEWS y cada vista tiene un único botón',()=>{assert.equal(new Set(buttons.map(b=>b.view)).size,buttons.length);assert.deepEqual(buttons.map(b=>b.view).sort(),Object.keys(views).filter(v=>!['diario','bajaspanel','impacto','okrs','atc'].includes(v)).sort());assert.equal(views.atc,'/atc?embed=1');assert.equal(views.okrs,'/okrs?embed=1');assert.equal(views.impacto,'/impacto?embed=1');});
-t('ROLE_VIEWS conserva exactamente los accesos',()=>assert.deepEqual(plain(roles),{marketing:['objetivos','metrics'],equipo:['objetivos'],retencion:['llamadas','bajas','retencion','incidencias','objetivos'],operaciones:['incidencias','objetivos']}));
+t('ROLE_VIEWS conserva exactamente los accesos',()=>assert.deepEqual(plain(roles),{marketing:['objetivos','metrics','quiz','luna','suscripciones'],equipo:['objetivos'],retencion:['llamadas','bajas','retencion','incidencias','objetivos'],operaciones:['incidencias','objetivos']}));
 t('todos los botones pertenecen a un bloque accesible con cabecera',()=>{assert.deepEqual(groups.flatMap(g=>g.views),buttons.map(b=>b.view));for(const g of groups)assert.equal(g.label,g.heading);});
 t('orden y textos exactos de los cuatro bloques',()=>assert.deepEqual(groups.map(g=>[g.heading,g.views.map(v=>[v,buttons.find(b=>b.view===v).text])]),expected));
 t('iconos, onclick y objetivos ocultos por defecto',()=>{assert.deepEqual(buttons.map(b=>b.icon),['📊','🎯','🧬','📅','💳','🏁','🌙','📞','🔄','📦']);for(const b of buttons)assert(b.attrs.includes(`onclick="nav('${b.view}',this)"`));assert(buttons.find(b=>b.view==='objetivos').attrs.includes('style="display:none"'));});
@@ -28,7 +28,7 @@ function fixture(role,abiertos=false,search='',hash=''){
  vm.createContext(context);vm.runInContext(script,context);
  return {items,blocks,get,run:s=>vm.runInContext(s,context)};
 }
-const headings={admin:[['Negocio','Marketing y captación','Retención y atención','Operaciones y logística'],['Negocio','Marketing y captación','Retención y atención','Operaciones y logística']],marketing:[['Negocio'],['Negocio']],retencion:[['Retención y atención','Operaciones y logística'],['Negocio','Retención y atención','Operaciones y logística']],operaciones:[['Operaciones y logística'],['Negocio','Operaciones y logística']],equipo:[[],['Negocio']]};
+const headings={admin:[['Negocio','Marketing y captación','Retención y atención','Operaciones y logística'],['Negocio','Marketing y captación','Retención y atención','Operaciones y logística']],marketing:[['Negocio','Marketing y captación','Retención y atención'],['Negocio','Marketing y captación','Retención y atención']],retencion:[['Retención y atención','Operaciones y logística'],['Negocio','Retención y atención','Operaciones y logística']],operaciones:[['Operaciones y logística'],['Negocio','Operaciones y logística']],equipo:[[],['Negocio']]};
 for(const role of Object.keys(headings))for(const abiertos of [false,true]){
  const f=fixture(role,abiertos);f.run('aplicarPermisos()');await f.run('comprobarObjetivos()');
  t(`cabeceras y botones de ${role}, objetivos ${abiertos?'abiertos':'cerrados'}`,()=>{assert.deepEqual(f.blocks.filter(g=>g.style.display!=='none').map(g=>g.heading),headings[role][Number(abiertos)]);assert.deepEqual(f.items.filter(b=>b.style.display!=='none').map(b=>b.view),buttons.filter(b=>b.view==='objetivos'?abiertos:(!roles[role]?b.view!=='retencion':roles[role].includes(b.view))).map(b=>b.view));});
@@ -56,4 +56,11 @@ for(const view of ['okrs','atc']){const f=fixture('admin',true,'?view='+view);aw
 t('navegación directa retención conserva Fallos de pago',()=>{const f=fixture('retencion');f.run('nav("retencion",document.querySelector(\'[data-view="retencion"]\'))');assert.equal(f.items.find(b=>b.classList.active)?.view,'retencion');assert(f.get('content').src.startsWith(views.retencion));});
 t('grupos con separación de 2px sin prioridad sobre display:none inline',()=>{const rule=html.match(/\.sb-nav \[role="group"\]\{([^}]*)\}/)?.[1];assert(rule);assert.match(rule,/(?:^|;)display:flex;/);assert.match(rule,/(?:^|;)flex-direction:column;/);assert.match(rule,/(?:^|;)gap:2px;/);assert.doesNotMatch(rule,/!important/);});
 t('nav con scroll, pie sin encoger y controles accesibles conservados',()=>{assert.match(html,/\.sb-nav\{[^}]*min-height:0;[^}]*overflow-y:auto;/);assert.match(html,/\.sb-brand,\.sb-org,\.sb-user\{flex-shrink:0;/);assert.match(html,/id="navToggle"[^>]*title="Abrir menú" aria-label="Abrir menú"/);assert.match(html,/class="nav-collapse"[^>]*title="Ocultar menú" aria-label="Ocultar menú"/);assert.match(script,/classList.toggle\('nav-hidden'\)/);});
+
+
+for(const view of ['retencion','fallos','marcador','incidencias','cupido']){
+ const f=fixture('marketing',false,'?view='+view,'#'+view);await f.run('showApp()');assert(f.get('content').src.startsWith(views.metrics));
+ assert(f.items.filter(b=>b.style.display!=='none').every(b=>['metrics','quiz','luna','suscripciones'].includes(b.view)));
+ t('marketing no abre por enlace '+view,()=>{});
+}
 console.log(`\n${ok} OK · 0 KO`);
