@@ -354,9 +354,6 @@ const API_ITEMS = 'https://gestorsubs-domma.cristina-ed1.workers.dev/failures-si
 // Appstle no trae el móvil de ~40% de las clientas, pero Shopify sí (100%). Este
 // endpoint lo rellena desde Shopify (cacheado en KV). Solo lectura, no envía nada.
 const API_TEL = 'https://gestorsubs-domma.cristina-ed1.workers.dev/telefonos-shopify';
-// Conversión de la secuencia de WhatsApp de fallo de pago (entraron→respondieron→pagaron
-// + por toque). Lee el D1 de LUNA (follow_ups). Solo lectura, mismo token que la pestaña LUNA.
-const API_CONV = 'https://gestorsubs-domma.cristina-ed1.workers.dev/panel/luna/fallo-pago-conversion';
 const AUTH_API = 'https://domma-pro-api.cristina-ed1.workers.dev';
 // Worker de bajas: resuelve teléfono→ID de contacto de WATI para abrir la conversación
 // de la clienta (mismo endpoint que usa «Gestión suscripciones»). Requiere token admin/retencion.
@@ -367,7 +364,8 @@ if(new URLSearchParams(location.search).has('embed')) document.documentElement.c
 let token = localStorage.getItem('domma_analytics_token') || '';
 let TAB = 'resumen', PANES = {};
 let ITEMS = [];               // fichas individuales del periodo
-let CONV = null;              // embudo de conversión de la secuencia WhatsApp
+let CONV = null;
+let RECUP_VERSION = 0;        // descarta lecturas de periodos anteriores
 let FILTRO = 'abiertas';      // filtro de desenlace del listado
 let TIPO_F = 'todos';         // filtro de tipo: activos (fallo_pago) vs backlog (dunning_skipped)
 let ORDEN = 'prioridad';      // orden del listado (defecto: importe×días = a quién llamar primero)
@@ -494,6 +492,8 @@ function todayToFsA(t){
 const getJSON = u => fetch(u,{headers:{Authorization:'Bearer '+token}}).then(r=>r.json()).catch(e=>({error:e.message}));
 
 async function load(){
+  const version = ++RECUP_VERSION;
+  CONV = null;
   const cuerpo=document.getElementById('cuerpo');
   cuerpo.style.display='block';
   cuerpo.innerHTML=`<div class="loading">Cargando desde Appstle…</div>`;
@@ -505,6 +505,7 @@ async function load(){
     // Fallos abiertos REALES de Appstle ahora mismo (fuente fiable /today, sin bug de fechas).
     // Es una foto del momento, así que no hay comparación por periodo para los fallos.
     const t = await getJSON(API_TODAY);
+    if(version !== RECUP_VERSION) return;
     if(!t || t.error){
       cuerpo.innerHTML=`<div class="card"><h3>No se pudo leer Appstle</h3><p class="hint">${esc(t&&t.error||'sin respuesta')}. Prueba a «Actualizar».</p></div>`;
       return;
@@ -513,20 +514,26 @@ async function load(){
     ITEMS = normalizarItems(fsA);
     render(fsA, null, null);
     enriquecerTelefonos();  // en segundo plano: rellena el móvil que Appstle no trae, desde Shopify
-    cargarConversion(desde,hasta);  // embudo WhatsApp (D1 LUNA) — sí es por periodo, fuente distinta
+    cargarConversion(desde,hasta,version);
     cargarGestiones().then(()=>{ if(TAB==='listado') refrescarListado(); });  // badges de última gestión (CRM)
   }catch(e){ cuerpo.innerHTML=`<div class="card"><h3>Error de conexión</h3><p class="hint">${esc(e.message)}</p></div>`; }
 }
 
-// ── Conversión de la secuencia de WhatsApp (D1 de LUNA), en segundo plano ──
-async function cargarConversion(desde,hasta){
+// ── Recuperaciones confirmadas con cobros reales, en segundo plano ──
+async function cargarConversion(desde,hasta,version=++RECUP_VERSION){
   CONV = null;
+  let datos;
   try{
-    const q = new URLSearchParams({ desde, hasta });
-    const d = await getJSON(API_CONV+'?'+q.toString());
-    CONV = (d && !d.error) ? d : { error: (d && d.error) || 'sin respuesta' };
-  }catch(e){ CONV = { error: e.message }; }
-  construirResumen();  // el embudo del resumen depende de CONV → reconstruir cuando llega
+    const r = await fetch(API_BAJAS+'/api/dashboard/fallos-recuperados', {
+      method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({desde,hasta})
+    });
+    const d = await r.json();
+    datos = r.ok && d && !d.error ? d : {error:true};
+  }catch(e){ datos = {error:true}; }
+  if(version !== RECUP_VERSION || document.getElementById('desde').value !== desde || document.getElementById('hasta').value !== hasta) return;
+  CONV = datos;
+  construirResumen();
   if(TAB==='conversion'){ const c=document.getElementById('cuerpo'); if(c) c.innerHTML=renderConversion(); }
 }
 
@@ -677,7 +684,6 @@ const RES_LABEL = {cobro_manual:'Cobro hecho',actualizar_pago:'Actualizar pago',
 const RES_TONE  = {cobro_manual:'ok',actualizar_pago:'ok',pausa:'ok',pendiente_cobro:'warn',segunda_llamada:'warn',ajuste_duplicada:'ok',compra_unica_cancelacion:'bad',cancelacion:'bad',intento_1:'warn',intento_2:'warn',pagado:'ok',
   pendiente:'warn',cancelar_final:'bad',cancelar_definitivo:'bad'};
 let GEST = {byC:{}};
-let RESC_FALLOS = null;   // rescate de Carme en fallos: cobros recuperados en su llamada (desde gestiones)
 async function cargarGestiones(){
   try{
     const r = await fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({tipo_caso:'fallo_pago',limit:500})});
@@ -686,15 +692,7 @@ async function cargarGestiones(){
     (d.gestiones||[]).forEach(g=>{ const c=String(g.contract_id||'').split('.')[0]; if(c){ (byC[c]=byC[c]||[]).push(g); } });
     GEST={byC};
     conciliarDesenlaces();   // con el CRM cargado, los tickets ya gestionados dejan de estar «abiertos»
-    // Rescate de Carme = cobros que recupera en su llamada. Una clienta = su gestión más reciente
-    // (evita contar dos veces). Solo con agente real (no pruebas). cobro_manual + actualizar_pago = recuperados.
-    const rf={cobro_manual:0, actualizar_pago:0, total:0};
-    Object.values(byC).forEach(arr=>{
-      const g=[...arr].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
-      if(g && (g.agente||'').trim() && !g.es_test && rf[g.resultado]!=null){ rf[g.resultado]++; rf.total++; }
-    });
-    RESC_FALLOS=rf;
-    construirResumen();  // el hero (rescate de Carme) depende de estas gestiones → reconstruir
+    construirResumen();      // y el dinero en riesgo se recalcula sin ellos
   }catch(e){}
 }
 function histGestiones(caso){ const c=String(caso.contract_id||'').split('.')[0]; return (c && GEST.byC[c]) || []; }
@@ -805,48 +803,21 @@ function setTab(t, el){
 }
 
 // ══════════ TAB: CONVERSIÓN DE LA SECUENCIA DE WHATSAPP ══════════
+function notaRecuperacion(){
+  const cobertura = CONV && !CONV.error && CONV.cobros_desde && CONV.ventana.desde < CONV.cobros_desde
+    ? `<p class="hint">Los cobros disponibles empiezan el ${esc(CONV.cobros_desde)}; el periodo anterior no se puede comprobar.</p>` : '';
+  return `<p class="hint">Pagar después del WhatsApp no prueba que fuera por el WhatsApp: el cobro también se reintenta solo. Las últimas aún pueden pagar.</p>${cobertura}`;
+}
 function renderConversion(){
   const sect = `<div class="sect">Conversión de la secuencia de WhatsApp · fallo de pago</div>`;
-  if(CONV===null) return sect+`<div class="loading">Cargando el embudo desde LUNA…</div>`;
-  if(CONV.error) return sect+`<div class="card"><p class="hint">No se pudo leer el embudo de LUNA: ${esc(CONV.error)}.</p></div>`;
-
-  const ent = CONV.entraron||0;
-  const resp = CONV.respondieron||{n:0,pct:null};
-  const pag = CONV.pagaron||{n:0,pct:null};
-  const kpi=(cls,lab,val,sub)=>`<div class="kpi ${cls||''}"><div class="lab">${lab}</div><div class="val">${val}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
-
-  const kpis = `<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
-      ${kpi('','Entraron en la secuencia', ent, `clientas distintas con ≥1 WhatsApp enviado`)}
-      ${kpi('','Respondieron', resp.n, `${pc(resp.pct)} escribieron en 72h`)}
-      ${kpi('hero','Pagaron', pag.n, `${pc(pag.pct)} recuperadas · secuencia cancelada por pago`)}
-    </div>`;
-
-  const t = CONV.por_toque||[];
-  const maxEnv = Math.max(1, ...t.map(x=>x.enviados||0));
-  const filas = t.map(x=>`<tr>
-      <td><b>${esc(x.toque)}</b></td>
-      <td class="num">${x.enviados||0}</td>
-      <td class="num">${x.pendientes||0}</td>
-      <td class="num">${x.pagados||0}</td>
-      <td style="width:120px"><div class="bar"><i style="width:${Math.round(100*(x.enviados||0)/maxEnv)}%"></i></div></td>
-    </tr>`).join('');
-
-  const tabla = `<div class="card">
-      <h3>Por toque</h3>
-      <p class="hint">Cuántos WhatsApp de cada toque han salido, cuántos están pendientes y en cuántos la clienta ya había pagado (se canceló). Fíjate en que en el toque tardío la mayoría <b>ya ha pagado antes de que salga</b> — la recuperación es temprana.</p>
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th>Toque</th><th class="num">Enviados</th><th class="num">Pendientes</th><th class="num">Pagó antes</th><th></th></tr></thead>
-        <tbody>${filas || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Sin datos en el periodo</td></tr>`}</tbody>
-      </table></div>
-    </div>`;
-
-  const aviso = `<div class="avisos"><b>Cómo leer esto</b><ul>
-      <li>«Pagaron» es un <b>suelo</b>: cuenta las secuencias que Monday canceló por pago resuelto; alguna paga sin que se cancele, así que la conversión real es algo mayor.</li>
-      <li>Fuente: D1 de LUNA (<code>follow_ups</code> + <code>conversaciones</code>), la misma que envía los WhatsApp. Ventana: ${esc((CONV.ventana&&CONV.ventana.desde)||'')} → ${esc((CONV.ventana&&CONV.ventana.hasta)||'')}.</li>
-      <li>Referencia: una <b>persona llamando</b> convierte 33-61% (análisis ROI). El WhatsApp es el primer toque barato; las que no pagan van a la llamada de Carme (listado).</li>
-    </ul></div>`;
-
-  return sect + kpis + tabla + aviso;
+  if(CONV===null) return sect+`<div class="loading">Cargando…</div>`;
+  if(CONV.error) return sect+`<div class="card"><p class="hint">No disponible ahora</p></div>`;
+  const w=CONV.whatsapp;
+  const filas=w.por_toque.map(x=>`<tr><td><b>${esc(x.toque)}</b></td><td class="num">${esc(x.enviados)}</td><td class="num">${esc(w.pagaron_tras[x.toque])}</td></tr>`).join('');
+  return sect+heroRecuperacion()+`<div class="card"><h3>Por toque</h3>
+    <p class="hint">WhatsApp enviados y clientas que pagaron después de recibir ese número de toques. El tercer toque incluye tres o más.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Toque</th><th class="num">Enviados</th><th class="num">Pagaron tras este toque</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <p class="hint">Respondieron en 72 horas: ${esc(w.respondieron)}. Fuente: envíos de LUNA y cobros reales.</p>${notaRecuperacion()}</div>`;
 }
 
 // Controles del listado (viven dentro del pane, se re-renderiza al vuelo)
@@ -954,51 +925,23 @@ function render(fsA, fsP, cmp){
   setTab(TAB);
 }
 
-// Hero del resumen de fallos, simétrico al de bajas:
-//   IZQUIERDA = «Rescate de Carme · fallos de pago» (lo que recupera ELLA en su llamada, desde gestiones)
-//   DERECHA   = «El embudo del periodo» (lo que recupera la secuencia de WhatsApp, y cuántas pasan a Carme)
-// Ambas mitades son asíncronas (RESC_FALLOS de gestiones, CONV de LUNA) → se rellenan al llegar.
+// Ambos bloques comparten la misma lectura del periodo.
 function colRescateCarme(){
-  const rc = RESC_FALLOS, total = rc ? rc.total : 0;
-  if(total===0){
-    return `<div class="fp-risk">
-      <div class="fp-lab">Rescate de Carme · fallos de pago</div>
-      <div><span class="fp-win-n" style="color:var(--muted)">0</span><span class="fp-win-u">aún sin rescates registrados</span></div>
-      <div class="fp-win-sub" style="margin-top:auto;padding-top:16px">En cuanto Carme registre sus llamadas en «A quién llamo», verás aquí <b>cuánto recupera</b>: cobro manual, actualizó el pago…</div>
-    </div>`;
-  }
-  const tipos=[['cobro_manual','💳 Cobro manual','#1F9D6B'],['actualizar_pago','🔄 Actualizó el pago','#2C9A78']];
-  const rows=tipos.filter(([k])=>rc[k]>0).map(([k,label,color])=>`<div class="fp-trow"><span class="fp-tdot" style="background:${color}"></span><span class="fp-tname">${label}</span><span class="fp-tn">${rc[k]}</span></div>`).join('');
-  return `<div class="fp-risk">
-      <div class="fp-lab">Rescate de Carme · fallos de pago</div>
-      <div><span class="fp-win-n">${total}</span><span class="fp-win-u">recuperadas por Carme</span></div>
-      <div class="fp-win-sub">cobros que recupera en su llamada, tras fallar el pago.</div>
-      <div class="fp-types"><div class="fp-types-h">Cómo lo recupera</div>${rows}</div>
-    </div>`;
+  const titulo='<div class="fp-lab">Recuperadas por el equipo</div>';
+  if(CONV===null) return `<div class="fp-risk">${titulo}<div class="loading">Cargando…</div></div>`;
+  if(CONV.error) return `<div class="fp-risk">${titulo}<p class="hint">No disponible ahora</p></div>`;
+  const rc=CONV.equipo;
+  const rows=[['cobro_manual','Cobro manual'],['actualizar_pago','Actualizó el pago']].map(([k,label])=>`<div class="fp-trow"><span class="fp-tdot" style="background:#1F9D6B"></span><span class="fp-tname">${label}</span><span class="fp-tn">${esc(rc[k])}</span></div>`).join('');
+  return `<div class="fp-risk">${titulo}<div><span class="fp-win-n">${esc(rc.confirmadas)}</span><span class="fp-win-u">con cobro confirmado</span></div>
+    <div class="fp-types">${rows}</div>${rc.sin_confirmar>0?`<div class="fp-win-sub">${esc(rc.sin_confirmar)} apuntadas, sin cobro confirmado</div>`:''}</div>`;
 }
 function colEmbudoWhatsApp(){
-  if(CONV===null) return `<div class="fp-funnel"><div class="loading" style="padding:24px 0">Cargando el embudo de WhatsApp…</div></div>`;
-  if(CONV.error) return `<div class="fp-funnel"><div class="fp-lab" style="margin-bottom:2px">El embudo del periodo</div><div style="color:var(--muted);font-size:14px">Embudo de WhatsApp no disponible ahora (${esc(CONV.error)}).</div></div>`;
-  const ent = CONV.entraron||0;
-  const pag = CONV.pagaron||{n:0,pct:null};
-  const toques = CONV.por_toque||[];
-  const cum = toques.map(x=>x.pagados||0);            // acumulado: ya habían pagado antes de ese toque
-  const rec = toques.map((x,i)=> i>=toques.length-1 ? null : (i===0 ? (cum[1]||0) : ((cum[i+1]||0)-(cum[i]||0))));
-  const aCarme = Math.max(0, ent - pag.n);
-  const ord=['1º','2º','3º','4º','5º'];
-  const capParts = toques.map((x,i)=> `${ord[i]||(i+1)+'º'}: ${rec[i]==null?'en curso':rec[i]}`);
-  const cap = capParts.length ? `<div class="fp-scap" style="margin-top:9px">Recupera pronto (por toque de WhatsApp) — ${capParts.join(' · ')}</div>` : '';
-  return `<div class="fp-funnel">
-        <div class="fp-lab" style="margin-bottom:2px">El embudo del periodo · WhatsApp</div>
-        <div class="fp-frow"><div class="fp-flab">Entraron<small>en la secuencia</small></div>
-          <div class="fp-fbar all"><i style="width:100%">${ent}</i></div></div>
-        <div class="fp-frow"><div class="fp-flab">Recuperados<small>pagaron sin llamada</small></div>
-          <div class="fp-fbar rec"><i style="width:${Math.max(7,Math.round(ent?100*pag.n/ent:0))}%">${pag.n}</i></div></div>
-        <div class="fp-pills">
-          <span class="fp-pill ok">✅ <b>${pag.n}</b> pagaron por WhatsApp</span>
-          <span class="fp-pill call">📞 <b>${aCarme}</b> sin recuperar → a Carme</span>
-        </div>${cap}
-      </div>`;
+  const titulo='<div class="fp-lab" style="margin-bottom:2px">Después del WhatsApp</div>';
+  if(CONV===null) return `<div class="fp-funnel">${titulo}<div class="loading">Cargando…</div></div>`;
+  if(CONV.error) return `<div class="fp-funnel">${titulo}<p class="hint">No disponible ahora</p></div>`;
+  const w=CONV.whatsapp, ent=w.entraron;
+  const filas=[['Recibieron WhatsApp',ent,'all'],['Pagaron sin contacto del equipo',w.pagaron_sin_contacto,'rec'],['Pagaron con el equipo',w.pagaron_equipo,'rec'],['Sin cobro',w.sin_cobro,'all']].map(([label,n,cl])=>`<div class="fp-frow"><div class="fp-flab">${label}</div><div class="fp-fbar ${cl}"><i style="width:${ent?100*n/ent:0}%;min-width:0;padding-left:0;justify-content:center">${esc(n)}</i></div></div>`).join('');
+  return `<div class="fp-funnel">${titulo}${filas}<div class="fp-pills"><span class="fp-pill ok"><b>${esc(w.pagaron)}</b> pagaron · ${esc(ent?Math.round(100*w.pagaron/ent):0)}%</span></div>${w.sin_contrato>0?`<div class="fp-scap">${esc(w.sin_contrato)} sin poder comprobar</div>`:''}</div>`;
 }
 function heroRecuperacion(){
   return `<div class="fp-hero">${colRescateCarme()}${colEmbudoWhatsApp()}</div>`;
@@ -1025,7 +968,7 @@ function construirResumen(){
   det.filter(x=>(x.tipo||'fallo_pago')!=='dunning_skipped').forEach(f=>{ const dd=diasDe(f); if(dd!=null && dd>14) ageV++; else if(dd!=null && dd>=7) ageM++; else ageR++; });
 
   PANES.resumen = heroRecuperacion() + `
-    <div class="fp-warn">⚠️<span><b>«Pagaron» es un suelo</b> (cuenta las secuencias que se cancelan por pago; alguna paga sin cancelarse). Una <b>persona llamando convierte 33–61%</b> — por eso las que el WhatsApp no recupera pasan a la llamada de Carme.</span></div>
+    <div class="fp-warn"><span>${notaRecuperacion()}</span></div>
 
     <div class="fp-cols">
       <div class="fp-card">
