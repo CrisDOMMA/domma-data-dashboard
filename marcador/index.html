@@ -50,6 +50,7 @@ body :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid
 <details class="card" id="definiciones" hidden><summary>Qué cuenta cada cifra</summary><dl id="definicionesLista"></dl></details>
 </main>
 <script>
+if(new URLSearchParams(location.search).get('sub')==='1')document.documentElement.classList.add('hub-embedded');
 const API = 'https://domma-bajas.cristina-ed1.workers.dev';
 (function(){ const m = location.hash.match(/token=([^&]+)/); if(m){ try{ localStorage.setItem('domma_analytics_token', decodeURIComponent(m[1])); }catch(e){} history.replaceState(null,'',location.pathname+location.search); } })();
 let token = ''; try{ token = localStorage.getItem('domma_analytics_token') || ''; }catch(e){}

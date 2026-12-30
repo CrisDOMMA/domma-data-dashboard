@@ -7,87 +7,68 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="/hub.css">
 <style>
-:root{--azul:var(--domma-ink);--fondo:var(--domma-bg);--linea:var(--line)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--azul);font:400 16px/1.5 var(--font-body)}
-main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
-[role="tablist"]{display:flex;flex-shrink:0;overflow-x:auto;gap:8px;padding:4px 20px 6px;background:var(--domma-bg)}
-[role="tab"]{flex-shrink:0;min-height:44px;padding:10px 16px;border:1px solid var(--control-border);border-radius:var(--radius-pill);background:#fff;color:var(--azul);font:inherit;white-space:nowrap;cursor:pointer}
-[role="tab"]::after{content:attr(data-texto);font-weight:500;height:0;visibility:hidden;display:block}
-[role="tab"][aria-selected="true"]{background:var(--domma-ink);color:#fff;font-weight:500}
-#ayuda{margin:0;padding:10px 20px;font-size:14px;flex-shrink:0}
-#paneles,[role="tabpanel"]{display:flex;flex:1;min-height:0;flex-direction:column}
-iframe{flex:1;width:100%;min-height:0;border:0;background:var(--fondo)}
-#sesion{margin:20px}
-a{color:inherit}
-[hidden]{display:none!important}
-@media(max-width:639px){[role="tablist"]{padding-left:8px;padding-right:8px}#ayuda{padding:8px 12px}}
-</style>
-</head>
-<body class="hub-layout hub-subscriptions">
-<main class="hub-subscription-shell">
+*{box-sizing:border-box}body{margin:0}main{display:flex;flex-direction:column;height:100vh;overflow:hidden}#pestanas{flex-shrink:0}#paneles{flex:1;min-height:0;display:flex;flex-direction:column}#resumen{overflow:auto;min-height:0;padding:16px var(--hub-gutter) 60px!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.hub-card{min-width:0;overflow-wrap:anywhere}h2{margin-top:0}h3{font-size:20px;font-weight:500}.hub-kpi{margin:16px 0}.decision{padding:14px;background:var(--domma-cream);border-radius:12px;font-weight:500}.fila{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(52px,auto);gap:12px;align-items:center;margin:8px 0}.fila p{margin:0}.fila p:last-child{text-align:right}.fila.larga{grid-template-columns:minmax(0,1fr) auto}.fila.larga .track{grid-column:1/-1;grid-row:2}.mes{margin:18px 0 4px;font-weight:500}.ancha{grid-column:1/-1}.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.ancha h3{margin:8px 0}.track{height:10px;background:var(--domma-bg);border-radius:8px;overflow:hidden}.bar{height:100%;background:var(--domma-blue)}.bar.van{background:var(--domma-coral)}.hub-table{font-size:16px}.hub-table td:not(:first-child),.hub-table th:not(:first-child){text-align:right}.hub-table th:first-child{text-align:left;overflow-wrap:normal}.hub-table small{display:block;font-size:14px}.hub-kpi.texto{font-size:30px}.acciones{display:flex;gap:8px;flex-wrap:wrap}.detalle{display:flex;flex:1;min-height:0;flex-direction:column}.detalle>button{align-self:flex-start;margin:8px 24px}iframe{flex:1;width:100%;min-height:0;border:0}button,select{font:inherit;min-height:44px}#veredicto{font-size:22px;font-weight:500}#sesion{margin:16px 24px}a{color:inherit}[hidden]{display:none!important}@media(max-width:639px){.grid,.dos{grid-template-columns:minmax(0,1fr)}.hub-table th,.hub-table td{padding:10px 4px}.hub-card{padding:20px}.hub-kpi{font-size:38px}}
+</style></head><body class="hub-layout hub-subscriptions"><main class="hub-subscription-shell">
 <header class="hub-hero"><h1 id="titulo">Suscripciones</h1><p class="hub-hero-sub">Altas, bajas y fallos de pago de las suscripciones.</p></header>
-<div role="tablist" aria-label="Suscripciones" id="pestanas" class="hub-tabs"></div>
-<p class="hub-note" id="ayuda" aria-live="polite"></p>
+<div id="pestanas" class="hub-tabs" role="tablist" aria-label="Suscripciones"></div>
 <p id="sesion" hidden>No hay sesión. Entra desde el <a href="/">Data Hub</a>.</p>
-<div id="paneles"></div>
-</main>
+<div id="paneles"><section id="resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="-1"><div class="hub-controls"><label for="mes">Mes</label><select id="mes" class="hub-select"></select><button id="atipico" class="hub-tab" aria-pressed="false" hidden></button></div><p id="corte" class="hub-note"></p><p id="exclusion" class="hub-note" hidden>Se quita ese día de todas las cifras del diario. Motivos y tasa por plan no cambian.</p><p id="veredicto" aria-live="polite">Cargando datos…</p><div id="preguntas" class="grid"></div></section></div></main>
 <script>
 'use strict';
-const lectura=leer('domma_role')==='marketing';
-if(lectura)document.querySelector('.hub-hero-sub').textContent='Altas y bajas de las suscripciones.';
-const TABS=[
- {id:'dia',texto:'Día a día',ruta:'/diario?embed=1',ayuda:'Qué pasa cada día: altas, renovaciones, bajas y pausas. Cuenta clientas.'},
- {id:'bajas',texto:'Bajas: quién y por qué',ruta:'/bajas-panel?embed=1',ayuda:'Quién se va y por qué, mes a mes. Cuenta contratos, no clientas: la cifra puede no coincidir con Día a día.'},
- {id:'impacto',texto:'Impacto de la baja nueva',ruta:'/impacto?embed=1',ayuda:'Si la baja sin llamada (desde el 12-nov-2026) mueve las bajas.'},
- {id:'fallos',texto:'Fallos de pago',ruta:'/retencion?embed=1',ayuda:'Cobros que han fallado: dinero en riesgo y a quién llamar.'}
-].filter(t=>!lectura||t.id!=='fallos');
-const params=new URLSearchParams(location.search);
+// Funciones puras: fechas UTC, agregados y reglas de decisión.
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const num=n=>n==null?'sin dato':(n<0?'−':'')+String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const pct=n=>n==null?'sin dato':Number(n).toLocaleString('es-ES',{maximumFractionDigits:1})+' %';
+const signed=n=>n==null?'sin dato':(n>=0?'+':'')+num(n);
+const shift=(ym,n)=>{const d=new Date(ym+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);};
+const days=ym=>new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
+const corto=ym=>MESES[+ym.slice(5,7)-1].slice(0,3);
+const nombre=ym=>MESES[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const defaultMonth=hoy=>+hoy.slice(8,10)===1?shift(hoy.slice(0,7),-1):hoy.slice(0,7);
+function period(ym,hoy){const current=ym===hoy.slice(0,7),cut=current?+hoy.slice(8,10)-1:null;return [0,-1,-2].map(n=>{const m=shift(ym,n);return {ym:m,end:cut===null?days(m):Math.min(cut,days(m)),available:m>='2026-08'};});}
+const fields=['altas_clientas','reactiv_clientas','bajas_clientas','altas_mensual','altas_trimestral','altas_otros','recuperadas','recuperadas_eur'];
+function total(rows,p,exclude=0){if(!p.available||!Array.isArray(rows))return null;const t=Object.fromEntries(fields.map(k=>[k,0]));for(const r of rows){const d=+r.d.slice(8,10);if(r.d.slice(0,7)!==p.ym||d>p.end||d===exclude)continue;for(const k of fields)t[k]+=Number(r[k])||0;}t.entran=t.altas_clientas+t.reactiv_clientas;t.neto=t.entran-t.bajas_clientas;return t;}
+function atypical(rows,p){if(!Array.isArray(rows)||p.end<1)return null;const a=Array(p.end).fill(0);for(const r of rows)if(r.d.slice(0,7)===p.ym&&+r.d.slice(8,10)<=p.end)a[+r.d.slice(8,10)-1]+=Number(r.bajas_clientas)||0;const sorted=[...a].sort((a,b)=>a-b),mid=Math.floor(a.length/2),median=a.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2,max=Math.max(...a);return max>=40&&max>=3*median?{day:a.indexOf(max)+1,n:max}:null;}
+function verdict(t,p,a){if(!t)return 'No se ha podido cargar';let s;if(t.neto>=0)s='Crecemos: +'+num(t.neto)+' clientas.';else{const less=p&&t.entran<p.entran*.9,more=p&&t.bajas_clientas>p.bajas_clientas*1.1;s='Perdemos '+num(-t.neto)+' clientas.'+(less&&more?' Entran menos y se van más.':less?' Entran menos.':more?' Se van más.':'');}return s+(a?' Ojo: el día '+a.day+' se fueron '+num(a.n)+'.':'');}
+function cohortKey(r){const parts=r.clave.toLowerCase().split(/\s+/),month=MESES.findIndex(m=>m.slice(0,3)===parts[0].slice(0,3));return +parts[1]*12+month;}
+const cohorts=b=>b?.rows.filter(r=>r.bloque==='temprana'&&r.mes==='todos').sort((a,b)=>cohortKey(a)-cohortKey(b)).slice(-4)||[];
+function reasons(b,ym){const rows=b.rows.filter(r=>r.bloque==='motivo'&&r.mes===ym),total=rows.reduce((s,r)=>s+Number(r.n),0),known=rows.filter(r=>!['Otro motivo','No dio motivo'].includes(r.clave)).sort((a,b)=>b.n-a.n);return {total,top:known.slice(0,3),rest:known.slice(3),unknown:rows.filter(r=>['Otro motivo','No dio motivo'].includes(r.clave)).reduce((s,r)=>s+Number(r.n),0)};}
+const planRows=(b,ym)=>b?.plan_12_semanas===true?b.rows.filter(r=>r.bloque==='plan'&&r.mes===ym):null;
+const allowed=(id,role)=>['resumen','dia','bajas','impacto',...(role!=='marketing'?['fallos']:[]),...(!role||role==='admin'?['equipo']:[])].includes(id)?id:'resumen';
+function latest(){let version=0;return {next:()=>++version,is:v=>v===version};}
+function leer(k){try{return localStorage.getItem(k)||'';}catch{return '';}}
+const role=leer('domma_role'),token=leer('domma_analytics_token'),params=new URLSearchParams(location.search),gate=latest();
+const $=id=>document.getElementById(id);
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function button(text,fn){const b=node('button',text,'hub-btn hub-btn--sec');b.type='button';b.addEventListener('click',fn);return b;}
 if(params.get('embed')==='1')document.documentElement.classList.add('hub-embedded');
-function leer(clave){try{return localStorage.getItem(clave);}catch{return null;}}
-const haySesion=!!leer('domma_analytics_token');
-const controles=new Map();
-function validar(id){return TABS.some(t=>t.id===id)?id:'dia';}
-function abrir(id,foco=false){
- id=validar(id);
- for(const tab of TABS){
-  const {boton,panel}=controles.get(tab.id),activa=tab.id===id;
-  boton.setAttribute('aria-selected',String(activa));boton.tabIndex=activa?0:-1;
-  panel.hidden=!activa;
-  if(activa){
-   document.getElementById('ayuda').textContent=tab.ayuda;
-   if(haySesion && !panel.children.length){
-    const iframe=document.createElement('iframe'),url=new URL(tab.ruta,location.origin);
-    url.searchParams.set('sub','1');
-    if(params.has('_v'))url.searchParams.set('_v',params.get('_v'));
-    if(location.hostname==='localhost' && params.get('demo')==='1')url.searchParams.set('demo','1');
-    iframe.title=tab.texto+' · Suscripciones';iframe.src=url.pathname+url.search;panel.append(iframe);
-   }
-   if(foco)boton.focus();
-   if(haySesion && typeof boton.scrollIntoView==='function')boton.scrollIntoView({block:'nearest',inline:'nearest'});
-  }
- }
- history.replaceState(null,'',location.pathname+location.search+'#'+id);
- try{localStorage.setItem('domma_subs_tab',id);}catch{}
-}
-for(const [i,tab] of TABS.entries()){
- const boton=document.createElement('button'),panel=document.createElement('section');
- boton.className='hub-tab';boton.type='button';boton.id='tab-'+tab.id;boton.textContent=tab.texto;
- boton.setAttribute('data-texto',tab.texto);
- boton.setAttribute('role','tab');boton.setAttribute('aria-controls','panel-'+tab.id);
- panel.id='panel-'+tab.id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',boton.id);panel.hidden=true;
- boton.addEventListener('click',()=>abrir(tab.id));
- boton.addEventListener('keydown',e=>{
-  const destino={ArrowRight:(i+1)%TABS.length,ArrowLeft:(i+TABS.length-1)%TABS.length,Home:0,End:TABS.length-1}[e.key];
-  if(destino!==undefined){e.preventDefault();abrir(TABS[destino].id,true);}
- });
- controles.set(tab.id,{boton,panel});document.getElementById('pestanas').append(boton);document.getElementById('paneles').append(panel);
-}
-document.getElementById('sesion').hidden=haySesion;
-document.getElementById('pestanas').hidden=!haySesion;
-document.getElementById('ayuda').hidden=!haySesion;
-abrir(location.hash?location.hash.slice(1):leer('domma_subs_tab')||'dia');
-window.addEventListener('hashchange',()=>abrir(location.hash.slice(1)));
-</script>
-</body>
-</html>
+if(role==='marketing')document.querySelector('.hub-hero-sub').textContent='Altas y bajas de las suscripciones.';
+const routes={dia:['Día a día','/diario?embed=1'],bajas:['Bajas: quién y por qué','/bajas-panel?embed=1'],impacto:['Impacto de la baja nueva','/impacto?embed=1'],fallos:['Fallos de pago','/retencion?embed=1'],equipo:['Equipo por semana','/marcador?embed=1']},panels=new Map([['resumen',$('resumen')]]),tabs=new Map();
+for(const id of ['resumen',...(!role||role==='admin'?['equipo']:[])]){const b=node('button',id==='resumen'?'Para decidir':'Equipo por semana','hub-tab');b.id='tab-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.addEventListener('click',()=>open(id,true));b.addEventListener('keydown',e=>{const ids=[...tabs.keys()],i=ids.indexOf(id),j={ArrowRight:(i+1)%ids.length,ArrowLeft:(i+ids.length-1)%ids.length,Home:0,End:ids.length-1}[e.key];if(j!==undefined){e.preventDefault();open(ids[j],true);}});tabs.set(id,b);$('pestanas').append(b);}
+function open(request,focus=false){const id=allowed(request,role);if(!panels.has(id)){const p=node('section',null,'detalle');p.id=id;p.tabIndex=-1;p.setAttribute('role','tabpanel');p.setAttribute('aria-label',routes[id][0]);p.append(button('← Volver al resumen',()=>open('resumen',true)));if(token){const frame=node('iframe'),url=new URL(routes[id][1],location.origin);url.searchParams.set('sub','1');if(params.has('_v'))url.searchParams.set('_v',params.get('_v'));if(location.hostname==='localhost'&&params.get('demo')==='1')url.searchParams.set('demo','1');frame.title=routes[id][0]+' · Suscripciones';frame.src=url.pathname+url.search;p.append(frame);}panels.set(id,p);$('paneles').append(p);}for(const [k,p]of panels)p.hidden=k!==id;for(const [k,b]of tabs){b.setAttribute('aria-selected',String(k===id));b.tabIndex=k===id?0:-1;}history.replaceState(null,'',location.pathname+location.search+'#'+id);if(focus)panels.get(id).focus();}
+let hoy='',ym='',data=null,previous=null,bajas=null,excluded=false;
+// Mientras una fuente carga se dice «Cargando…»; el error solo sale cuando ha fallado de verdad.
+const cargando={data:true,previous:true,bajas:true};
+let sinPermisoBajas=false;
+const falta=k=>cargando[k]?'Cargando…':k==='bajas'&&sinPermisoBajas?'Tu usuario no ve este dato':'No se ha podido cargar';
+const faltaMes=i=>falta(i===0?'data':i===1&&!cargando.data?(data?'data':'previous'):'previous');
+function line(parent,text,cls){parent.append(node('p',text,cls));}
+function bar(parent,label,texto,value,max,tono,larga){const r=node('div',null,larga?'fila larga':'fila');line(r,label);const track=node('div',null,'track'),fill=node('div',null,tono?'bar '+tono:'bar');track.setAttribute('aria-hidden','true');fill.style.width=Math.max(0,Math.min(100,value/Math.max(1,max)*100))+'%';track.append(fill);r.append(track);line(r,texto);parent.append(r);}
+function tabla(parent,cabeceras,filas){const t=node('table',null,'hub-table'),h=node('tr');cabeceras.forEach(x=>{const th=node('th',x);th.setAttribute('scope','col');h.append(th);});t.append(h);for(const [nom,...celdas]of filas){const tr=node('tr'),th=node('th',nom);th.setAttribute('scope','row');tr.append(th);for(const c of celdas){const td=node('td',c?c[0]:'sin dato');if(c?.[1])td.append(node('small',c[1]));tr.append(td);}t.append(tr);}parent.append(t);}
+function card(title,decision,links,ancha){const c=node('article',null,ancha?'hub-card ancha':'hub-card');c.append(node('h2',title));const content=node('div');c.append(content);if(decision)line(c,'Decidir: '+decision,'decision');const actions=node('div',null,'acciones');for(const [label,id]of links)actions.append(button(label,()=>open(id,true)));if(links.length)c.append(actions);$('preguntas').append(c);return content;}
+function render(){if(!ym)return;const ps=period(ym,hoy),a=atypical(data?.dias,ps[0]),ts=[total(data?.dias,ps[0],excluded?a?.day:0),total(previous?.dias||data?.dias_prev,ps[1]),total(previous?.dias_prev,ps[2])];$('corte').textContent='1–'+ps[0].end+' '+nombre(ym)+' · '+(ym===hoy.slice(0,7)?'comparado con los mismos días de ':'mes completo; comparado con meses completos de ')+ps.slice(1).map(p=>p.available?nombre(p.ym):'sin dato').join(' y ');$('atipico').hidden=!a;$('atipico').textContent=a?'Quitar el '+a.day+' de '+MESES[+ym.slice(5,7)-1]:'';$('atipico').setAttribute('aria-pressed',String(excluded));$('exclusion').hidden=!excluded;$('veredicto').textContent=!ts[0]?falta('data'):verdict(ts[0],ts[1],excluded?null:a);$('preguntas').replaceChildren();
+const q1=card('¿Crecemos o perdemos?','¿ponemos el esfuerzo en captar o en retener?',[['Ver día a día','dia'],['Impacto de la baja nueva','impacto']]);line(q1,ts[0]?signed(ts[0].neto)+' clientas':falta('data'),'hub-kpi');const max=Math.max(1,...ts.filter(Boolean).flatMap(t=>[t.entran,t.bajas_clientas]));ts.forEach((t,i)=>{line(q1,MESES[+ps[i].ym.slice(5,7)-1]+': '+(t?signed(t.neto)+' clientas':ps[i].available?faltaMes(i):'sin dato'),'mes');if(t){bar(q1,'Entran',num(t.entran),t.entran,max);bar(q1,'Se van',num(t.bajas_clientas),t.bajas_clientas,max,'van');}});
+const partes=node('div',null,'dos'),incoming=node('section');incoming.append(node('h3','Entran (contratos)'));const entra=(t,k)=>{if(!t)return null;const sum=t.altas_mensual+t.altas_trimestral+t.altas_otros;return [num(t[k]),pct(sum?t[k]/sum*100:0)];};if(!ts[0]&&ps[0].available)line(incoming,falta('data'));else tabla(incoming,['Plan',corto(ps[0].ym),corto(ps[1].ym)],[['Mensual','altas_mensual'],['Trimestral','altas_trimestral'],['Otros','altas_otros']].map(([n,k])=>[n,entra(ts[0],k),entra(ts[1],k)]));partes.append(incoming);
+const outgoing=node('section');outgoing.append(node('h3','Se van: de cada 100 suscripciones'));if(!bajas)line(outgoing,falta('bajas'));else if(bajas.plan_12_semanas!==true)line(outgoing,'Dato en corrección: faltan las trimestrales nuevas');else{const cols=ps.slice(0,2).map(p=>{const m=bajas.meses.find(m=>m.mes===p.ym);return corto(p.ym)+(m?.parcial?' · en curso, hasta el día '+Number(String(m.hasta).slice(8,10)):'');}),sale=(p,k)=>{const r=p.available?planRows(bajas,p.ym).find(r=>r.clave===k):null;return r?[pct(r.pct),num(r.n)+' de '+num(r.base)]:null;};tabla(outgoing,['Plan',...cols],[['Mensual','Cada 4 semanas'],['Trimestral','Cada 3 meses']].map(([n,k])=>[n,...ps.slice(0,2).map(p=>sale(p,k))]));line(outgoing,'La trimestral se cobra cada 12 semanas: sus bajas llegan más tarde.','hub-note');}partes.append(outgoing);
+const q2=card('¿Se quedan las nuevas?','¿qué cambiamos en el primer mes?',[['Ver bajas','bajas']]),cs=cohorts(bajas),last=cs.at(-1);if(!bajas)line(q2,falta('bajas'));else if(!last)line(q2,'sin dato');else{line(q2,pct(last.pct)+' se va antes de 35 días','hub-kpi');line(q2,'Altas de '+last.clave.toLowerCase()+': '+num(last.n)+' de '+num(last.base));for(const r of cs)bar(q2,r.clave,pct(r.pct),r.pct,Math.max(...cs.map(c=>c.pct)));}line(q2,'No depende del mes elegido: necesita 35 días para medirse.','hub-note');
+card('Mensual y trimestral','',[],true).append(partes);
+const q3=card('¿Por qué se van?','¿qué motivo atacamos primero?',[['Ver bajas','bajas']]);line(q3,'Suscripciones cuya baja pidió la clienta.','hub-note');if(!bajas)line(q3,falta('bajas'));else{const r=reasons(bajas,ym);if(!r.total)line(q3,'sin dato');else{line(q3,r.top[0]?.clave||'Sin motivo claro','hub-kpi texto');const show=(parent,item)=>line(parent,item.clave+': '+num(item.n)+' · '+pct(item.n/r.total*100));r.top.forEach(x=>bar(q3,x.clave,num(x.n)+' · '+pct(x.n/r.total*100),x.n,r.top[0].n,'',true));line(q3,'Sin explicar: '+num(r.unknown)+' de '+num(r.total));const d=node('details');d.append(node('summary','El resto de motivos'));r.rest.forEach(x=>show(d,x));q3.append(d);}}
+if(role!=='marketing'){const q4=card('¿Recuperamos los cobros fallidos?','¿hace falta más seguimiento?',[['Ver fallos de pago','fallos']]);line(q4,ts[0]?num(ts[0].recuperadas_eur)+' €':falta('data'),'hub-kpi');ts.forEach((t,i)=>line(q4,nombre(ps[i].ym)+': '+(t?num(t.recuperadas)+' cobros'+(i?' · '+num(t.recuperadas_eur)+' €':''):ps[i].available?faltaMes(i):'sin dato')));if(ym===hoy.slice(0,7)&&data?.fallos!=null)line(q4,'Abiertos ahora: '+num(data.fallos.abiertos));}}
+async function request(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});if(r.status===401||r.status===403){const e=new Error('session');e.status=r.status;throw e;}if(!r.ok)throw Error('load');return r.json();}
+function session(){ $('sesion').hidden=false;$('sesion').textContent='Tu sesión ha caducado o no tienes permiso. Entra desde el Data Hub.';}
+const diario=m=>request('https://domma-bajas.cristina-ed1.workers.dev/api/dashboard/diario',m?{ym:m}:{});
+async function load(m,initial=false){const v=gate.next();excluded=false;data=null;previous=null;cargando.data=cargando.previous=true;if(m){ym=m;render();}try{const d=await diario(m);if(!gate.is(v))return;hoy=d.hoy;if(initial){ym=defaultMonth(hoy);$('mes').replaceChildren();for(let x=hoy.slice(0,7);x>='2026-08';x=shift(x,-1)){const o=node('option',nombre(x));o.value=x;$('mes').append(o);}$('mes').value=ym;if(d.ym!==ym){load(ym);return;}}data=d;cargando.data=false;render();}catch(e){if(!gate.is(v))return;cargando.data=false;if(e.message==='session')session();if(initial){hoy=new Date().toISOString().slice(0,10);ym=defaultMonth(hoy);$('mes').replaceChildren();for(let x=hoy.slice(0,7);x>='2026-08';x=shift(x,-1)){const o=node('option',nombre(x));o.value=x;$('mes').append(o);}$('mes').value=ym;}render();}if(!gate.is(v))return;const prev=shift(ym,-1);if(prev<'2026-08')return;try{const d=await diario(prev);if(!gate.is(v))return;previous=d;cargando.previous=false;render();}catch(e){if(!gate.is(v))return;cargando.previous=false;if(e.message==='session')session();render();}}
+$('mes').addEventListener('change',()=>load($('mes').value));$('atipico').addEventListener('click',()=>{excluded=!excluded;render();});
+open(location.hash.slice(1));window.addEventListener('hashchange',()=>open(location.hash.slice(1),true));
+if(!token){$('sesion').hidden=false;$('resumen').hidden=true;$('pestanas').hidden=true;}else{load(undefined,true);request('https://domma-analytics-api.cristina-ed1.workers.dev/api/admin/subs/bajas-panel').then(b=>{bajas=b;cargando.bajas=false;render();}).catch(e=>{cargando.bajas=false;if(e.status===403)sinPermisoBajas=true;else if(e.message==='session')session();render();});}
+</script></body></html>
