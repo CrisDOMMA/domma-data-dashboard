@@ -1011,5 +1011,66 @@ bloque('BAJAS TEMPRANAS — cuidado después de cancelar');
   }
 }
 
+// Encuestas: ejecutar el formulario real con tarjetas y controles simulados.
+{
+ const inferir=new Function(extraer('function tipoEncuesta(')+';return tipoEncuesta;')();
+ const casos=[
+  [null,''],[{},''],[{tipo:'compra',n_pedidos:12},'nueva'],[{tipo:'bienvenida',n_pedidos:6},'nueva'],
+  [{esCompra:true},'nueva'],[{esBienvenida:true},'nueva'],
+  [{pedidos:1},'nueva'],[{pedidos:2},'nueva'],[{pedidos:3},'experiencia'],
+  [{n_pedidos:'2'},'nueva'],[{n_pedidos:8},'experiencia'],[{previos:3},''],
+  [{pedidos:0},''],[{pedidos:null},''],[{pedidos:''},''],[{pedidos:-1},''],[{pedidos:1.5},''],[{pedidos:true},'']
+ ];
+ for(const [c,esperado] of casos) t('encuesta: preselección '+JSON.stringify(c),inferir(c)===esperado);
+ const ejecutar=new Function('VIS','document','fetch','navigator',`
+  const yo=()=>({nombre:'Carme',email:''}),nid=x=>x||'',API_ATC='',token='local';
+  ${linea('const MENSAJE_ENCUESTA=')}
+  ${linea('const MENSAJES_ENCUESTA=')}
+  ${extraer('function tipoEncuesta(')}
+  ${extraer('function encuestaUI(')}
+  return encuestaUI;`);
+ for(const tarjeta of [null,{pedidos:1},{pedidos:4},{tipo:'compra',n_pedidos:10}]){
+  let enviado;
+  const boton={},nodos={encuestaPanel:{showModal(){}},encuestaForm:{},encuestaEstado:{},encuestaTexto:{}};
+  const ui=ejecutar([tarjeta],{getElementById:id=>nodos[id]},async(u,o)=>{enviado=JSON.parse(o.body);return {ok:true,json:async()=>({url:'https://ejemplo.test'})};},{clipboard:{writeText:async()=>{}}});
+  ui(tarjeta===null?null:0);
+  const html=nodos.encuestaPanel.innerHTML;
+  t('encuesta: selector obligatorio '+JSON.stringify(tarjeta),/name="tipo" required/.test(html));
+  const seleccionado=html.match(/value="(nueva|experiencia)" selected/);
+  t('encuesta: formulario preseleccionado '+JSON.stringify(tarjeta),(seleccionado?.[1]||'')===inferir(tarjeta));
+  for(const tipo of ['', 'nueva','experiencia']){
+   enviado=null;
+   await nodos.encuestaForm.onsubmit({preventDefault(){},currentTarget:{querySelector:()=>boton,elements:{persona:{value:'carme'},canal:{value:'email'},tipo:{value:tipo}}}});
+   t('encuesta: elección obligatoria y modificable '+JSON.stringify(tarjeta)+' '+tipo,tipo?enviado?.tipo===tipo:enviado===null);
+  }
+ }
+}
+
+// Textos aprobados: cada tipo y canal usa su mensaje; NULL conserva el anterior.
+{
+ const mensajes=new Function(`${linea('const MENSAJE_ENCUESTA=')}
+${linea('const MENSAJES_ENCUESTA=')}
+return {antigua:MENSAJE_ENCUESTA,...MENSAJES_ENCUESTA};`)();
+ t('encuesta: texto antiguo intacto',mensajes.antigua==='Hola, soy {firma}, de DOMMA. {gracias}. ¿Te he ayudado? Contéstame del 1 al 5 aquí, es un clic: {enlace}');
+ t('encuesta: texto nueva aprobado',mensajes.nueva==='Hola, soy {firma}, de DOMMA. {gracias}. Me gustaría saber si te he ayudado con tus dudas. Es una sola pregunta: {enlace}');
+ t('encuesta: texto experiencia aprobado',mensajes.experiencia==='Hola, soy {firma}, de DOMMA. Gracias por confiar en nosotras todo este tiempo. Me gustaría saber cómo te has sentido. Contéstame aquí, es un minuto: {enlace}');
+ const ejecutar=new Function('document','fetch','navigator',`
+  const VIS=[],yo=()=>({nombre:'Carme',email:''}),nid=x=>x||'',API_ATC='',token='local';
+  ${linea('const MENSAJE_ENCUESTA=')}
+  ${linea('const MENSAJES_ENCUESTA=')}
+  ${extraer('function tipoEncuesta(')}
+  ${extraer('function encuestaUI(')}
+  return encuestaUI;`);
+ for(const tipo of ['nueva','experiencia']) for(const canal of ['email','whatsapp','llamada']){
+  let copiado;
+  const nodos={encuestaPanel:{showModal(){}},encuestaForm:{},encuestaEstado:{},encuestaTexto:{}};
+  const ui=ejecutar({getElementById:id=>nodos[id]},async()=>({ok:true,json:async()=>({url:'https://ejemplo.test'})}),{clipboard:{writeText:async texto=>{copiado=texto;}}});
+  ui();
+  await nodos.encuestaForm.onsubmit({preventDefault(){},currentTarget:{querySelector:()=>({}),elements:{persona:{value:'carme'},canal:{value:canal},tipo:{value:tipo}}}});
+  const esperado=mensajes[tipo].replace('{firma}','Marta').replace('{gracias}',canal==='email'?'Gracias por escribirnos':'Gracias por hablar conmigo').replace('{enlace}','https://ejemplo.test');
+  t('encuesta: mensaje copiado y visible '+tipo+' '+canal,copiado===esperado&&nodos.encuestaTexto.value===esperado&&!nodos.encuestaTexto.hidden);
+ }
+}
+
 console.log(`\n${ok} OK · ${ko} KO${PROD ? '' : '   (añade --prod para el humo contra producción)'}`);
 process.exit(ko ? 1 : 0);

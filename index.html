@@ -108,18 +108,22 @@ body{font-size:16px;line-height:1.5}button,input{font-family:var(--font-body)}
         <div class="sb-group">Marketing y captación</div>
         <button class="sb-item" data-view="quiz" onclick="nav('quiz',this)"><span class="ic">🧬</span> Quiz</button>
       </div>
-      <div role="group" aria-label="Retención y atención">
-        <div class="sb-group">Retención y atención</div>
-        <button class="sb-item" data-view="suscripciones" onclick="nav('suscripciones',this)"><span class="ic">📅</span> Suscripciones</button>
+      <div role="group" aria-label="Atención al cliente y retención">
+        <div class="sb-group">Atención al cliente y retención</div>
+        <button class="sb-item" data-view="llamadas" onclick="nav('llamadas',this)"><span class="ic">📞</span> A quién llamo (CUPIDO)</button>
         <button class="sb-item" data-view="retencion" onclick="nav('retencion',this)"><span class="ic">💳</span> Fallos de pago</button>
-        <button class="sb-item" data-view="marcador" onclick="nav('marcador',this)"><span class="ic">🏁</span> Marcador semanal</button>
-        <button class="sb-item" data-view="luna" onclick="nav('luna',this)"><span class="ic">🌙</span> LUNA</button>
-        <button class="sb-item" data-view="llamadas" onclick="nav('llamadas',this)"><span class="ic">📞</span> A quién llamo</button>
-        <button class="sb-item" data-view="bajas" onclick="nav('bajas',this)"><span class="ic">🔄</span> Fichas y repesca</button>
       </div>
       <div role="group" aria-label="Operaciones y logística">
         <div class="sb-group">Operaciones y logística</div>
         <button class="sb-item" data-view="incidencias" onclick="nav('incidencias',this)"><span class="ic">📦</span> Incidencias</button>
+      </div>
+      <div role="group" aria-label="Analítica">
+        <div class="sb-group">Analítica</div>
+        <button class="sb-item" data-view="marcador" onclick="nav('marcador',this)"><span class="ic">🏁</span> Marcador semanal</button>
+        <button class="sb-item" data-view="suscripciones" onclick="nav('suscripciones',this)"><span class="ic">📅</span> Suscripciones</button>
+        <button class="sb-item" data-view="bajas" onclick="nav('bajas',this)"><span class="ic">🔄</span> Fichas y repesca</button>
+        <button class="sb-item" data-view="luna" onclick="nav('luna',this)"><span class="ic">🌙</span> LUNA</button>
+        <button class="sb-item" data-view="encuestas" onclick="nav('encuestas',this)"><span class="ic">📝</span> Encuestas ATC</button>
       </div>
     </nav>
     <div class="sb-spacer"></div>
@@ -139,14 +143,11 @@ body{font-size:16px;line-height:1.5}button,input{font-family:var(--font-body)}
 
 <script>
 const AUTH_API='https://domma-pro-api.cristina-ed1.workers.dev';
-// 'okrs' y 'atc' ya no tienen botón (27-dic-2026): todo está en Objetivos. Siguen abriendo con ?view= para administración.
-const VIEWS={ suscripciones:'/suscripciones?embed=1', okrs:'/okrs?embed=1', objetivos:'/objetivos?embed=1', llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
+// 'okrs' y 'atc' ya no tienen botón (27-dic-2026): los KPIs están en Objetivos. Siguen abriendo con ?view= para administración.
+const VIEWS={ encuestas:'/encuestas?embed=1', suscripciones:'/suscripciones?embed=1', okrs:'/okrs?embed=1', objetivos:'/objetivos?embed=1', llamadas:'/llamadas?embed=1', metrics:'/metrics?embed=1', quiz:'/quiz', luna:'/luna', bajas:'/bajas?embed=1', diario:'/diario?embed=1', impacto:'/impacto?embed=1', bajaspanel:'/bajas-panel?embed=1', marcador:'/marcador?embed=1', atc:'/atc?embed=1', retencion:'/retencion?embed=1', incidencias:'/incidencias?embed=1' };
 let token=localStorage.getItem('domma_analytics_token');
 
-// Pestañas permitidas por rol. 'admin' = todas. 'retencion' (equipo comercial/ayuda) = solo
-// Gestión suscripciones + Acciones retención. 'operaciones' (ayuda@/compras@) = solo
-// Incidencias. La seguridad REAL está en los workers (cada endpoint valida el rol del
-// JWT); esto es la capa de UI.
+// Accesos por rol conservados. Encuestas solo para admin; los workers validan la sesión.
 const ROLE_VIEWS = { marketing: ['objetivos','metrics','quiz','luna','suscripciones'], equipo: ['objetivos'], retencion: ['llamadas','bajas','retencion','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
 const EN_SUSCRIPCIONES={diario:'dia',bajaspanel:'bajas',impacto:'impacto',retencion:'fallos'};
 function actualizarGrupos(){

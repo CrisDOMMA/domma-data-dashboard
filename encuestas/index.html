@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Encuestas ATC</title><link rel="stylesheet" href="/hub.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--domma-bg);color:var(--domma-ink);font:18px/1.6 var(--font-body)}main{max-width:1100px;margin:auto;padding:28px}header,.filtros,.tipos{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-family:var(--font-display);font-weight:300}h2{font-size:24px;font-weight:500}button,select{font:inherit;color:inherit;background:white;border:1px solid var(--control-border);border-radius:var(--radius-pill);min-height:44px;padding:8px 18px;cursor:pointer}button[aria-pressed=true]{background:var(--domma-ink);color:white}:focus-visible{outline:3px solid var(--domma-blue);outline-offset:3px}.filtros{margin:24px 0}.filtros label{display:grid;gap:6px}.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tarjeta,section{background:white;border:1px solid var(--line);border-radius:var(--radius-card);padding:24px;margin:20px 0}.datos .tarjeta{margin:0}.dato{font-size:30px;margin:8px 0}p{margin:8px 0}.suave{font-size:16px;color:#535970}.barra{display:grid;grid-template-columns:28px 1fr 40px;gap:14px;align-items:center;margin:14px 0}.pista{height:16px;border-radius:20px;background:var(--domma-bg);overflow:hidden}.relleno{height:100%;background:var(--domma-ink)}ul{list-style:none;padding:0}li{padding:24px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.comentario{white-space:pre-wrap}.baja{background:#fff0e8;color:#87371f;border-radius:20px;padding:4px 12px}.aviso{padding:14px;background:#fff0e8}a{color:inherit}@media(max-width:700px){main{padding:18px}.datos{grid-template-columns:1fr}.tarjeta,section{padding:20px}h1{font-size:32px}}
+</style></head><body class="hub-layout"><main><header class="hub-hero"><h1>Encuestas ATC</h1><p class="hub-hero-sub">Lo que nos dicen las clientas.</p></header><div class="hub-header-context"><button id="descargar">Descargar CSV</button></div>
+<div class="filtros"><div class="tipos" id="tipos" role="group" aria-label="Tipo de encuesta"></div><label>Quién atendió<select id="persona"><option value="todas">Todas</option><option value="carme">Carme</option><option value="martina">Martina</option><option value="valentina">Valentina</option></select></label><label>Periodo<select id="periodo"><option value="mes">Este mes</option><option value="tres">Últimos 3 meses</option><option value="todo" selected>Todo</option></select></label></div>
+<p class="suave">Periodo por creación del enlace · hora de Madrid</p><p id="estado" role="status" aria-live="polite">Cargando encuestas…</p><div id="app" aria-busy="true"></div></main>
+<script>
+const API='https://domma-atc.cristina-ed1.workers.dev';
+const demo=location.hostname==='localhost'&&new URLSearchParams(location.search).get('demo')==='1';
+const tipos=[['todas','Todas'],['nueva','Nuevas'],['experiencia','Con experiencia'],['anterior','Anteriores']];
+const nombres={carme:'Carme',martina:'Martina',valentina:'Valentina'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nombreTipo=t=>tipos.find(([id])=>id===(t??'anterior'))?.[1]||'Anteriores';
+const fechaMadrid=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
+const fecha=d=>new Date(d).toLocaleString('es-ES',{timeZone:'Europe/Madrid'});
+const ficha=ref=>typeof ref==='string'&&/^clienta:\d+$/.test(ref)?'https://admin.shopify.com/store/wearedomma/customers/'+ref.slice(8):'';
+let datos=null,tipo='todas',persona='todas',periodo='todo',visibles=20;
+function poblacion(filas,filtros,ahora=new Date()){
+ const hoy=fechaMadrid(ahora),[y,m]=hoy.split('-').map(Number);
+ const inicio=filtros.periodo==='mes'?hoy.slice(0,7)+'-01':filtros.periodo==='tres'?new Date(Date.UTC(y,m-3,1)).toISOString().slice(0,10):'';
+ return filas.filter(r=>(filtros.tipo==='todas'||(r.tipo??'anterior')===filtros.tipo)&&(filtros.persona==='todas'||r.persona===filtros.persona)&&(!inicio||(fechaMadrid(r.creada_en)>=inicio&&fechaMadrid(r.creada_en)<=hoy)));
+}
+function calcular(filas){
+ const respuestas=filas.filter(r=>r.respondida_en!=null&&Number.isInteger(r.nota)&&r.nota>=1&&r.nota<=5).sort((a,b)=>Number(b.nota<=2)-Number(a.nota<=2)||Date.parse(b.respondida_en)-Date.parse(a.respondida_en));
+ const barras=[5,4,3,2,1].map(n=>({nota:n,total:respuestas.filter(r=>r.nota===n).length}));
+ return {creadas:filas.length,respuestas,media:respuestas.length?respuestas.reduce((s,r)=>s+r.nota,0)/respuestas.length:null,bajas:respuestas.filter(r=>r.nota<=2).length,barras};
+}
+const filtradas=()=>poblacion(datos.encuestas,{tipo,persona,periodo});
+function pintar(){
+ document.getElementById('tipos').innerHTML=tipos.map(([id,n])=>`<button data-tipo="${id}" aria-pressed="${tipo===id}">${n}</button>`).join('');
+ if(!datos)return;
+ const v=calcular(filtradas());
+ document.getElementById('estado').textContent=(demo?'DEMO · datos totalmente inventados. ':'')+(v.creadas?'':'Sin datos con ese filtro.');
+ document.getElementById('app').innerHTML=`${datos.limite_alcanzado?'<p class="aviso" role="alert">Se ha alcanzado el límite de '+esc(datos.limite)+' enlaces. Cifras, respuestas y CSV parciales.</p>':''}<div class="datos"><article class="tarjeta"><h2>Nota media</h2><p class="dato">${v.media==null?'Sin respuestas':v.media.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' de 5'}</p>${v.respuestas.length<10?'<p class="suave">pocas respuestas</p>':''}</article><article class="tarjeta"><h2>Han contestado</h2><p class="dato">${v.respuestas.length} de ${v.creadas} creadas</p></article><article class="tarjeta"><h2>Notas bajas</h2><p class="dato">${v.bajas}</p><p class="suave">Notas 1 y 2</p></article></div><section><h2>Reparto de notas</h2>${v.barras.map(b=>`<div class="barra" aria-label="Nota ${b.nota}: ${b.total}"><span>${b.nota}</span><div class="pista"><div class="relleno" style="width:${v.respuestas.length?b.total/v.respuestas.length*100:0}%"></div></div><span>${b.total}</span></div>`).join('')}</section><section><h2>Respuestas</h2><ul>${v.respuestas.slice(0,visibles).map(r=>`<li><strong>${r.nota} de 5</strong> ${r.nota<=2?'<span class="baja">Nota baja</span>':''}<p class="comentario">${esc(String(r.comentario??'').trim()?r.comentario:'Sin comentario')}</p><p class="suave">${esc(nombreTipo(r.tipo))} · ${esc(fecha(r.respondida_en))} · ${esc(nombres[r.persona]||r.persona)}</p>${ficha(r.caso_ref)?`<a href="${esc(ficha(r.caso_ref))}" target="_blank" rel="noopener noreferrer">Abrir clienta</a>`:''}</li>`).join('')||'<li>Sin respuestas con ese filtro.</li>'}</ul>${v.respuestas.length>visibles?'<button id="mas">Ver más</button>':''}</section>`;
+}
+// Siempre entre comillas. Neutraliza fórmulas incluso precedidas de espacios.
+function celdaCSV(v){let s=String(v??'');if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function generarCSV(filas){const rs=calcular(filas).respuestas;if(!rs.length)return null;return '\uFEFF'+[['Fecha respuesta','Tipo','Nota','Comentario','Quién atendió','Canal','Ficha'],...rs.map(r=>[fecha(r.respondida_en),nombreTipo(r.tipo),r.nota,r.comentario,nombres[r.persona]||r.persona,r.canal,ficha(r.caso_ref)||r.caso_ref||''])].map(r=>r.map(celdaCSV).join(';')).join('\r\n')+'\r\n';}
+function descargar(){if(!datos)return;const csv=generarCSV(filtradas());if(!csv){document.getElementById('estado').textContent='Sin respuestas para descargar con ese filtro.';return;}const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='encuestas-atc-'+fechaMadrid(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function cambiar(){visibles=20;pintar();}
+document.getElementById('tipos').onclick=e=>{if(e.target.dataset.tipo){tipo=e.target.dataset.tipo;cambiar();}};
+document.getElementById('persona').onchange=e=>{persona=e.target.value;cambiar();};
+document.getElementById('periodo').onchange=e=>{periodo=e.target.value;cambiar();};
+document.getElementById('app').onclick=e=>{if(e.target.id==='mas'){visibles+=20;pintar();}};
+document.getElementById('descargar').onclick=descargar;
+async function cargar(){
+ const estado=document.getElementById('estado'),app=document.getElementById('app');
+ try{
+ let token='';try{token=localStorage.getItem('domma_analytics_token')||'';}catch{}
+ if(!demo&&!token){estado.innerHTML='Sin sesión. Entra desde el <a href="/">Data Hub</a>.';return;}
+ const r=await fetch(demo?'http://localhost:8787/encuestas-demo.json':API+'/api/atc/encuestas',demo?{}:{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}'});
+ if([401,403].includes(r.status)){estado.innerHTML='Sin sesión o sin permiso. Entra desde el <a href="/">Data Hub</a>.';return;}
+ if(!r.ok)throw Error();const d=await r.json();if(!d.ok||!Array.isArray(d.encuestas))throw Error();datos=d;pintar();
+ }catch{estado.textContent='No se han podido cargar las encuestas. Recarga para reintentar.';}finally{app.setAttribute('aria-busy','false');}
+}
+pintar();cargar();
+</script></body></html>
