@@ -93,7 +93,7 @@ function render(){
  document.getElementById('lead').textContent=`Appstle marca ${fmt(s.total)} contratos cancelados. De ellos, ${fmt(s.reales)} son bajas reales: el ${pct(s.tasa)} de las suscripciones vivas a día 1 (activas o en pausa).`;
  const tiles=document.getElementById('tiles');tiles.replaceChildren();
  const net=s.altas==null||s.reales==null?null:s.altas-s.reales,prevNet=p.altas==null||p.reales==null?null:p.altas-p.reales;
- for(const [label,v,before,rate,sign] of [['Bajas reales',s.reales,p.reales,false,false],['Tasa',s.tasa,p.tasa,true,false],['Altas del mes',s.altas,p.altas,false,false],['Neto: altas − bajas',net,prevNet,false,true]]){
+ for(const [label,v,before,rate,sign] of [['Bajas reales',s.reales,p.reales,false,false],['Tasa',s.tasa,p.tasa,true,false],['Altas del mes',s.altas,p.altas,false,false],['Neto en contratos, no en clientas',net,prevNet,false,true]]){
   const card=node('div','card');card.append(node('div','big',rate?pct(v):sign?signed(v):fmt(v)),node('div','',label));
   const difference=v==null||before==null?null:Math.round((v-before)*10)/10;
   card.append(node('div','delta',difference==null?'Sin comparación anterior':signed(difference)+(rate?' puntos':'')+' que en '+prev.label.split(' ')[0].toLowerCase()+(D.meses[index].parcial?' · mes en curso':'')));tiles.append(card);

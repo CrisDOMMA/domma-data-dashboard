@@ -100,9 +100,14 @@ for(const [role,ids,first] of [['admin',['resumen','porque','fallos','clientas',
 {
  for(const role of ['admin','marketing','operaciones']){
   const f=fixture(role);const d=diary('2026-12');d.fallos={abiertos:17};f.pending[0].reply(d);f.pending[1].reply({rows:[],meses:[]});await flush();
-  const rendered=text(f.get('preguntas'));assert.equal(rendered.includes('Cobros recuperados'),role==='admin');assert.equal(rendered.includes('Fallos abiertos ahora'),role==='admin');
-  if(role==='admin'){const kpis=f.get('preguntas').children[0];assert.equal(kpis.children.length,4);kpis.children[3].events.click();assert.equal(f.location.hash,'#fallos');f.run("ym='2026-11';render()");assert.doesNotMatch(text(f.get('preguntas')),/Fallos abiertos ahora/);f.run("ym='2026-12';data.fallos=null;render()");assert.doesNotMatch(text(f.get('preguntas')),/Fallos abiertos ahora/);}
+  const rendered=text(f.get('preguntas'));assert.equal(rendered.includes('Cobros recuperados'),role==='admin');assert.equal(rendered.includes('Fallos de pago esta mañana'),role==='admin');
+  if(role==='admin'){const kpis=f.get('preguntas').children[0];assert.equal(kpis.children.length,4);kpis.children[3].events.click();assert.equal(f.location.hash,'#fallos');f.run("ym='2026-11';render()");assert.doesNotMatch(text(f.get('preguntas')),/Fallos de pago esta mañana/);f.run("ym='2026-12';data.fallos=null;render()");assert.doesNotMatch(text(f.get('preguntas')),/Fallos abiertos ahora/);}
  }
  ok++;console.log('  ✅ KPIs por rol, fallos solo actuales y botón completo');
+}
+{
+ // El atributo hidden no basta: .tab lleva display:flex y lo pisaba (visto en la web el 30-dic).
+ assert.match(fs.readFileSync(new URL('../bajas/index.html',import.meta.url),'utf8'),/\.tab\[hidden\]\{display:none\}/);
+ console.log('  ✅ las pestañas ocultas de Fichas no se ven');ok++;
 }
 console.log(`\n${ok} OK · 0 KO (incluye integración y vistas de bajas)`);
