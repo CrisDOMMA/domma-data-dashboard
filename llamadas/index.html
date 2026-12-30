@@ -395,6 +395,10 @@ const CATALOGO={
   // 🔎 Calidad (19/11/2026): clienta que YA se dio de baja por un fallo nuestro. La llamada es
   // para entender qué pasó, no para venderle nada. El resultado dice qué falló; la nota, cómo.
   // Ninguno cancela ni toca Appstle (ya está de baja). Quién sale del cubo: `calidadCerrada()`.
+  temprana_hablado:       {l:'Baja temprana · hablamos', b:'💬 Hablamos', tone:'green', term:1},
+  temprana_vuelve:        {l:'Baja temprana · quiere volver', b:'💚 Quiere volver', tone:'green', term:1},
+  temprana_no_quiere:     {l:'Baja temprana · no quiere que la llamemos', b:'🙅 No quiere que la llamemos', tone:'amber', term:1},
+  temprana_no_contesta:   {l:'Baja temprana · no contesta', b:'📵 No contesta', tone:'amber', term:1},
   calidad_envio:          {l:'Calidad · problema con el envío',     b:'📦 Problema con el envío',      tone:'amber', term:1},
   calidad_cobro:          {l:'Calidad · problema con el cobro',     b:'💳 Problema con el cobro',      tone:'amber', term:1},
   calidad_suscripcion:    {l:'Calidad · no entendía la suscripción', b:'❓ No entendía la suscripción', tone:'amber', term:1},
@@ -440,6 +444,7 @@ let ASES_ERROR="";
 let COACH=[];
 let COACH_ERROR="";
 let COMPRA=[]; // 24/11/2026 · Cristina tras el feedback de Carme: compra suelta, lista compartida.
+let TEMPRANAS=[]; // 🌱 Lista compartida de cuidado tras la baja.
 let CALID=[];   // 🔎 llamadas de calidad (19/11/2026)
 const BIENV_MAX_INTENTOS=2;   // «no contesta» dos veces → no se insiste (igual que el worker)
 // De quién es la lista que se está viendo: '__mias__' | '' (todas) | nombre | '__libre__'.
@@ -460,7 +465,7 @@ const SECCIONES={
   // (siempre primero, con su reloj), alertas de LUNA, derivadas y bajas pendientes; cada tarjeta
   // dice su motivo. Lo que no es trabajo del día va a «🗂 Historial» (con sus propios botones).
   compra:{def:'compra', chips:[['compra','Por llamar'],['compra_hechas','Ya llamadas']]},
-  otros:{def:'irse', chips:[['irse','🚪 Quieren irse'],['calidad','🔎 Fallo nuestro (calidad)'],['agendadas','📅 Recontactos de hoy'],['gestionadas','🗂 Historial']]},
+  otros:{def:'irse', chips:[['irse','🚪 Quieren irse'],['calidad','🔎 Fallo nuestro (calidad)'],['tempranas','🌱 Bajas tempranas'],['agendadas','📅 Recontactos de hoy'],['gestionadas','🗂 Historial']]},
 };
 let seccion = localStorage.getItem('domma_seccion') || '';
 // Botones del historial de «Bajas por cerrar»: solo se ven al entrar en él.
@@ -549,7 +554,7 @@ function botonesAsignacion(c,i){
   // (petición Cristina 23/09 — las derivadas también se las reparten entre ellas).
   // Sólo se excluyen las tarjetas de sólo consulta del registro del formulario y las
   // que no tienen contrato ni identificador de asesoría con el que identificar el caso.
-  if(c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || !(c.tipo==='asesoria'?c.asesoria_id:nid(c.contract_id))) return '';   // bienvenidas: lista compartida, sin reparto
+  if(c.tipo==='coach' || c.tipo==='compra' || c.esCompra || c.registro || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || c.temprana || c.esTemprana || !(c.tipo==='asesoria'?c.asesoria_id:nid(c.contract_id))) return '';   // bienvenidas: lista compartida, sin reparto
   const dueno=duenoDe(c);
   const opts=EQUIPO.filter(p=>p.nombre!==dueno).map(p=>`<option value="${esc(p.nombre)}">↪ Pasar a ${esc(p.nombre)}</option>`).join('');
   const coger=dueno?'':`<button class="b b-coger" onclick="asignar(${i},'${esc(agActual())}')" title="Este caso pasa a ser tuyo">🙋 Coger</button>`;
@@ -588,7 +593,7 @@ function arrancar(){
   cargar();
 }
 
-const labelMotivo=m=>({gate_2pedidos:'Baja · menos de 2 pedidos',min_2_pedidos:'Baja · menos de 2 pedidos',min_permanencia:'Baja · aún sin permanencia',fallo_pago:'Fallo de pago',motivo_medico:'🩺 Baja médica · NO cancelada',salud:'🩺 Le sienta mal',incompatible:'🩺 Incompatible con su medicación',coach:'Derivada a Carme',servicio:'Problema con envío o cobro',duplicado:'Planes duplicados',sabor:'Sabor o formato',constancia:'Se le olvida tomarlo'}[m]||m||'—');
+const labelMotivo=m=>({economico:'Motivo económico',no_gusta:'No le gusta',medicacion:'Incompatible medicación',direccion:'Cambio de dirección',descanso:'Quiere descansar una temporada',precio:'Precio',acumulo:'Acumulo producto',puntual:'Solo lo quería puntual',resuelto:'Ya resuelto, no lo necesito',resultados:'No noté resultados',no_sabia:'No sabía que era una suscripción',otro:'Otro motivo',gate_2pedidos:'Baja · menos de 2 pedidos',min_2_pedidos:'Baja · menos de 2 pedidos',min_permanencia:'Baja · aún sin permanencia',fallo_pago:'Fallo de pago',motivo_medico:'🩺 Baja médica · NO cancelada',salud:'🩺 Le sienta mal',incompatible:'🩺 Incompatible con su medicación',coach:'Derivada a Carme',servicio:'Problema con envío o cobro',duplicado:'Planes duplicados',sabor:'Sabor o formato',constancia:'Se le olvida tomarlo'}[m]||m||'—');
 // ── Casos médicos: el reloj de las 72h ────────────────────────────────────────────────
 // Una baja por `salud` (le sienta mal) o `incompatible` (choca con su medicación) ya no se
 // auto-cancela (cambio 22/10). Le prometemos llamarla en menos de 72h y su plan sigue vivo
@@ -662,9 +667,9 @@ async function cargar(automatico=false){
   };
   try{
   const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-  let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={}, ase={};
+  let bajas={}, hoyFallos={}, gest={}, toq={}, sen={}, bie={}, cal={}, com={}, coa={}, ase={}, tem={};
   try{
-    const [rb,rf,rg,rt,rs,rw,rq,rc,rases,rcoach]=await Promise.all([
+    const [rb,rf,rg,rt,rs,rw,rq,rc,rases,rcoach,rtem]=await Promise.all([
       fetch(API_BAJAS+'/api/dashboard',{method:'POST',headers:H,body:JSON.stringify({incluir_test:false})}).then(r=>r.json()),
       pedirFallos().catch(()=>({})),   // fallos ACTIVOS reales de Appstle (sin el bug de fechas de /failures-since)
       fetch(API_BAJAS+'/api/dashboard/gestiones',{method:'POST',headers:H,body:JSON.stringify({limit:500})}).then(r=>r.json()),
@@ -679,8 +684,9 @@ async function cargar(automatico=false){
       fetch(API_BAJAS+'/api/dashboard/compra-unica',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
       fetch(API_BAJAS+'/api/dashboard/asesorias',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
       fetch(API_BAJAS+'/api/dashboard/coach',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
+      fetch(API_BAJAS+'/api/dashboard/tempranas',{method:'POST',headers:H,body:'{}'}).then(r=>r.json()).catch(()=>({})),
     ]);
-    bajas=rb||{}; hoyFallos=rf||{}; gest=rg||{}; toq=rt||{}; sen=rs||{}; bie=rw||{}; cal=rq||{}; com=rc||{}; coa=rcoach||{}; ase=rases||{};
+    bajas=rb||{}; hoyFallos=rf||{}; gest=rg||{}; toq=rt||{}; sen=rs||{}; bie=rw||{}; cal=rq||{}; com=rc||{}; coa=rcoach||{}; ase=rases||{}; tem=rtem||{};
     ASES_ERROR=!ase.ok?'No se pudieron cargar las asesorías.':ase.aviso==='luna_no_disponible'?'LUNA no está disponible.':'';
     ASES=(ase.asesorias||[]).map(c=>({...c,tipo:'asesoria',asesoria_id:String(c.id),phone:c.telefono,fecha:diaCoach(c.created_at),why:c.motivo,nombre:c.nombre||c.email||c.telefono,customer_id:String(c.customer_id||'').replace(/[^0-9]/g,''),contract_id:String(c.contract_id||'').replace(/[^0-9]/g,'')}));
     COACH_ERROR=!coa.ok?"No se pudo cargar la agenda COACH.":coa.refresco?.ok===false?"No se pudo actualizar la agenda; se muestran las citas guardadas.":"";
@@ -874,10 +880,16 @@ async function cargar(automatico=false){
           +(q.intentos?' · 📵 no contestó':''),
     }));
   }
+  TEMPRANAS=((tem&&tem.casos)||[]).map(q=>({...q,
+    tipo:'temprana', temprana:true, phone:q.telefono,
+    fecha:String(q.fecha_baja||'').slice(0,10), alta:String(q.fecha_baja||'').slice(0,10),
+    motivoTxt:(q.motivos||[q.motivo]).map(labelMotivo).join(' · '),
+    prox2:q.proxima_llamada||'', why:`Se dio de baja el ${fechaCorta(q.fecha_baja)}`+(q.intentos?' · 📵 no contestó':''),
+  }));
   // 24/11/2026 · Cristina tras el feedback de Carme: otra llamada pendiente manda;
   // no llamar dos veces a la misma mujer desde listas distintas.
   {
-    const otras=[...LISTA,...SENALES,...BIENV,...CALID];
+    const otras=[...LISTA,...SENALES,...BIENV,...CALID,...TEMPRANAS];
     const ids=new Set(otras.map(c=>nid(c.customer_id)).filter(Boolean));
     const emails=new Set(otras.map(c=>(c.email||'').trim().toLowerCase()).filter(Boolean));
     const vistas=new Set();
@@ -895,7 +907,7 @@ async function cargar(automatico=false){
   // calidad, compra única); GALL conserva su ventana reciente. 02/12/2026 · caso Carme: una
   // alerta retenida el 23/11 volvía porque las alertas no pedían su historial.
   try {
-    const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...COMPRA];
+    const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...TEMPRANAS, ...COMPRA];
     const contract_ids=[...new Set(casos.map(c=>nid(c.contract_id)).filter(Boolean))];
     const customer_ids=[...new Set(casos.map(c=>nid(c.customer_id)).filter(Boolean))];
     if(contract_ids.length || customer_ids.length){
@@ -943,6 +955,7 @@ function renderDiferidoSiToca(){ if(RENDER_DIFERIDO) setTimeout(renderSeguro, 50
 
 async function enriquecerTelefonos(){
   // Cubre pendientes (LISTA) Y el registro del formulario (REGISTRO: búsqueda/Canceladas),
+  // Tempranas obtiene el teléfono en el servidor antes del veto de LUNA; no rellenarlo aquí.
   // en lotes de 80 HASTA AGOTAR (antes solo se pedía el primer lote → ~20 tarjetas se
   // quedaban sin teléfono aunque Shopify sí lo tenía — bug reportado por Carme 07/08).
   const sinTel = c => !String(c.phone||'').replace(/\D/g,'') && c.email;
@@ -1020,7 +1033,7 @@ function yaSalvada(caso){
   const desde=String(caso.first_seen||caso.fecha||'').slice(0,10);
   // 27/11/2026 (Carme, María Isabel): en bajas/derivadas/alertas, una llamada de fallo de pago,
   // bienvenida, calidad, compra o COACH posterior no deshace la retención.
-  const OTRO=new Set(['fallo_pago','bienvenida','calidad','compra_unica','coach','asesoria']);
+  const OTRO=new Set(['fallo_pago','bienvenida','calidad','temprana','compra_unica','coach','asesoria']);
   const h=histDe(caso).filter(g=>!g.es_test&&(!desde||String(g.created_at||'').slice(0,10)>=desde)&&(caso.tipo==='fallo'||!OTRO.has(g.tipo_caso)));
   return !!h.length && SALVA.has(h[0].resultado);   // GALL viene DESC → h[0] es la última
 }
@@ -1045,6 +1058,16 @@ function calidadCerrada(c){
   const h=histDe(c).filter(g=>!g.es_test&&g.tipo_caso==='calidad'&&(!desde||String(g.created_at||'').slice(0,10)>=desde));
   if(!h.length) return false;
   if(h.some(g=>g.resultado!=='calidad_no_contesta')) return true;
+  if(h.length>=BIENV_MAX_INTENTOS) return true;
+  const g=h[0], dia=String(g.created_at||'').slice(0,10);
+  const prox=String(g.proxima_llamada||'').slice(0,10) || diaSiguienteHabil(dia);
+  return prox>hoyISO();
+}
+function tempranaCerrada(c){
+  const desde=String(c.fecha||'').slice(0,10);
+  const h=histDe(c).filter(g=>!g.es_test&&g.tipo_caso==='temprana'&&(!desde||String(g.created_at||'').slice(0,10)>=desde));
+  if(!h.length) return false;
+  if(h.some(g=>g.resultado!=='temprana_no_contesta')) return true;
   if(h.length>=BIENV_MAX_INTENTOS) return true;
   const g=h[0], dia=String(g.created_at||'').slice(0,10);
   const prox=String(g.proxima_llamada||'').slice(0,10) || diaSiguienteHabil(dia);
@@ -1103,20 +1126,20 @@ function gestionadasCards(soloContacto){
     if(g0.es_test || g0.tipo_caso==='asesoria' || g0.tipo_caso==='coach') continue;
     const key=nid(g0.contract_id)||String(g0.customer_id||'')||(g0.email||'').toLowerCase();
     if(!key||seen.has(key)) continue; seen.add(key);
-    const g=cierres[key]||g0;
+    const g=g0.tipo_caso==='temprana'?g0:(cierres[key]||g0);
     const noLoc=g.contacto==='no_localizada';
     if(soloContacto==='no_localizada' && !noLoc) continue;
     if(soloContacto==='localizada' && noLoc) continue;
     // 'bienvenida' conserva su tipo: si no, al registrar desde «Ya llamadas» (o desde el buscador)
     // salían los resultados de retención y la gestión se guardaba como 'baja' (bug 18/11/2026).
-    const t=g.tipo_caso==='fallo_pago'?'fallo':(g.tipo_caso==='baja'?'baja':(g.tipo_caso==='bienvenida'?'bienvenida':(g.tipo_caso==='calidad'?'calidad':(g.tipo_caso==='compra_unica'?'compra':'derivada'))));
+    const t=g.tipo_caso==='temprana'?'temprana':g.tipo_caso==='fallo_pago'?'fallo':(g.tipo_caso==='baja'?'baja':(g.tipo_caso==='bienvenida'?'bienvenida':(g.tipo_caso==='calidad'?'calidad':(g.tipo_caso==='compra_unica'?'compra':'derivada'))));
     const res=RES_LABEL[g.resultado]||g.resultado||'';
     // Si la fecha ya pasó no se dice «próx.»: se dice que venció. El texto de la tarjeta va
     // escapado (no admite HTML), así que el aviso tiene que estar en la palabra.
     const prox=g.proxima_llamada?(String(g.proxima_llamada).slice(0,10)<hoyISO()
       ? ` · ⚠️ venció el ${fechaCorta(g.proxima_llamada)}`
       : ` · 📅 próx. ${fechaCorta(g.proxima_llamada)}`):'';
-    out.push({tipo:t, gestionada:true, noLoc, esPagado:g.resultado==='pagado', esCobroHecho:COBRO_HECHO.has(g.resultado), esEsperaPago:g.resultado==='actualizar_pago', esPausa:g.resultado==='pausa', esSegunda:g.resultado==='segunda_llamada', esCancelada:CANCELAR.has(g.resultado), esBienvenida:g.tipo_caso==='bienvenida', esCalidad:g.tipo_caso==='calidad', esCompra:g.tipo_caso==='compra_unica', prox:g.proxima_llamada||'', gestId:g.id, nombre:g.nombre, email:g.email, phone:g.phone,
+    out.push({tipo:t, gestionada:true, noLoc, esPagado:g.resultado==='pagado', esCobroHecho:COBRO_HECHO.has(g.resultado), esEsperaPago:g.resultado==='actualizar_pago', esPausa:g.resultado==='pausa', esSegunda:g.resultado==='segunda_llamada', esCancelada:CANCELAR.has(g.resultado), esBienvenida:g.tipo_caso==='bienvenida', esCalidad:g.tipo_caso==='calidad', esTemprana:g.tipo_caso==='temprana', esCompra:g.tipo_caso==='compra_unica', prox:g.proxima_llamada||'', gestId:g.id, nombre:g.nombre, email:g.email, phone:g.phone,
       customer_id:g.customer_id, contract_id:g.contract_id, estado_contrato:g.estado_contrato, contrato_activo:g.contrato_activo, fecha:(g.created_at||'').slice(0,10),
       why:`${noLoc?'No localizada':'Localizada'}${res?' · '+res:''}${g.agente?' · '+g.agente:''} · ${fechaCorta(g.created_at)}${prox}`});
   }
@@ -1194,6 +1217,7 @@ function render(){
   const bienv = dfil(BIENV).filter(c=>!bienvenidaCerrada(c));
   const compras = dfil(COMPRA).filter(c=>!compraCerrada(c));
   const compraHechas = dfil(gestionadasCards()).filter(c=>c.esCompra);
+  const tempranas = dfil(TEMPRANAS).filter(c=>!tempranaCerrada(c));
   const calid = dfil(CALID).filter(c=>!calidadCerrada(c));   // 🔎 sin vd(): lista compartida
   // 🚪 Quieren irse = todo lo de «Bajas por cerrar» que sigue ACTIVO y pide una llamada hoy.
   // (`derivPend` ya incluye a las médicas: van una sola vez.)
@@ -1214,11 +1238,11 @@ function render(){
     fallo: vivasFallo.length + agFallo.length + porRegistrar.length,
     // Lo que de verdad sigue pidiendo una llamada. Los recontactos FUTUROS de una pausa no
     // suman: no hay nada que hacer con ellos hoy (aparecen aquí el día que tocan).
-    otros: medicas.length + vivas.filter(x=>x.tipo==='baja').length + derivPend.filter(x=>!x.medico).length + senales.length + agOtros.length + calid.length,
+    otros: medicas.length + vivas.filter(x=>x.tipo==='baja').length + derivPend.filter(x=>!x.medico).length + senales.length + agOtros.length + calid.length + tempranas.length,
   };
   // Si alguien está en «Bajas por cerrar» y se vacía, vuelve sola a su trabajo.
   if(seccion==='otros' && !nSec.otros && !busca){ seccion='fallo'; filtro='fallo'; return render(); }
-  const counts={incidencias:nSec.incidencias,asesorias:nSec.asesorias,coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
+  const counts={incidencias:nSec.incidencias,asesorias:nSec.asesorias,coach:nSec.coach,compra:compras.length, compra_hechas:compraHechas.length, todas:vivas.length+agendadas.length, medicas:medicas.length, agendadas:agendadas.length, baja:vivas.filter(x=>x.tipo==='baja').length, derivada:derivPend.length+pausasFuturas.length, fallo:vivasFallo.length, senal:senales.length, calidad:calid.length, tempranas:tempranas.length, irse:irse.length, pausasfut:pausasFuturas.length, bienvenida:bienv.length, bienv_hechas:bienvHechas.length, wacurso:waCurso.length, porregistrar:porRegistrar.length, gestionadas:contS.length, nolocal:nolS.length, porvalidar:porValidar.length, cancelada:cancel.length};
   counts.agendadas = agS.length;
   const defs=SECCIONES[seccion].chips;   // (las de «otros» incluyen ['medicas','🩺 Médicas'], con su reloj de 72 h)
   // Pestañas grandes. «Bajas por cerrar» sólo existe mientras quede algún caso vivo.
@@ -1247,6 +1271,7 @@ function render(){
       ['Quieren irse', irse.length, ''],
       ['de ellas, médicas', medicas.length, medVencidas?'alerta':''],
       ['Fallo nuestro (calidad)', calid.length, ''],
+      ['Bajas tempranas', tempranas.length, ''],
       ['Recontactos de hoy', agOtros.length, ''],
     ];
   document.getElementById('kpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
@@ -1311,7 +1336,7 @@ function render(){
     // una clienta nueva salía solo su tarjeta vieja del historial (fallo de pago) y al registrar
     // ofrecía cerrar la suscripción en vez de la bienvenida. Ahora primero las tarjetas en curso y,
     // si la clienta tiene una, se esconde su historial (mismo customer_id, email o teléfono).
-    const vivasB=[...LISTA, ...BIENV.filter(c=>!bienvenidaCerrada(c)), ...CALID, ...COMPRA, ...COACH.filter(c=>!coachCerrada(c)), ...ASES.filter(asesoriaPendiente)];   // sin filtro de fecha: buscar mira todo
+    const vivasB=[...LISTA, ...BIENV.filter(c=>!bienvenidaCerrada(c)), ...CALID, ...TEMPRANAS, ...COMPRA, ...COACH.filter(c=>!coachCerrada(c)), ...ASES.filter(asesoriaPendiente)];   // sin filtro de fecha: buscar mira todo
     const tel9=v=>String(v||'').replace(/\D/g,'').slice(-9);
     const quien=c=>[String(c.customer_id||''), (c.email||'').toLowerCase(), tel9(c.phone||c.telefono)].filter(Boolean);
     const conViva=new Set(vivasB.filter(matchB).flatMap(quien));
@@ -1322,6 +1347,7 @@ function render(){
   else if(filtro==='porregistrar'){ VIS=porRegistrar; }
   else if(filtro==='medicas'){ VIS=medicas; }
   else if(filtro==='senal'){ VIS=senales; }
+  else if(filtro==='tempranas'){ VIS=tempranas; }
   else if(filtro==='calidad'){ VIS=calid; }
   else if(filtro==='asesorias'){ VIS=ASES.filter(asesoriaCarmePendiente); }
   else if(filtro==='incidencias'){ VIS=ASES.filter(incidenciaPendiente); }
@@ -1355,7 +1381,7 @@ function render(){
     VIS = [...med, ...VIS.filter(c=>!c.medico&&c.tipo==='senal').sort(compararSenales), ...[2,3,4].flatMap(n=>VIS.filter(c=>!c.medico && nivelIrse(c)===n))];
   }
   if(filtro==='calidad') VIS = [...VIS.filter(c=>c.por!=='perfil'), ...VIS.filter(c=>c.por==='perfil')];   // el fallo nuestro, antes
-  if(filtro==='bienvenida'||filtro==='calidad') VIS = [...VIS.filter(c=>c.intentos), ...VIS.filter(c=>!c.intentos)];
+  if(filtro==='bienvenida'||filtro==='calidad'||filtro==='tempranas') VIS = [...VIS.filter(c=>c.intentos), ...VIS.filter(c=>!c.intentos)];
   // …pero un compromiso con fecha va SIEMPRE delante: te comprometiste a llamarla hoy.
   if(!busca && (filtro==='todas'||filtro==='agendadas'))
     VIS = [...VIS.filter(c=>c.prox), ...VIS.filter(c=>!c.prox)];
@@ -1370,6 +1396,7 @@ function render(){
         : 'ninguna señal sin atender 👌')
     : filtro==='irse' ? (VIS.length ? `${VIS.length} quieren irse y siguen activas${medicas.length?` — primero ${medicas.length} médica${medicas.length===1?'':'s'} (plazo de 72 h)`:''}` : 'nadie pendiente 👌')
     : filtro==='pausasfut' ? `${VIS.length} pausa${VIS.length===1?'':'s'} con fecha más adelante — salen en «Recontactos de hoy» el día que toquen`
+    : filtro==='tempranas' ? (VIS.length ? `${VIS.length} bajas tempranas — llamar para cuidarlas y entender qué pasó` : 'ninguna baja temprana pendiente 👌')
     : filtro==='calidad' ? (VIS.length ? `${VIS.length} llamada${VIS.length===1?'':'s'} de calidad — bajas ya hechas: pregunta qué pasó${VIS.some(c=>c.por==='perfil')?` · ${VIS.filter(c=>c.por==='perfil').length} con ⭐ (podrían volver)`:''}` : 'ninguna llamada de calidad pendiente 👌')
     : filtro==='incidencias' ? `${nSec.incidencias} incidencias por atender`
     : filtro==='asesorias' ? (nSec.asesorias ? `${nSec.asesorias} asesorías por atender` : 'ninguna asesoría por atender 👌')
@@ -1505,7 +1532,7 @@ function contactosDe(c){
 }
 function puntosContactos(c){
   if(c.registro) return '';   // solo consulta: el caso ya está cerrado, no aplica la pauta
-  if(c.tipo==='asesoria' || c.tipo==='coach' || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || c.tipo==='compra' || c.esCompra) return ''; // la pauta de 4 llamadas es de retención; aquí son 2 intentos y fuera
+  if(c.tipo==='asesoria' || c.tipo==='coach' || c.bienvenida || c.esBienvenida || c.calidad || c.esCalidad || c.temprana || c.esTemprana || c.tipo==='compra' || c.esCompra) return ''; // la pauta de 4 llamadas es de retención; aquí son 2 intentos y fuera
   const n=contactosDe(c), tope=n>=4;
   const dots=[0,1,2,3].map(k=>`<span class="dot${k<Math.min(n,4)?' on':''}"></span>`).join('');
   return `<span class="dots${tope?' max':''}" title="${n} llamada${n===1?'':'s'} registrada${n===1?'':'s'} con esta clienta${tope?' — pauta cumplida: decidir cierre':' — la pauta son 4'}">${dots}<b>${Math.min(n,4)} de 4</b></span>`;
@@ -1546,11 +1573,22 @@ function fichaCalidad(c){
       ? '🔎 Baja ya hecha. Llamas del departamento de calidad: pregunta qué pasó y apúntalo con sus palabras. El sistema ve que podría volver (⭐). Si ves la puerta abierta, ofrécele volver o una pausa. Si quiere volver, reactívala desde su suscripción.'
       : '🔎 Baja ya hecha por un fallo nuestro. Llamas del departamento de calidad: pide disculpas y no le ofrezcas nada. Pregunta qué pasó y apúntalo con sus palabras. Si ella quiere volver, reactívala desde su suscripción.'}</span></div>`;
 }
+// Motivo y palabras completas: la llamada busca comprender la baja, sin vender.
+function fichaTemprana(c){
+  const tile=(l,v)=>`<div class="ftile" style="${l==='MOTIVO DE BAJA'?'grid-column:1/-1;border:2px solid var(--indigo)':''}"><span>${l}</span><b style="${l==='MOTIVO DE BAJA'?'font-size:18px;font-weight:500;':''}white-space:pre-wrap;overflow-wrap:anywhere">${esc(String(v||'—'))}</b></div>`;
+  return `<div class="ficha">
+    ${tile('MOTIVO DE BAJA',c.motivoTxt||labelMotivo(c.motivo))}
+    ${tile('Submotivo',c.submotivo)}${tile('Comentario completo',c.comentario)}
+    ${tile('Pedidos en DOMMA',c.pedidos)}${tile('Producto',(c.productos||[]).join(' + '))}
+    ${tile('Fecha de baja',fechaCorta(c.fecha_baja||c.fecha))}
+    </div><div class="fbadges"><span class="chip amber">Ya se dio de baja. Llamas para cuidarla: pregunta cómo está y qué le pasó, sin vender. Si ella quiere volver, reactívala desde su suscripción.</span></div>
+    ${c.no_contactar_sin_comprobar?'<p role="alert" style="color:var(--red);font-weight:500">Sin teléfono: no se ha podido mirar si pidió no ser contactada.</p>':''}`;
+}
 // 🏷 Prioridad a la vista (19/11/2026, Cristina: «no veo las estrellas, no sé qué es más urgente»).
 // Una etiqueta grande y de color en la esquina de la tarjeta, en las listas de bajas y calidad.
 // Mismo criterio que el orden de «Quieren irse» (`nivelIrse`) y que la ⭐ (`nivelRescate`).
 function prioridad(c){
-  if(c.tipo==='asesoria' || c.tipo==='coach'||c.tipo==='compra'||c.esCompra||c.gestionada||c.registro||c.bienvenida||c.esBienvenida||c.tipo==='fallo') return '';
+  if(c.tipo==='asesoria' || c.tipo==='coach'||c.tipo==='compra'||c.esCompra||c.tipo==='temprana'||c.esTemprana||c.gestionada||c.registro||c.bienvenida||c.esBienvenida||c.tipo==='fallo') return '';
   const p=(cls,txt,tit)=>`<span class="chip prio ${cls}" title="${tit}">${txt}</span>`;
   if(c.medico) return p('red','🔴 Urgente · médica','Le prometimos llamarla en menos de 72 h y su plan sigue activo');
   if(c.tipo==='senal' && c.motivo==='no_puede_darse_de_baja') return p('red','🔴 Urgente · no puede darse de baja','Fallo nuestro: lleva días intentando irse');
@@ -1582,6 +1620,7 @@ function tarjeta(c,i){
     : c.tipo==='bienvenida'?'<span class="chip green">👋 Bienvenida</span>'
     : (c.tipo==='asesoria' || c.tipo==='coach')?`<span class="chip ${c.estado_contrato==='cancelled'?'red':'green'}">${esc(c.estado_contrato==='active'?'activa':c.estado_contrato==='cancelled'?'cancelada':c.estado_contrato==='paused'?'pausada':'sin suscripción')}</span>`
     : c.tipo==='compra'?'<span class="chip amber">🛒 Compra única</span>'
+    : c.tipo==='temprana'?'<span class="chip green">🌱 Bajas tempranas</span>'
     : c.tipo==='calidad'?'<span class="chip amber">🔎 Calidad</span>'
     : c.tipo==='fallo'?'<span class="chip red">Fallo de pago</span>':c.tipo==='derivada'?'<span class="chip amber">Derivada</span>':'<span class="chip amber">Baja</span>';
   const nombre = c.sin_compra && c.nombre_whatsapp? `${esc(c.nombre_whatsapp)} <small>(nombre de WhatsApp)</small>` : c.nombre? (c.contract_id?`<a href="#" onclick="verSub('${esc(c.customer_id)}','${esc(c.contract_id)}');return false">${esc(c.nombre)}</a>`:esc(c.nombre)) : (c.email?esc(c.email):'Sin nombre');
@@ -1595,6 +1634,7 @@ function tarjeta(c,i){
       ${c.lectura?`<div class="lectura">💬 ${esc(c.lectura)}</div>`:''}
       ${c.bienvenida?fichaBienvenida(c):''}
       ${c.calidad?fichaCalidad(c):''}
+      ${c.temprana?fichaTemprana(c):''}
       ${c.compra?fichaCompra(c):''}
       <div class="cmeta-row"><span class="cmeta">${meta}</span>${insigniaDueno(c)}${nHist?`<a class="histlink" href="#" data-n="${nHist}" onclick="toggleHist(${i},this);return false">Ver historial · ${nHist}</a>`:''}</div>
       <div class="hist" id="hist${i}" hidden>${histInner(c,i)}</div>
@@ -1602,7 +1642,7 @@ function tarjeta(c,i){
         ${tel?`<button class="b b-call" onclick="llamar('${esc(tel)}',this)">📞 Llamar</button>`:`<span class="b b-call dis" title="No tenemos su teléfono">📞 Llamar</span>`}
         ${tel?`<a class="b b-wa" href="#" onclick="wati('${esc(tel)}');return false">💬 WhatsApp</a>`:`<span class="b b-wa dis" title="No tenemos su teléfono">💬 WhatsApp</span>`}
         ${c.email?`<a class="b b-email" href="mailto:${esc(c.email)}">✉️ Email</a>`:`<span class="b b-email dis" title="No tenemos su email">✉️ Email</span>`}
-        ${((c.bienvenida||c.calidad)&&nid(c.contract_id))?`<button class="b b-email" onclick="verSub('${esc(c.customer_id)}','${esc(c.contract_id)}')" title="Abre su suscripción en Appstle">🔎 Ver suscripción</button>`:''}
+        ${((c.bienvenida||c.calidad||c.temprana)&&nid(c.contract_id))?`<button class="b b-email" onclick="verSub('${esc(c.customer_id)}','${esc(c.contract_id)}')" title="Abre su suscripción en Appstle">🔎 Ver suscripción</button>`:''}
         ${(c.esCobroHecho&&c.gestId)?`<button class="b b-validar" onclick="marcarPagado(${i},'${esc(String(c.gestId))}',this)" title="Validar que el cobro se ha realizado">✓ Marcar pagado</button>`:''}
         ${histDe(c).some(g=>g.contacto==='localizada')?`<button class="b b-email" onclick="encuestaUI(${i})">Copiar encuesta</button>`:''}
         ${botonesAsignacion(c,i)}
@@ -1657,6 +1697,9 @@ function paso2(i,contacto,btn,pre){
     // No contesta → se propone la 2ª llamada para el siguiente día laborable (se puede cambiar).
     // En el 2º intento ya no hay 3ª: no se propone fecha.
     if(contacto==='no_localizada' && !editId && !caso.intentos && !caso.gestionada) pre={...(pre||{}), prox:diaSiguienteHabil(hoyISO())};
+  } else if(caso.tipo==='temprana'){
+    codigos = contacto==='no_localizada' ? ['temprana_no_contesta'] : ['temprana_hablado','temprana_vuelve','temprana_no_quiere'];
+    if(contacto==='no_localizada' && !editId && !caso.intentos && !caso.gestionada) pre={...(pre||{}), prox:diaSiguienteHabil(hoyISO())};
   } else if(caso.tipo==='calidad'){
     // 🔎 Lo que pasó, en un clic; el detalle va en la nota (obligatoria si hablasteis).
     codigos = contacto==='no_localizada' ? ['calidad_no_contesta','calidad_revisado']
@@ -1676,8 +1719,8 @@ function paso2(i,contacto,btn,pre){
   if(pre&&pre.resultado&&!codigos.includes(pre.resultado)&&CATALOGO[pre.resultado]) botones.unshift([pre.resultado, CATALOGO[pre.resultado].b||CATALOGO[pre.resultado].l, '']);
   document.getElementById('res'+i).innerHTML=
     `<div class="dgrid">${botones.map(([r,l,cls])=>`<button class="d ${cls}${pre&&pre.resultado===r?' sel':''}" onclick="seleccionar(${i},'${contacto}','${r}',this)">${l}</button>`).join('')}</div>
-     <div class="prox-row"><label class="prox-lbl">${((caso.tipo==='bienvenida'||caso.tipo==='calidad')&&contacto==='no_localizada')?'📅 2ª llamada':'📅 Próxima llamada <span>(opcional)</span>'}</label><input type="date" id="prox${i}" class="proxin" value="${pre&&pre.prox?esc(String(pre.prox).slice(0,10)):''}"></div>
-     <textarea class="nota" id="nota${i}" rows="2" placeholder="${((caso.tipo==='calidad'||caso.tipo==='compra')&&contacto==='localizada')?'Obligatorio: qué le pasó, con sus palabras':'Nota (opcional): qué dijo, próximo paso…'}">${pre&&pre.nota?esc(pre.nota):''}</textarea>
+     <div class="prox-row"><label class="prox-lbl">${((caso.tipo==='bienvenida'||caso.tipo==='calidad'||caso.tipo==='temprana')&&contacto==='no_localizada')?(caso.tipo==='temprana'&&caso.intentos?'Último intento: no se volverá a llamar':'📅 2ª llamada'):'📅 Próxima llamada <span>(opcional)</span>'}</label><input type="date" id="prox${i}" class="proxin" value="${pre&&pre.prox?esc(String(pre.prox).slice(0,10)):''}"></div>
+     <textarea class="nota" id="nota${i}" rows="2" placeholder="${((caso.tipo==='calidad'||caso.tipo==='temprana'||caso.tipo==='compra')&&contacto==='localizada')?'Obligatorio: qué le pasó, con sus palabras':'Nota (opcional): qué dijo, próximo paso…'}">${pre&&pre.nota?esc(pre.nota):''}</textarea>
      <div class="dispo-foot">
        <button class="dfbtn dguardar" id="gbtn${i}" onclick="guardar(${i})" ${pre&&pre.resultado?'':'disabled'}>✓ Guardar</button>
      </div>
@@ -1760,6 +1803,8 @@ async function guardar(i){
   // «Agendar 2ª llamada» sin fecha no es agendar: pide la fecha antes de guardar.
   // 🔎 Calidad: la llamada existe para saber QUÉ PASÓ. Sin nota no sirve de nada.
   if(caso && caso.tipo==='compra' && contacto==='localizada' && nota.length<5){ if(msg){ msg.textContent='Apunta cómo le va y qué habéis acordado.'; msg.style.color='var(--red)'; } return; }
+  if(caso && caso.tipo==='temprana' && contacto==='localizada' && resultado!=='temprana_no_quiere' && nota.length<5){ if(msg){ msg.textContent='Apunta qué le pasó, con sus palabras.'; msg.style.color='var(--red)'; } return; }
+  if(resultado==='temprana_no_contesta' && !caso.intentos && (!prox || prox<=hoyISO())){ if(msg){ msg.textContent='Pon una fecha futura para la 2ª llamada.'; msg.style.color='var(--red)'; } return; }
   if(caso && caso.tipo==='calidad' && contacto==='localizada' && resultado!=='calidad_no_quiere' && nota.length<5){ if(msg){ msg.textContent='Apunta qué le pasó, con sus palabras: es lo que necesitamos saber.'; msg.style.color='var(--red)'; } return; }
   if(resultado==='segunda_llamada' && !prox){ if(msg){ msg.textContent='Pon la fecha de la 2ª llamada (📅 Próxima llamada).'; msg.style.color='var(--red)'; } return; }
   // «Pausa» sin fecha de recontacto = aparcamiento que se acumula. La pausa lleva SIEMPRE
@@ -1799,7 +1844,7 @@ async function guardar(i){
       return;
     }
     // ── REGISTRAR una gestión nueva ──
-    const body={asesoria_id:caso.asesoria_id,coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach':caso.tipo==='fallo'?'fallo_pago':(caso.tipo==='bienvenida'?'bienvenida':(caso.tipo==='calidad'?'calidad':(caso.tipo==='compra'?'compra_unica':'baja'))), customer_id:destino.customer_id, contract_id:destino.contract_id, nombre:caso.nombre||'', email:caso.email||'', phone:caso.phone||'', contacto:caso.tipo==='asesoria'?(resultado==='asesoria_no_localizada'?'no_localizada':'localizada'):caso.tipo==='coach'?(resultado==='coach_no_localizada'?'no_localizada':'localizada'):contacto, resultado, agente:agActual(), nota, proxima_llamada:prox, solo_registro:soloRegistro};
+    const body={asesoria_id:caso.asesoria_id,coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='temprana'?'temprana':caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach':caso.tipo==='fallo'?'fallo_pago':(caso.tipo==='bienvenida'?'bienvenida':(caso.tipo==='calidad'?'calidad':(caso.tipo==='compra'?'compra_unica':'baja'))), customer_id:destino.customer_id, contract_id:destino.contract_id, nombre:caso.nombre||'', email:caso.email||'', phone:caso.phone||'', contacto:caso.tipo==='asesoria'?(resultado==='asesoria_no_localizada'?'no_localizada':'localizada'):caso.tipo==='coach'?(resultado==='coach_no_localizada'?'no_localizada':'localizada'):contacto, resultado, agente:agActual(), nota, proxima_llamada:prox, solo_registro:soloRegistro};
     const r=await fetch(API_BAJAS+'/api/dashboard/gestion',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>null);
     if(sesionCaducada(r,d)){ avisarSesion(msg, gb); return; }

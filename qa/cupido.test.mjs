@@ -66,7 +66,7 @@ const PIEZAS = [
   extraer('function casoCerrado'), extraer('function enEspera'),
   extraer('function yaRegistrada'), linea('const SALVA='), extraer('function yaSalvada'),
   extraer('function gestionadasCards'), extraer('function nivelIrse'), extraer('function compararSenales'), extraer('function prioridad'), extraer('function compraCerrada'), extraer('function fichaCompra'),
-  linea('const BIENV_MAX_INTENTOS='), extraer('function diaSiguienteHabil'), extraer('function bienvenidaCerrada'), extraer('function calidadCerrada'), linea('const MOTIVO_DIFICIL='), extraer('function nivelRescate'), extraer('function marcaRescate'),
+  linea('const BIENV_MAX_INTENTOS='), extraer('function diaSiguienteHabil'), extraer('function bienvenidaCerrada'), extraer('function calidadCerrada'), extraer('function tempranaCerrada'), linea('const MOTIVO_DIFICIL='), extraer('function nivelRescate'), extraer('function marcaRescate'),
   linea('const soloDig='), linea('const sinPre ='), extraer('const matchB='),
 ].filter(Boolean);
 
@@ -81,7 +81,7 @@ const cargar = new Function('estado', `
   let busca = '', seccion = 'fallo';
   ${PIEZAS.join('\n')}
   return { nivelIrse, compararSenales, prioridad, compraCerrada, fichaCompra, CATALOGO, TERMINAL, CIERRA, ESPERA, COBRO_HECHO, EQUIPO,
-           histDe, gestionadaHoy, casoCerrado, enEspera, yaRegistrada, yaSalvada, gestionadasCards, bienvenidaCerrada, calidadCerrada, nivelRescate, marcaRescate, diaSiguienteHabil,
+           histDe, gestionadaHoy, casoCerrado, enEspera, yaRegistrada, yaSalvada, gestionadasCards, bienvenidaCerrada, calidadCerrada, tempranaCerrada, nivelRescate, marcaRescate, diaSiguienteHabil,
            botonesAsignacion, asigDe, duenoDe, sinDueno, esMio, agActual, filtrarPorDueno,
            verDePorDefecto: () => verDe,
            conVerDe(v){ verDe = v; },
@@ -635,10 +635,10 @@ bloque('PESTAÑAS — nuevas clientas y fallos de pago; las bajas no se pierden'
   t('la barra del día es la de la pestaña, no la de toda la estación',
     /const pendientes = seccion==='incidencias' \? nSec\.incidencias : seccion==='asesorias' \? nSec\.asesorias : seccion==='coach' \? nSec\.coach : seccion==='compra' \? compras\.length : seccion==='bienvenida' \? bienv\.length : vivasSec\.length\+agS\.length\+porRegSec\.length/.test(SRC));
   t('el buscador sigue mirando TODO (no hereda la pestaña)',
-    /const vivasB=\[\.\.\.LISTA, \.\.\.BIENV\.filter\(c=>!bienvenidaCerrada\(c\)\), \.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC)
+    /const vivasB=\[\.\.\.LISTA, \.\.\.BIENV\.filter\(c=>!bienvenidaCerrada\(c\)\), \.\.\.CALID, \.\.\.TEMPRANAS, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC)
     && /for\(const c of \[\.\.\.vivasB, \.\.\.gestionadasCards\(\), \.\.\.REGISTRO\]\)/.test(SRC));
   // 24/11/2026 · caso Olga: buscando a una clienta nueva salía solo su historial de fallo.
-  t('el buscador incluye bienvenidas y calidad', /\.\.\.BIENV\.filter/.test(SRC) && /\.\.\.CALID, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC));
+  t('el buscador incluye bienvenidas y calidad', /\.\.\.BIENV\.filter/.test(SRC) && /\.\.\.CALID, \.\.\.TEMPRANAS, \.\.\.COMPRA, \.\.\.COACH\.filter\(c=>!coachCerrada\(c\)\), \.\.\.ASES\.filter\(asesoriaPendiente\)\]/.test(SRC));
   t('si la clienta tiene tarjeta viva, su historial no sale en la búsqueda', /if\(c\.gestionada && quien\(c\)\.some\(x=>conViva\.has\(x\)\)\) continue;/.test(SRC));
 }
 
@@ -791,7 +791,7 @@ if (PROD) {
   t('coach: pestaña y tres grupos con próximos plegados', SRC.includes("coach:{def:'coach'") && SRC.includes("bloque('Hoy'") && SRC.includes("bloque('Pendientes de registrar'") && SRC.includes('<details><summary>Próximos 7 días'));
   t('coach: hora explícita Madrid', SRC.includes("timeZone:'Europe/Madrid'") && SRC.includes('horaCoach(c.inicio)'));
   t('coach: cinco resultados y cancelación real', ['coach_realizada','coach_no_localizada','coach_cancela','coach_reactiva','coach_seguimiento'].every(k=>SRC.includes(k)) && /coach_cancela:\{[^}]*cancela:1/.test(SRC));
-  t('coach: registro envía UID y tipo propios', SRC.includes("coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach'"));
+  t('coach: registro envía UID y tipo propios', SRC.includes("coach_uid:caso.coach_uid, tipo_caso:caso.tipo==='temprana'?'temprana':caso.tipo==='asesoria'?'asesoria':caso.tipo==='coach'?'coach'"));
   t('coach: historial por cita, sin mezclar retención', SRC.includes("g.coach_uid===caso.coach_uid") && SRC.includes("if(g0.es_test || g0.tipo_caso==='asesoria' || g0.tipo_caso==='coach') continue"));
 }
 // ── Resultado ─────────────────────────────────────────────────────────
@@ -808,7 +808,7 @@ API.set({GALL:[editada],GHIST:[antigua]}); API.rebuildGEST();
 t('GALL prevalece sobre la versión antigua de GHIST',API.historial().byC[antigua.contract_id].length===1 && API.historial().byC[antigua.contract_id][0]===editada);
 API.set({GHIST:[antigua,{...antigua,id:2}]}); API.rebuildGEST();
 t('empate de fecha ordena por id descendente',API.historial().byC[antigua.contract_id][0].id===2);
-t('el historial completo se pide también para alertas, bienvenidas, calidad y compra (caso Carme 02/12)',HTML.includes('const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...COMPRA];') && HTML.indexOf('const casos=[...LISTA, ...SENALES') > HTML.indexOf('COMPRA=((com&&com.casos)'));
+t('el historial completo se pide también para alertas, bienvenidas, calidad y compra (caso Carme 02/12)',HTML.includes('const casos=[...LISTA, ...SENALES, ...BIENV, ...CALID, ...TEMPRANAS, ...COMPRA];') && HTML.indexOf('const casos=[...LISTA, ...SENALES') > HTML.indexOf('COMPRA=((com&&com.casos)'));
 t('coach: «no localizada» cierra la cita (caso Carme 02/12)',/function coachCerrada\(c\)\{[^\n]*'coach_no_localizada'/.test(HTML));
 t('eliminar también retira el id de GHIST',extraer('async function borrarGestion').includes('GHIST=GHIST.filter(g=>String(g.id)!==String(gId))'));
 
@@ -926,12 +926,12 @@ bloque('REFRESCO AL VOLVER — sin perder trabajo');
   t('refresco: focus con pestaña oculta no carga',peticiones===0);
   doc.visibilityState='visible';
   a.volver();
-  t('refresco: al cumplir exactamente 60 segundos inicia cargar',peticiones===10&&a.estado().cargando);
+  t('refresco: al cumplir exactamente 60 segundos inicia cargar',peticiones===11&&a.estado().cargando);
   await a.cargar(); a.volver();
-  t('refresco: nunca dos cargas simultáneas',peticiones===10);
+  t('refresco: nunca dos cargas simultáneas',peticiones===11);
   // Rechazo real de red en el Promise.all de la función extraída.
   win.fetch=()=>Promise.reject(new Error('sin red'));
-  // La carga anterior mantiene sus diez respuestas pendientes.
+  // La carga anterior mantiene sus once respuestas pendientes.
   // Otro sandbox permite probar el fallo completo sin alterar la guarda anterior.
   const b=montar(doc,win,{now:()=>ahora},()=>{salir++;});
   await b.cargar(true);
@@ -943,6 +943,72 @@ bloque('REFRESCO AL VOLVER — sin perder trabajo');
   win.fetch=()=>Promise.reject(new Error('sin red'));
   await b.cargar();
   t('refresco: carga manual mantiene aviso de error',list.innerHTML.includes('No se pudo cargar. Recarga la página.'));
+}
+
+bloque('BAJAS TEMPRANAS — cuidado después de cancelar');
+{
+  const caso={tipo:'temprana',temprana:true,customer_id:'77',contract_id:'1',fecha:d(5)};
+  for(const resultado of ['temprana_hablado','temprana_vuelve','temprana_no_quiere']){
+    conGestiones([{tipo_caso:'temprana',resultado,created_at:d(1),customer_id:'77'}]);
+    t('tempranas: cierra '+resultado,API.tempranaCerrada(caso));
+    t('tempranas: resultado terminal sin cancelación '+resultado,API.TERMINAL.has(resultado)&&!API.CATALOGO[resultado].cancela&&!API.CATALOGO[resultado].win);
+  }
+  conGestiones([{tipo_caso:'temprana',resultado:'temprana_no_contesta',contacto:'no_localizada',created_at:d(1),proxima_llamada:d(-1)}]);
+  t('tempranas: primer intento espera fecha segunda',API.tempranaCerrada(caso));
+  conGestiones([{tipo_caso:'temprana',resultado:'temprana_no_contesta',contacto:'no_localizada',created_at:d(1),proxima_llamada:d(0)}]);
+  t('tempranas: segundo intento disponible en la fecha',!API.tempranaCerrada(caso));
+  conGestiones([1,2].map(n=>({tipo_caso:'temprana',resultado:'temprana_no_contesta',contacto:'no_localizada',created_at:d(n)})));
+  t('tempranas: dos intentos cierran',API.tempranaCerrada(caso));
+  conGestiones([{tipo_caso:'temprana',resultado:'temprana_hablado',created_at:d(7)},{tipo_caso:'temprana',resultado:'temprana_hablado',created_at:d(1),es_test:1}]);
+  t('tempranas: ignora anteriores y test',!API.tempranaCerrada(caso));
+  conGestiones([{tipo_caso:'temprana',resultado:'temprana_vuelve',created_at:d(1)},{tipo_caso:'baja',resultado:'retenida',created_at:d(2)}]);
+  t('tempranas: no deshace retención previa',API.yaSalvada({...CASO,tipo:'baja'}));
+  t('tempranas: historial conserva tipo propio ante retención antigua',API.gestionadasCards()[0].tipo==='temprana');
+  t('tempranas: sin reparto',API.botonesAsignacion(caso)==='');
+  const puntos=new Function(extraer('function puntosContactos(')+';return puntosContactos;')();
+  t('tempranas: sin pauta de cuatro',puntos(caso)==='');
+  let resHTML='';
+  const editor={dataset:{},querySelectorAll:()=>[]};
+  const panel={set innerHTML(v){resHTML=v;}};
+  const paso=new Function('VIS','document','CATALOGO',`
+    const hoyISO=()=> '${d(0)}',diaSiguienteHabil=()=> '${d(-1)}',esc=v=>String(v);
+    ${linea('const CANCELA_APPSTLE=')}
+    ${extraer('function paso2(')};return paso2;`)([caso],{getElementById:id=>id==='d0'?editor:panel},API.CATALOGO);
+  paso(0,'localizada');
+  t('tempranas: panel solo ofrece tres resultados localizados',resHTML.includes('temprana_hablado')&&resHTML.includes('temprana_vuelve')&&resHTML.includes('temprana_no_quiere')&&!resHTML.includes('temprana_no_contesta')&&!resHTML.includes("'retenida'"));
+  paso(0,'no_localizada');
+  t('tempranas: no localizada solo ofrece no contesta y propone segunda fecha',resHTML.includes('temprana_no_contesta')&&!resHTML.includes('temprana_hablado')&&resHTML.includes('📅 2ª llamada')&&resHTML.includes(d(-1)));
+
+  const ficha=new Function('esc','fechaCorta','labelMotivo',extraer('function fichaTemprana(')+';return fichaTemprana;')(v=>String(v).replaceAll('<','&lt;'),v=>v,v=>v);
+  const comentario='Mi comentario completo '.repeat(20)+'<fin>';
+  const html=ficha({...caso,motivoTxt:'Precio',submotivo:'Lo explica',comentario,pedidos:2,productos:['Deseo'],no_contactar_sin_comprobar:true});
+  t('tempranas: motivo grande y visible',html.includes('MOTIVO DE BAJA')&&html.includes('font-size:18px')&&html.includes('Precio'));
+  t('tempranas: submotivo y comentario íntegro escapados',html.includes('Lo explica')&&html.includes(comentario.replaceAll('<','&lt;')));
+  t('tempranas: aviso sin teléfono y guion sin venta',html.includes('Sin teléfono: no se ha podido mirar si pidió no ser contactada.')&&html.includes('Ya se dio de baja. Llamas para cuidarla:'));
+  t('tempranas: chip, contador y pestaña visible aunque solo queden tempranas',SRC.includes("['tempranas','🌱 Bajas tempranas']")&&SRC.includes('tempranas:tempranas.length')&&/otros: [^\n]+\+ tempranas\.length/.test(SRC));
+  t('tempranas: carga aislada',/api\/dashboard\/tempranas[^\n]+\.catch\(/.test(SRC));
+  t('tempranas: buscador, historial completo y contacto Shopify',SRC.includes('...CALID, ...TEMPRANAS, ...COMPRA')&&!extraer('async function enriquecerTelefonos').includes('...TEMPRANAS'));
+  t('tempranas: Copiar encuesta usa el historial compartido',SRC.includes("histDe(c).some(g=>g.contacto==='localizada')")&&SRC.includes('encuestaUI(${i})'));
+  const guardar=extraer('async function guardar(');
+  async function guardarTemprana(resultado,nota='',prox=''){
+    let body;
+    const contacto=resultado==='temprana_no_contesta'?'no_localizada':'localizada';
+    const nodos={d0:{dataset:{contacto,sel:resultado}},msg0:{style:{}},nota0:{value:nota},prox0:{value:prox}};
+    const fn=new Function('VIS','document','fetch',`
+      const hoyISO=()=> '${d(0)}', destinoGestion=c=>({...c,solo_registro:true});
+      const CANCELA_APPSTLE=new Set(), API_BAJAS='',token='',agActual=()=> 'QA';
+      const sesionCaducada=()=>true,avisarSesion=()=>{};
+      ${guardar};return guardar(0);`);
+    await fn([caso],{getElementById:id=>nodos[id],querySelectorAll:()=>[]},async(u,o)=>{body=JSON.parse(o.body);return {json:async()=>({ok:true})};});
+    return body;
+  }
+  t('tempranas: nota obligatoria si hablaron',!await guardarTemprana('temprana_hablado')&&!await guardarTemprana('temprana_vuelve'));
+  t('tempranas: no quiere no exige nota',(await guardarTemprana('temprana_no_quiere')).contacto==='localizada');
+  t('tempranas: no contesta exige fecha futura',!await guardarTemprana('temprana_no_contesta')&&!await guardarTemprana('temprana_no_contesta','',d(0)));
+  for(const resultado of ['temprana_hablado','temprana_vuelve','temprana_no_quiere','temprana_no_contesta']){
+    const b=await guardarTemprana(resultado,'Nos contó qué pasó',d(-1));
+    t('tempranas: POST correcto '+resultado,b?.tipo_caso==='temprana'&&b.resultado===resultado&&b.contacto===(resultado==='temprana_no_contesta'?'no_localizada':'localizada'));
+  }
 }
 
 console.log(`\n${ok} OK · ${ko} KO${PROD ? '' : '   (añade --prod para el humo contra producción)'}`);
