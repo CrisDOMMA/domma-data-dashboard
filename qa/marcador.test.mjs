@@ -26,7 +26,7 @@ t('semana sin registros, cifras cero y sin porcentaje inventado',()=>{el('semana
 t('etiquetas entre meses y años',()=>{assert.equal(run('etiqueta({lunes:"2026-11-30",domingo:"2026-12-06"})'),'30 nov–6 dic');assert.equal(run('etiqueta({lunes:"2026-12-28",domingo:"2027-01-03"})'),'28 dic 2026–3 ene 2027');});
 t('desplegables, definiciones y cobros sin atribuir',()=>{assert(html.includes('Últimas semanas')&&html.includes('Qué cuenta cada cifra'));assert(el('definicionesLista').innerHTML.includes('Casos distintos'));assert.equal(el('definiciones').hidden,false);});
 t('histórico con hasta seis semanas y aviso en curso',()=>assert(script.includes('Math.max(0,i-5)')&&script.includes('(en curso)')));
-t('hub enlaza marcador sin dar acceso a retención ni operaciones',()=>{assert(hub.includes('data-view="marcador"')&&hub.includes("marcador:'/marcador?embed=1'"));const permisos=hub.match(/const ROLE_VIEWS = (.*);/)[1];assert(!permisos.includes('marcador'));});
+t('hub enlaza marcador sin dar acceso a retención ni operaciones',()=>{assert(!hub.includes('data-view="marcador"')&&hub.includes("marcador:'/marcador?embed=1'")&&hub.includes("marcador:'equipo'"));const permisos=hub.match(/const ROLE_VIEWS = (.*);/)[1];assert(!permisos.includes('marcador'));});
 for(const [nombre,token,status,esperado] of [['sin sesión','',200,'No hay sesión'],['401','jwt',401,'no tienes permiso'],['error HTTP','jwt',500,'No se han podido cargar']]){
  sandbox.localStorage.getItem=()=>token;await run('token=localStorage.getItem("domma_analytics_token")');sandbox.fetch=async()=>({ok:status===200,status});await run('cargar()');t(nombre,()=>assert(el('app').innerHTML.includes(esperado)));
 }

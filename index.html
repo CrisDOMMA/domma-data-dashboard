@@ -111,7 +111,6 @@ body{font-size:16px;line-height:1.5}button,input{font-family:var(--font-body)}
       <div role="group" aria-label="Atención al cliente y retención">
         <div class="sb-group">Atención al cliente y retención</div>
         <button class="sb-item" data-view="llamadas" onclick="nav('llamadas',this)"><span class="ic">📞</span> A quién llamo (CUPIDO)</button>
-        <button class="sb-item" data-view="retencion" onclick="nav('retencion',this)"><span class="ic">💳</span> Fallos de pago</button>
       </div>
       <div role="group" aria-label="Operaciones y logística">
         <div class="sb-group">Operaciones y logística</div>
@@ -119,9 +118,7 @@ body{font-size:16px;line-height:1.5}button,input{font-family:var(--font-body)}
       </div>
       <div role="group" aria-label="Analítica">
         <div class="sb-group">Analítica</div>
-        <button class="sb-item" data-view="marcador" onclick="nav('marcador',this)"><span class="ic">🏁</span> Marcador semanal</button>
-        <button class="sb-item" data-view="suscripciones" onclick="nav('suscripciones',this)"><span class="ic">📅</span> Suscripciones</button>
-        <button class="sb-item" data-view="bajas" onclick="nav('bajas',this)"><span class="ic">🔄</span> Fichas y repesca</button>
+        <button class="sb-item" data-view="suscripciones" onclick="nav('suscripciones',this)"><span class="ic">📅</span> <span class="subscription-label">Suscripciones y fallos de pago</span></button>
         <button class="sb-item" data-view="luna" onclick="nav('luna',this)"><span class="ic">🌙</span> LUNA</button>
         <button class="sb-item" data-view="encuestas" onclick="nav('encuestas',this)"><span class="ic">📝</span> Encuestas ATC</button>
       </div>
@@ -148,8 +145,8 @@ const VIEWS={ encuestas:'/encuestas?embed=1', suscripciones:'/suscripciones?embe
 let token=localStorage.getItem('domma_analytics_token');
 
 // Accesos por rol conservados. Encuestas solo para admin; los workers validan la sesión.
-const ROLE_VIEWS = { marketing: ['objetivos','metrics','quiz','luna','suscripciones'], equipo: ['objetivos'], retencion: ['llamadas','bajas','retencion','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
-const EN_SUSCRIPCIONES={diario:'dia',bajaspanel:'bajas',impacto:'impacto',retencion:'fallos'};
+const ROLE_VIEWS = { marketing: ['objetivos','metrics','quiz','luna','suscripciones'], equipo: ['objetivos'], retencion: ['llamadas','suscripciones','incidencias','objetivos'], operaciones: ['incidencias','objetivos'] };
+const EN_SUSCRIPCIONES={diario:'dia',bajaspanel:'porque',impacto:'impacto',retencion:'fallos',bajas:'clientas',marcador:'equipo'};
 function actualizarGrupos(){
   document.querySelectorAll('.sb-nav [role="group"]').forEach(grupo=>{
     grupo.style.display = Array.from(grupo.querySelectorAll('.sb-item')).some(b=>b.style.display!=='none') ? '' : 'none';
@@ -162,6 +159,10 @@ function aplicarPermisos(){
     const v = b.getAttribute('data-view');
     b.style.display = v==='objetivos' || (!allowed && Object.hasOwn(EN_SUSCRIPCIONES,v)) ? 'none' : (!allowed || allowed.includes(v)) ? '' : 'none';
   });
+  const subscription=document.querySelector('[data-view="suscripciones"]');
+  document.querySelector('.subscription-label').textContent=role==='marketing'?'Suscripciones':'Suscripciones y fallos de pago';
+  if(role==='retencion')document.querySelector('[role="group"][aria-label="Atención al cliente y retención"]').append(subscription);
+  else document.querySelector('[role="group"][aria-label="Analítica"] .sb-group').after(subscription);
   actualizarGrupos();
   return role==='marketing' ? 'metrics' : allowed ? allowed[0] : 'metrics';
 }
@@ -202,13 +203,15 @@ async function showApp(){
   const requested = new URLSearchParams(location.search).get('view') || location.hash.slice(1);
   const role = localStorage.getItem('domma_role') || 'admin';
   const objetivosAbiertos = await comprobarObjetivos();
-  const first = objetivosAbiertos && ['retencion','operaciones','equipo'].includes(role) ? 'objetivos' : !ROLE_VIEWS[role] && (requested==='quizpubli' || Object.hasOwn(VIEWS,requested)) ? requested : fallback;
+  const first = objetivosAbiertos && ['retencion','operaciones','equipo'].includes(role) ? 'objetivos' : puedeAbrir(requested,role) && (requested==='quizpubli' || Object.hasOwn(VIEWS,requested)) ? requested : fallback;
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
-  const btn = document.querySelector('.sb-item[data-view="'+(first==='quizpubli'?'quiz':!ROLE_VIEWS[role] && Object.hasOwn(EN_SUSCRIPCIONES,first)?'suscripciones':first)+'"]');
+  const btn = document.querySelector('.sb-item[data-view="'+menuView(first,role)+'"]');
   if(btn){btn.classList.add('active');btn.scrollIntoView?.({block:'nearest'});}
   load(first);
   comprobarObjetivos();
 }
+function puedeAbrir(view,role){return !ROLE_VIEWS[role]||ROLE_VIEWS[role].includes(view)||(role==='retencion'&&['retencion','bajas'].includes(view));}
+function menuView(view,role){return (Object.hasOwn(EN_SUSCRIPCIONES,view)&&puedeAbrir(view,role))?'suscripciones':view==='quizpubli'?'quiz':view;}
 // Menú lateral plegable (hamburguesa): recuerda el estado entre visitas.
 function toggleNav(){
   const app=document.getElementById('app');
@@ -221,10 +224,12 @@ function toggleNav(){
 const CACHE_BUST = Date.now();
 function conSello(u){ const x=new URL(u,location.origin);x.searchParams.set('_v',CACHE_BUST);return x.pathname+x.search+x.hash; }
 function load(view){
+  const role=localStorage.getItem('domma_role') || 'admin';
+  if(!puedeAbrir(view,role))view=role==='marketing'?'metrics':ROLE_VIEWS[role]?.[0]||'metrics';
   const legacy=view==='quizpubli';
   const key=legacy?'quiz':view;
   let path=legacy?'/quiz?quiz=publi#luna':VIEWS[key]||VIEWS.quiz;
-  if(!ROLE_VIEWS[localStorage.getItem('domma_role') || 'admin'] && Object.hasOwn(EN_SUSCRIPCIONES,key)) path=VIEWS.suscripciones+'#'+EN_SUSCRIPCIONES[key];
+  if(puedeAbrir(key,role) && Object.hasOwn(EN_SUSCRIPCIONES,key)) path=VIEWS.suscripciones+'#'+EN_SUSCRIPCIONES[key];
   if(location.hostname==='localhost' && new URLSearchParams(location.search).get('demo')==='1'){
     const u=new URL(path,location.origin);u.searchParams.set('demo','1');path=u.pathname+u.search+u.hash;
   }
@@ -232,7 +237,8 @@ function load(view){
 }
 function nav(view,el){
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
-  const selected=view==='quizpubli'?document.querySelector('[data-view=quiz]'):el;
+  const role=localStorage.getItem('domma_role')||'admin';
+  const selected=document.querySelector('.sb-item[data-view="'+menuView(view,role)+'"]')||el;
   if(selected) selected.classList.add('active');
   load(view);
 }

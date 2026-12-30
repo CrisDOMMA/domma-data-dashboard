@@ -519,6 +519,21 @@ const API = 'https://domma-bajas.cristina-ed1.workers.dev';
 const AUTH_API = 'https://domma-pro-api.cristina-ed1.workers.dev'; // mismo login que /metrics
 const WA = '34613152397';
 let DATA = null, PREV = null, listaFilter = 'todo', TAB = 'resumen';
+// vista solo organiza las pestañas. Las consultas conservan su comportamiento.
+const vistaParam=new URLSearchParams(location.search).get('vista');
+const vistaTabs=vistaParam==='clientas'?['clientas','movimientos','duplicados']:vistaParam==='formulario'?['resumen','porque']:null;
+if(vistaTabs){
+  const tabBar=document.querySelector('.tabs');
+  document.querySelectorAll('.tab').forEach(b=>{b.hidden=!vistaTabs.includes(b.dataset.t);});
+  vistaTabs.forEach(id=>tabBar.append(document.querySelector('.tab[data-t="'+id+'"]')));
+  TAB=vistaTabs[0];
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  if(vistaParam==='formulario'){
+    const note=document.createElement('p');note.className='hub-note';
+    note.textContent='Aquí se cuentan pasos del formulario de baja, no clientas.'+(localStorage.getItem('domma_role')==='retencion'?'':' El total de clientas está en Resumen.');
+    tabBar.before(note);
+  }
+}
 // Embebido dentro del Data Hub (iframe) → ocultar cabecera propia
 if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 
@@ -824,6 +839,7 @@ function renderResueltas(){
 }
 
 function setTab(t, el){
+  if(vistaTabs&&!vistaTabs.includes(t))t=vistaTabs[0];
   TAB = t;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('.tabpane').forEach(p => p.style.display = 'none');
